@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Aarani · Bridal and occasion wear to rent or buy</title>
+<meta name="description" content="Rent or buy sarees, bridal lehengas, gowns, sherwanis and suits in Chennai. Step into our dressing rooms online and try outfits on yourself with the live camera mirror.">
+<meta name="theme-color" content="#faf7f2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,400&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="intro" aria-hidden="true"><div class="w"><h1>Aarani</h1></div></div>
+
+<header class="hdr onimg" id="hdr">
+  <button class="logo" type="button" data-go="home" aria-label="Aarani home">Aarani<small>CHENNAI</small></button>
+  <nav class="nav" aria-label="Main">
+    <button type="button" data-go="women">Women</button>
+    <button type="button" data-go="men">Men</button>
+    <button type="button" data-go="tryon">Try on</button>
+    <button type="button" data-go="lookbook">Lookbook</button>
+    <button type="button" data-go="visit">Visit</button>
+  </nav>
+  <button class="iconbtn" type="button" id="bagBtn" aria-label="Open your bag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.5a2 2 0 0 1 2 2c0 1.3-2 1.6-2 3.2M12 8.7 21 15.5H3z"/><path d="M5 15.5V20h14v-4.5"/></svg><b id="bagN">0</b></button>
+  <button class="iconbtn menubtn" type="button" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 8h16M4 16h16"/></svg></button>
+</header>
+<div class="sheet" id="sheet" aria-hidden="true">
+  <button type="button" data-go="women">Women</button><button type="button" data-go="men">Men</button><button type="button" data-go="tryon">Try on</button><button type="button" data-go="lookbook">Lookbook</button><button type="button" data-go="visit">Visit</button>
+</div>
+
+<!-- ============ HOME ============ -->
+<main class="view" id="v-home">
+  <section class="split" aria-label="Choose women or men">
+    <button class="panel" type="button" data-go="women" data-panel><span class="img"><img id="hW" alt="Model in a purple Kanjivaram silk saree and temple jewellery"></span><span class="lbl"><span>Sarees · Lehengas · Co-ords · Gowns</span><b>Women</b><em>Enter the dressing rooms <span aria-hidden="true">→</span></em></span></button>
+    <button class="panel" type="button" data-go="men" data-panel><span class="img"><img id="hM" alt="Model in an ivory embroidered sherwani"></span><span class="lbl"><span>Sherwanis · Kurtas · Suits · Casual</span><b>Men</b><em>Enter the dressing rooms <span aria-hidden="true">→</span></em></span></button>
+  </section>
+
+  <div class="marquee" aria-hidden="true"><div><span>Bridal lehengas</span><span>Kanjivaram silks</span><span>Reception gowns</span><span>Sherwanis</span><span>Sangeet sets</span><span>Tuxedos</span><span>Rent from ₹499</span><span>Bridal lehengas</span><span>Kanjivaram silks</span><span>Reception gowns</span><span>Sherwanis</span><span>Sangeet sets</span><span>Tuxedos</span><span>Rent from ₹499</span></div></div>
+
+  <section class="band"><div class="wrap stmt-grid">
+    <div><p class="eyebrow">The Aarani way</p><p class="statement" id="stmt">Wear the look of a lifetime for the price of a dinner. Rent it for three days, return it unwashed, and we take care of the rest.</p>
+      <p class="lede">Every piece is dry-cleaned, steamed and fitted to you before your event. Free alterations, a refundable deposit, and delivery across Tamil Nadu.</p></div>
+    <div class="img" data-par><img id="stmtImg" alt="A bride in an orange silk saree and a groom in a cream sherwani"></div>
+  </div></section>
+
+  <section class="hs" id="hs"><div class="hs-pin">
+    <div class="wrap hs-head"><div><p class="eyebrow">Just in</p><h2>New this season</h2></div><button class="btn line sm" type="button" data-go="lookbook">See every look <span class="ar">→</span></button></div>
+    <div class="hs-track" id="hsTrack"></div>
+    <div class="hs-progress"><i id="hsBar"></i></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">Shop by occasion</p><h2>Three dressing rooms, for him and for her</h2>
+    <div class="tiles" id="tiles"></div>
+  </div></section>
+
+  <section class="band" style="background:var(--paper);border-block:1px solid var(--line)"><div class="wrap teaser">
+    <div class="phone" aria-hidden="true"><div class="scr"><img id="phImg" alt=""><span class="scan"></span><span class="dot" style="left:30%;top:24%"></span><span class="dot" style="right:30%;top:24%"></span><span class="dot" style="left:36%;top:50%"></span><span class="dot" style="right:36%;top:50%"></span><div class="chip" id="phChips"></div></div></div>
+    <div><p class="eyebrow">Live mirror</p><h2>Try it on before you step out</h2>
+      <p class="lede">Open your camera and the mirror finds your shoulders and waist, lifts the outfit off our model and fits it to you as you move. Snap a picture and send it to the family group.</p>
+      <ul class="checks"><li>Works on your phone or laptop camera, or with a photo</li><li>Your camera stays on your device. Nothing is uploaded</li><li>Switch outfits in one tap and compare</li></ul>
+      <button class="btn" type="button" data-go="tryon">Open the mirror <span class="ar">→</span></button></div>
+  </div></section>
+
+  <section class="band"><div class="wrap">
+    <p class="eyebrow">How renting works</p><h2 style="margin-bottom:36px">Four steps to your big day</h2>
+    <div class="stack" id="stack"></div>
+  </div></section>
+
+  <section class="band" style="padding-top:0"><div class="wrap">
+    <div class="hs-head" style="margin-bottom:28px"><div><p class="eyebrow">Lookbook</p><h2>Seen at Aarani</h2></div><button class="btn line sm" type="button" data-go="lookbook">Open lookbook <span class="ar">→</span></button></div>
+    <div class="masonry" id="homeLook"></div>
+  </div></section>
+</main>
+
+<!-- ============ WOMEN / MEN ============ -->
+<main class="view" id="v-sec">
+  <div class="wrap">
+    <section class="shero"><div><p class="eyebrow" id="secEye"></p><h1 id="secT"></h1><p class="lede" id="secP"></p></div><div class="img" id="secImg"></div></section>
+    <section class="band" style="padding-top:20px"><h2 style="margin-bottom:28px">Choose a dressing room</h2><div class="doors" id="doors"></div></section>
+    <section class="band" style="padding-top:0"><h2 style="margin-bottom:8px" id="allT"></h2><div class="filters" id="secF"></div><div class="pgrid" id="secGrid"></div></section>
+  </div>
+</main>
+
+<!-- ============ DRESSING ROOM ============ -->
+<main class="view" id="v-room">
+  <div class="wrap room">
+    <div class="rhead"><div class="crumbs"><button type="button" data-go="home">Home</button> / <button type="button" id="crumbG"></button> / <span id="crumbC"></span></div><div class="seg" id="cats" role="group" aria-label="Dressing room"></div></div>
+    <div class="rgrid">
+      <div class="stagewrap"><div class="stage" id="stage"><span class="tag"><i></i><span id="tagT">On the model</span></span></div>
+        <div class="stagebar"><button class="btn line sm" type="button" id="runBtn">Runway mode</button><button class="btn line sm" type="button" id="tryBtn">Try it on me</button></div></div>
+      <div class="details" aria-live="polite">
+        <div class="cat" id="dCat"></div><h2 id="dName"></h2><p class="fab" id="dFab"></p>
+        <div class="mode" role="group" aria-label="Rent or buy"><button type="button" data-m="rent" aria-pressed="true"><b id="dRent"></b><span>Rent for 3 days</span></button><button type="button" data-m="buy" aria-pressed="false"><b id="dBuy"></b><span>Buy to keep</span></button></div>
+        <div class="lab">Size</div><div class="sizes" id="dSz"></div>
+        <div class="cta"><button class="btn" type="button" id="addBtn">Add to bag</button><a class="btn line" id="waBtn" target="_blank" rel="noopener">Ask on WhatsApp</a></div>
+        <div class="facts"><div><b>Free</b><span>alterations</span></div><div><b id="dDep"></b><span>refundable deposit</span></div><div><b>3 days</b><span>standard rental</span></div></div>
+        <div class="rail"><div class="rod"></div><div class="hs-head" style="margin:10px 0 6px"><p class="small muted" id="railT"></p><div class="railnav"><button type="button" id="rp" aria-label="Previous looks">‹</button><button type="button" id="rn" aria-label="Next looks">›</button></div></div><div class="hangers" id="hangers" role="listbox" aria-label="Looks on the rail"></div></div>
+      </div>
+    </div>
+  </div>
+  <div class="band"></div>
+</main>
+
+<!-- ============ TRY ON ============ -->
+<main class="view" id="v-tryon">
+  <div class="wrap tryon">
+    <p class="eyebrow">Live mirror</p><h1 style="font-size:clamp(40px,5vw,68px);margin-bottom:24px">Try it on</h1>
+    <div class="tgrid">
+      <div class="mirror" id="mirror">
+        <video id="vid" playsinline muted></video><canvas id="mcv" aria-label="Try-on preview"></canvas>
+        <div class="idle" id="idle"><div><h3 style="font-size:32px">See it on you</h3><p>Stand back so your shoulders and waist are in view. Good light helps the mirror fit the outfit.</p><div class="btns"><button class="btn" type="button" id="camBtn">Start camera</button><label class="btn line" style="position:relative">Use a photo<input type="file" accept="image/*" id="photoIn" style="position:absolute;inset:0;opacity:0;cursor:pointer"></label></div></div></div>
+        <div class="mstat"><span id="mStat">Pick an outfit</span><span id="mFps" hidden></span></div>
+        <div class="mbar" id="mbar" hidden><button class="rbtn" type="button" id="stopBtn">Stop</button><button class="shutter" type="button" id="snapBtn" aria-label="Take a picture"></button><button class="rbtn" type="button" id="holdBtn">Hold: without</button></div>
+      </div>
+      <div>
+        <h3 id="tName">Choose an outfit</h3><p class="muted small" id="tMeta" style="margin-top:6px"></p>
+        <div class="seg" id="tG" role="group" aria-label="Women or men" style="margin-top:18px"><button type="button" data-g="w" aria-pressed="true">Women</button><button type="button" data-g="m" aria-pressed="false">Men</button></div>
+        <div class="pick" id="tPick"></div>
+        <div class="ctl"><label for="tS">Size <span id="tSv">100%</span></label><input type="range" id="tS" min="70" max="140" value="100"></div>
+        <div class="ctl"><label for="tY">Height <span id="tYv">0</span></label><input type="range" id="tY" min="-20" max="20" value="0"></div>
+        <div class="ctl"><label for="tO">Blend <span id="tOv">100%</span></label><input type="range" id="tO" min="40" max="100" value="100"></div>
+        <div class="shot" id="shot"><p class="lab">Your picture</p><img id="shotImg" alt="Your try-on picture"><a class="btn sm" id="shotDl" download="aarani-try-on.png" style="margin-top:10px">Download picture</a></div>
+        <p class="muted small" style="margin-top:18px">The mirror runs on your device. It lifts the outfit from the model photo and fits it to your shoulders and hips. Loose drapes like sarees fit best when you stand facing the camera.</p>
+      </div>
+    </div>
+  </div>
+  <div class="band"></div>
+</main>
+
+<!-- ============ LOOKBOOK ============ -->
+<main class="view" id="v-look"><div class="wrap" style="padding-top:calc(var(--hdr) + 40px)">
+  <p class="eyebrow">Lookbook</p><h1>Every look in the boutique</h1>
+  <div class="filters" id="lbF"></div><div class="masonry" id="lbGrid"></div>
+</div><div class="band"></div></main>
+
+<!-- ============ VISIT ============ -->
+<main class="view" id="v-visit"><div class="wrap" style="padding-top:calc(var(--hdr) + 40px)">
+  <div class="vgrid"><div><p class="eyebrow">Visit and rent</p><h1>Come in for a fitting</h1>
+    <p class="lede">Book a slot, try three looks, and leave with your outfit altered and steamed. Rentals run three days, with one and five day options.</p>
+    <dl class="dl"><dt>Address</dt><dd id="vAddr"></dd><dt>Phone</dt><dd id="vPh"></dd><dt>Hours</dt><dd id="vHr"></dd><dt>Deposit</dt><dd>Refundable, returned on the day you return the outfit</dd><dt>Cancel</dt><dd>Full refund of the rental fee up to 72 hours before your event</dd></dl>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:26px"><a class="btn" id="vWa" target="_blank" rel="noopener">Book on WhatsApp</a><button class="btn line" type="button" data-go="women">Browse the rooms</button></div>
+    <p class="small muted" style="margin-top:14px">Sample shop details for this demo.</p></div>
+    <div class="img" id="visitImg"></div></div>
+</div><div class="band"></div></main>
+
+<footer class="foot"><div class="wrap">
+  <h2>Dressed for every<br>celebration.</h2>
+  <div class="fgrid">
+    <div><h4>SHOP</h4><button type="button" data-go="women">Women</button><button type="button" data-go="men">Men</button><button type="button" data-go="lookbook">Lookbook</button></div>
+    <div><h4>SERVICES</h4><button type="button" data-go="tryon">Live try-on mirror</button><button type="button" data-go="visit">Fittings and rentals</button></div>
+    <div><h4>VISIT</h4><p id="fAddr"></p><p id="fPh"></p></div>
+    <div><h4>FOR THE BOUTIQUE</h4><button type="button" id="ownerBtn">Use your own photos</button><p class="small" style="color:#a59a8c;margin-top:6px">Swap any look for your shop's photo. Saved in this browser.</p></div>
+  </div>
+  <p class="credits" id="credits"></p>
+</div></footer>
+
+<div class="curtain" id="curtain" aria-hidden="true"><i></i><i></i></div>
+<div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="bag" aria-label="Your bag"><div class="dh"><h3>Your bag</h3><button class="x" type="button" id="bagX" aria-label="Close bag">×</button></div><div class="db" id="bagBd"></div></aside>
+<div class="modal" id="owner" role="dialog" aria-label="Use your own photos"><div class="box">
+  <div class="dh" style="padding:0 0 14px"><h3>Use your own photos</h3><button class="x" type="button" id="oX" aria-label="Close">×</button></div>
+  <p class="muted">Tap a look and choose a photo, for example from the boutique's Instagram. It replaces the photo everywhere on this site, in this browser.</p>
+  <div class="og" id="og"></div><button class="btn line sm" type="button" id="oClear" style="margin-top:18px">Remove my photos</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
