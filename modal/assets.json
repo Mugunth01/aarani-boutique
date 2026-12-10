@@ -348,5 +348,243 @@
   "h": 1280,
   "seed": 406,
   "prompt": "Minimal studio editorial of two Indian models, a man and a woman, in pastel co-ord outfits against an olive green backdrop, soft shadows, modern fashion campaign, photorealistic"
+ },
+ {
+  "name": "hanger-w-saree-aubergine",
+  "w": 896,
+  "h": 1344,
+  "seed": 511,
+  "prompt": "Studio product photograph of a aubergine purple Kanjivaram silk saree with a wide gold zari temple border and matching blouse, elegant pleats displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-saree-emerald",
+  "w": 896,
+  "h": 1344,
+  "seed": 512,
+  "prompt": "Studio product photograph of a emerald green Kanjivaram silk saree with gold peacock zari border, mustard blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-saree-rani",
+  "w": 896,
+  "h": 1344,
+  "seed": 513,
+  "prompt": "Studio product photograph of a rani pink Banarasi silk saree with silver zari buttis and border, draped pallu over the shoulder displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-saree-navy",
+  "w": 896,
+  "h": 1344,
+  "seed": 514,
+  "prompt": "Studio product photograph of a midnight navy silk saree with antique gold border and gold blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-saree-mustard",
+  "w": 896,
+  "h": 1344,
+  "seed": 515,
+  "prompt": "Studio product photograph of a mustard yellow Chanderi silk saree with copper zari border and maroon blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-saree-kasavu",
+  "w": 896,
+  "h": 1344,
+  "seed": 516,
+  "prompt": "Studio product photograph of a ivory Kerala kasavu saree with gold border and a deep red silk blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-lehenga-maroon",
+  "w": 896,
+  "h": 1344,
+  "seed": 517,
+  "prompt": "Studio product photograph of a deep maroon velvet bridal lehenga with dense gold zardozi embroidery, matching choli and sheer embroidered dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-lehenga-blush",
+  "w": 896,
+  "h": 1344,
+  "seed": 518,
+  "prompt": "Studio product photograph of a blush pink lehenga with silver mirror work and sequins, net dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-lehenga-champagne",
+  "w": 896,
+  "h": 1344,
+  "seed": 519,
+  "prompt": "Studio product photograph of a champagne gold tissue lehenga with pearl and sequin embroidery and organza dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-lehenga-royal",
+  "w": 896,
+  "h": 1344,
+  "seed": 520,
+  "prompt": "Studio product photograph of a royal blue raw silk lehenga with gota patti borders and pink dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-gown-emerald",
+  "w": 896,
+  "h": 1344,
+  "seed": 521,
+  "prompt": "Studio product photograph of a floor-length emerald green sequin evening gown with a fitted bodice displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-gown-champagne",
+  "w": 896,
+  "h": 1344,
+  "seed": 522,
+  "prompt": "Studio product photograph of a floor-length champagne satin draped evening gown with one shoulder displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-gown-black",
+  "w": 896,
+  "h": 1344,
+  "seed": 523,
+  "prompt": "Studio product photograph of a floor-length black velvet evening gown with a crystal embellished neckline displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-gown-rose",
+  "w": 896,
+  "h": 1344,
+  "seed": 524,
+  "prompt": "Studio product photograph of a dusty rose tulle Indo-western gown with floral thread embroidery on the bodice displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-kurta-olive",
+  "w": 896,
+  "h": 1344,
+  "seed": 525,
+  "prompt": "Studio product photograph of a olive green cotton kurta with palazzo pants and a printed dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-kurta-chikan",
+  "w": 896,
+  "h": 1344,
+  "seed": 526,
+  "prompt": "Studio product photograph of a ivory chikankari anarkali kurta with churidar and a light dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-kurta-terracotta",
+  "w": 896,
+  "h": 1344,
+  "seed": 527,
+  "prompt": "Studio product photograph of a terracotta hand block-print straight kurti with matching straight pants displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-kurta-sage",
+  "w": 896,
+  "h": 1344,
+  "seed": 528,
+  "prompt": "Studio product photograph of a sage green linen kurta co-ord set with wide-leg pants displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-w-kurta-indigo",
+  "w": 896,
+  "h": 1344,
+  "seed": 529,
+  "prompt": "Studio product photograph of a indigo hand block-printed cotton kurta with white pants and dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-sherwani-ivory",
+  "w": 896,
+  "h": 1344,
+  "seed": 530,
+  "prompt": "Studio product photograph of a ivory sherwani with gold thread embroidery, churidar and an embroidered stole displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-sherwani-navy",
+  "w": 896,
+  "h": 1344,
+  "seed": 531,
+  "prompt": "Studio product photograph of a navy blue velvet sherwani with antique gold buttons and ivory churidar displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-sherwani-champagne",
+  "w": 896,
+  "h": 1344,
+  "seed": 532,
+  "prompt": "Studio product photograph of a champagne silk sherwani with pearl detailing, ivory churidar and a pink safa turban displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-sherwani-maroon",
+  "w": 896,
+  "h": 1344,
+  "seed": 533,
+  "prompt": "Studio product photograph of a maroon brocade sherwani with gold motifs and cream churidar displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-kurta-olive",
+  "w": 896,
+  "h": 1344,
+  "seed": 534,
+  "prompt": "Studio product photograph of a olive green raw silk kurta with white pyjama displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-kurta-white",
+  "w": 896,
+  "h": 1344,
+  "seed": 535,
+  "prompt": "Studio product photograph of a white chikankari kurta with white pyjama displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-kurta-jacket",
+  "w": 896,
+  "h": 1344,
+  "seed": 536,
+  "prompt": "Studio product photograph of a mustard Nehru jacket over an ivory kurta with white churidar displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-suit-tux",
+  "w": 896,
+  "h": 1344,
+  "seed": 537,
+  "prompt": "Studio product photograph of a black velvet tuxedo with satin peak lapels, white shirt, black bow tie and black trousers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-suit-charcoal",
+  "w": 896,
+  "h": 1344,
+  "seed": 538,
+  "prompt": "Studio product photograph of a charcoal grey three-piece suit with light blue shirt and navy tie displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-suit-bandhgala",
+  "w": 896,
+  "h": 1344,
+  "seed": 539,
+  "prompt": "Studio product photograph of a midnight blue bandhgala suit with matching trousers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-casual-linen",
+  "w": 896,
+  "h": 1344,
+  "seed": 540,
+  "prompt": "Studio product photograph of a white linen shirt with beige chinos and loafers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-casual-oxford",
+  "w": 896,
+  "h": 1344,
+  "seed": 541,
+  "prompt": "Studio product photograph of a sky blue oxford shirt tucked into navy trousers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "hanger-m-casual-overshirt",
+  "w": 896,
+  "h": 1344,
+  "seed": 542,
+  "prompt": "Studio product photograph of a olive cotton overshirt with ecru trousers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "dressing-room-men-1",
+  "w": 1024,
+  "h": 1280,
+  "seed": 311,
+  "prompt": "Interior of a luxury menswear tailoring dressing studio, empty with no people. Dark walnut panelled walls, a tall full-length mirror in a slim brass frame, sherwanis, bandhgalas and suits hanging on a brass rail, warm spotlights from the ceiling, a cognac leather armchair, herringbone oak floor, moody premium lighting, photorealistic interior photography, centre of the room clear"
+ },
+ {
+  "name": "dressing-room-men-2",
+  "w": 1024,
+  "h": 1280,
+  "seed": 312,
+  "prompt": "Interior of a luxury menswear tailoring dressing studio, empty with no people. Dark walnut panelled walls, a tall full-length mirror in a slim brass frame, sherwanis, bandhgalas and suits hanging on a brass rail, warm spotlights from the ceiling, a cognac leather armchair, herringbone oak floor, moody premium lighting, photorealistic interior photography, centre of the room clear"
  }
 ]
