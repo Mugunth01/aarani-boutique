@@ -72,7 +72,7 @@ window.PRODUCTS = [
   P('w-saree-paithani', 'saree', 'traditional', 'Purple Peacock Paithani', 'Silk, woven peacock and lotus pallu', 'Purple', '#5b2a6e', 3299, 27900, ['bestseller'], 'Paithani'),
   P('w-saree-bandhani', 'saree', 'casual', 'Red Gujarati Bandhani', 'Georgette tie-dye, gota lace border', 'Red', '#c3262c', 1299, 7900, [], 'Bandhani'),
   P('w-saree-chikankari', 'saree', 'casual', 'Ivory Chikankari Georgette', 'Georgette, Lucknowi thread work, mukaish', 'Ivory', '#f2ece0', 1699, 11500, ['new'], 'Chikankari'),
-  P('w-saree-mysore', 'saree', 'traditional', 'Lime Mysore Crepe Silk', 'Pure crepe silk, fine zari border', 'Lime', '#a7c23a', 1499, 9900, [], 'Mysore silk'),
+  P('w-saree-mysore', 'saree', 'traditional', 'Parrot Green Mysore Silk', 'Pure crepe silk, fine zari border', 'Parrot green', '#3f8f3a', 1499, 9900, [], 'Mysore silk'),
   P('w-saree-sequin', 'saree', 'party', 'Noir Sequin Party Saree', 'Georgette, all-over sequins, strappy blouse', 'Noir', '#1a1a20', 2299, 15900, ['new'], 'Sequin'),
   P('w-saree-tussar', 'saree', 'traditional', 'Madhubani Tussar Silk', 'Tussar silk, hand-painted Madhubani', 'Natural beige', '#d2b98f', 1899, 13500, [], 'Tussar'),
   P('w-saree-patola', 'saree', 'wedding', 'Patan Double Ikat Patola', 'Silk double ikat, elephant and flower motifs', 'Red and green', '#9e2328', 4499, 42000, ['bridal'], 'Patola'),
