@@ -32,3 +32,18 @@ Modal URL into Supabase automatically. Later edits under `modal/` redeploy on pu
 
 If Modal is unreachable the site falls back to the free IDM-VTON Space automatically.
 Set a spending limit in Modal's workspace settings so it can never bill past the free credit.
+
+## Admin panel
+
+`admin.html` (linked as "Store admin" in the footer). Demo login: `admin@example.com` / `admin123`, so change it before a real handover.
+
+- **Dashboard:** revenue, orders, average bill, customers, pieces out, and the share returned or cancelled, each compared with the previous period. Charts show revenue over time, by category, by age group, by gender and by channel, plus best sellers and low stock. Filters: date range, category, gender, age group, channel and status.
+- **Orders & bills:** change an order's status inline, print the bill, delete an order, export CSV.
+- **Customers:** accounts created at checkout. Add, edit or delete them, see each one's order history, export CSV.
+- **Products & stock:** add, edit or delete products and set stock inline. Uploads take a photo (2:3) and an optional video (9:16).
+- **Offers, Runway banners, Reels, Reviews, FAQs:** add, edit, delete, reorder, and show or hide. Every upload field states the required size and ratio and checks the file you choose.
+- **Settings:** shop details, tax, and the Google Places key and place ID used by the reviews sync.
+
+The backend is Supabase. Its schema is in `supabase/migrations/20261210_shop_admin.sql`. Orders are priced in the database by `place_order()`, and only users with `app_metadata.role = 'admin'` can write.
+Google reviews sync through the `reviews-sync` edge function, once a key and place ID are added in Settings.
+Saree photographs added from Unsplash are free to use under the Unsplash licence, and each one keeps its photographer credit in `data.js`.
