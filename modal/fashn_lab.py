@@ -97,6 +97,39 @@ class Lab:
             out.append(self._head_only(im, res.resize((w, h))))
         return out
 
+    @staticmethod
+    def _align(moving, fixed):
+        """Registers the edited image onto the try-on image (similarity transform from ORB features, ECC refinement)."""
+        import cv2
+        import numpy as np
+        from PIL import Image
+        f = cv2.cvtColor(np.asarray(fixed), cv2.COLOR_RGB2GRAY)
+        m = cv2.cvtColor(np.asarray(moving), cv2.COLOR_RGB2GRAY)
+        h, w = f.shape
+        warp = None
+        try:
+            orb = cv2.ORB_create(4000)
+            k1, d1 = orb.detectAndCompute(m, None)
+            k2, d2 = orb.detectAndCompute(f, None)
+            if d1 is not None and d2 is not None:
+                matches = sorted(cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(d1, d2), key=lambda x: x.distance)[:600]
+                if len(matches) >= 12:
+                    src = np.float32([k1[x.queryIdx].pt for x in matches]); dst = np.float32([k2[x.trainIdx].pt for x in matches])
+                    warp, _ = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3.0)
+        except Exception as e:
+            print("feature alignment skipped:", e)
+        if warp is None:
+            warp = np.eye(2, 3, dtype=np.float32)
+        try:
+            init = cv2.invertAffineTransform(warp).astype(np.float32)   # ECC wants the map from fixed to moving coordinates
+            _, ecc = cv2.findTransformECC(f.astype(np.float32) / 255, m.astype(np.float32) / 255, init, cv2.MOTION_AFFINE,
+                                           (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 80, 1e-5), None, 5)
+            out = cv2.warpAffine(np.asarray(moving), ecc, (w, h), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+        except Exception as e:
+            print("ECC refinement skipped:", e)
+            out = cv2.warpAffine(np.asarray(moving), warp, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+        return Image.fromarray(out)
+
     def _head_only(self, orig, edited):
         """Keeps only the new headwear: the human parser marks face, hair, hat, head scarf and head jewellery in the edited
         image (and face and hair in the original), and only those pixels, slightly widened and feathered, are taken from
@@ -104,6 +137,7 @@ class Lab:
         import cv2
         import numpy as np
         from PIL import Image
+        edited = self._align(edited, orig)     # the edit model can shift or zoom the frame slightly; undo that first
         a, b = np.asarray(orig).astype(np.float32), np.asarray(edited).astype(np.float32)
         h, w = a.shape[:2]
         hp = self.pipe.hp_model
