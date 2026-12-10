@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       script:
-        description: "gen_images.py or gen_videos.py"
+        description: "gen_images.py, gen_videos.py or gen_ref_video.py"
         default: "gen_images.py"
       only:
         description: "Comma-separated asset names (empty = all)"
