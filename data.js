@@ -79,7 +79,7 @@ window.MODELS = [
 window.DEMOS = [
   { person: 'photo-1686704223368-b54587d54a87', garment: 'm07', label: 'Shirt to silk kurta' },
   { person: 'photo-1769063382663-ec2414702d3a', garment: 'w12', label: 'Co-ord to floral suit' },
-  { person: 'flagged/photo-1577996693134-e50d294a665f', garment: 'm14', label: 'Shirt to evening suit' }
+  { person: 'photo-1686704223368-b54587d54a87', garment: 'm15', label: 'Shirt to tuxedo' }
 ];
 
 window.MEDIA = {
