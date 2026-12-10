@@ -154,10 +154,10 @@ class Lab:
         head = np.isin(le, [1, 2, 9]) | np.isin(lo, [1, 2])               # face, hair, hat
         near = np.zeros((h, w), bool); near[: min(h, fy1 + fh // 2)] = True
         head |= np.isin(le, [10, 17]) & near                              # head scarf / maang tikka, not a body dupatta
-        m = head.astype(np.uint8)
-        k = max(3, (w // 120) | 1)
-        m = cv2.dilate(m, np.ones((k, k), np.uint8)).astype(np.float32)
-        m = cv2.GaussianBlur(m, (k * 2 + 1, k * 2 + 1), 0)[..., None]
+        k = max(3, (w // 160) | 1)
+        m = cv2.dilate(head.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
+        m &= ~((le == 0) & (lo == 0))            # never take the edit's background (it can drift in colour)
+        m = cv2.GaussianBlur(m.astype(np.float32), (k, k), 0)[..., None]
         return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
     @modal.asgi_app()
