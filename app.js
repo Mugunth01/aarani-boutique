@@ -105,8 +105,10 @@ function show(o) {
   else { const was = S.view; setView('home'); if (o.scroll) requestAnimationFrame(() => $('#' + o.scroll).scrollIntoView({ behavior: was === 'home' && !reduce ? 'smooth' : 'instant' })); else if (was !== 'home') scrollTo({ top: 0, behavior: 'instant' }); }
 }
 function setView(v) { S.view = v; $$('.view').forEach(x => x.hidden = x.id !== 'v-' + v); navState(); if (ST) setTimeout(() => ST.refresh(), 60); }
-function go(h) { closeDrawers(); if ('#' + h === location.hash) { show(parseHash(h)); return; } history.pushState(null, '', h ? '#' + h : location.pathname); show(parseHash(h)); }
-addEventListener('popstate', () => show(parseHash(location.hash)));
+function go(h) { closeDrawers(); if ('#' + h === location.hash) { show(parseHash(h)); return; } history.pushState(null, '', h ? '#' + h : location.pathname); lastShown = location.hash; show(parseHash(h)); }
+let lastShown = null;
+const route = () => { if (lastShown === location.hash) return; lastShown = location.hash; show(parseHash(location.hash)); };
+addEventListener('popstate', route); addEventListener('hashchange', route);
 document.addEventListener('click', e => {
   const a = e.target.closest('a[href^="#"]');
   const sc = e.target.closest('[data-scroll]');
@@ -364,7 +366,7 @@ $('#pFilters').addEventListener('click', e => { const b = e.target.closest('[dat
 const VIEWS = [['50% 20%', 1], ['50% 12%', 1.7], ['50% 78%', 1.7]];
 function openQV(id, push = true) {
   const p = byId(id); if (!p) return; S.qv = id;
-  if (push && location.hash !== '#p-' + id) { S.lastHash = location.hash; history.pushState(null, '', '#p-' + id); }
+  if (push && location.hash !== '#p-' + id) { S.lastHash = location.hash; history.pushState(null, '', '#p-' + id); lastShown = location.hash; }
   $('#qvType').textContent = `${T[p.type].one} · ${C[p.col] ? C[p.col].short : ''} collection`;
   $('#qvName').textContent = p.name; $('#qvFab').textContent = p.fabric;
   $('#qvRent').textContent = inr(p.rent); $('#qvBuy').textContent = inr(p.buy); $('#qvCol').textContent = p.colour;
@@ -382,7 +384,7 @@ function qvMode(m) { S.qvMode = m; const p = byId(S.qv); $$('.price-sw button').
 function closeQV(push = true) {
   const qv = $('#qv'); if (qv.hidden) return; qv.classList.remove('on'); S.qv = null; document.body.style.overflow = '';
   setTimeout(() => { if (!qv.classList.contains('on')) qv.hidden = true; }, 350);
-  if (push && location.hash.startsWith('#p-')) history.pushState(null, '', S.lastHash || location.pathname);
+  if (push && location.hash.startsWith('#p-')) { history.pushState(null, '', S.lastHash || location.pathname); lastShown = location.hash; }
 }
 $('#qvThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#qvThumbs button').forEach(x => x.setAttribute('aria-pressed', x === b)); b.dataset.lookUrl ? setQVView(0, b.dataset.lookUrl) : setQVView(+b.dataset.view); });
 $('.qv-main').addEventListener('click', e => { const m = e.currentTarget, r = m.getBoundingClientRect(); $('#qvImg').style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; m.classList.toggle('z'); });
@@ -478,5 +480,7 @@ function reveal(scope) { $$('.rv:not(.in)', scope).forEach((el, i) => { el.style
 
 /* ---------- boot ---------- */
 buildRunway(); initStudio(); renderEdit(); renderRail(); badge(); reveal(document);
-show(parseHash(location.hash)); navState();
+lastShown = location.hash; show(parseHash(location.hash)); navState();
+/* a deep link to a section: scroll again once images have loaded and the layout is final */
+addEventListener('load', () => { const o = parseHash(location.hash); if (o.scroll) $('#' + o.scroll).scrollIntoView({ behavior: 'instant' }); });
 })();
