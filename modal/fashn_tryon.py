@@ -15,7 +15,7 @@ import modal
 app = modal.App("aarani-tryon")
 
 image = (
-    modal.Image.from_registry("nvidia/cuda:12.4.1-cudnn-runtime-ubuntu22.04", add_python="3.11")
+    modal.Image.from_registry("nvidia/cuda:13.0.3-cudnn-runtime-ubuntu22.04", add_python="3.11")
     .apt_install("git", "libgl1", "libglib2.0-0")
     .run_commands(
         "git clone --depth 1 https://github.com/fashn-AI/fashn-vton-1.5.git /opt/fashn",
@@ -154,9 +154,9 @@ class TryOn:
             if category not in ("tops", "bottoms", "one-pieces"):
                 category = "one-pieces"
             try:
-                steps = max(12, min(40, int(body.get("steps", 22))))
+                steps = max(12, min(40, int(body.get("steps", 30))))
             except (TypeError, ValueError):
-                steps = 22
+                steps = 30
             gurl = str(body.get("garment_url", ""))
             if not gurl.startswith(allowed):
                 raise HTTPException(400, "garment host not allowed")

@@ -124,7 +124,7 @@ async function run(id: string, person: Blob, inputPath: string, garmentUrl: stri
     if (modal) {
       const t0 = Date.now();
       try {
-        const m = await viaModal(c.modal_url, c.modal_key, person, garmentUrl, category, Number(c.steps) || 22, backdrop || c.backdrop || "studio");
+        const m = await viaModal(c.modal_url, c.modal_key, person, garmentUrl, category, Number(c.steps) || 30, backdrop || c.backdrop || "studio");
         bytes = m.bytes; gpu = m.gpu;
       } catch (e) {
         console.error("modal failed", id, e);
