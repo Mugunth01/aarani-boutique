@@ -49,7 +49,7 @@ async function aiTryOn({ file, personId, product, onTick }) {
   if (j.status === 'done' && j.result_url) return j.result_url;
   const t0 = Date.now();
   while (Date.now() - t0 < 200000) {
-    await sleep(3000); onTick && onTick(Math.round((Date.now() - t0) / 1000));
+    await sleep(1500); onTick && onTick(Math.round((Date.now() - t0) / 1000));
     const s = await (await fetch(`${FN}?id=${j.id}`)).json().catch(() => ({}));
     if (s.status === 'done' && s.result_url) return s.result_url;
     if (s.status === 'failed') throw new Error(s.error || 'Try-on failed.');
