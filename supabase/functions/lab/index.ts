@@ -1,6 +1,6 @@
 // Aarani Model lab: admin-only test bench for the try-on model on a Modal H100.
 // GET  ?warm=1                       -> wakes the H100 so the first test is fast {ok, cold_seconds}
-// POST {person_b64, garment_b64, settings} -> runs a test, stores the photos and results, returns the lab_runs row
+// POST {person_b64 | person_url, garment_b64 | garment_url, settings} -> runs a test, stores the photos and results, returns the lab_runs row
 // POST ?register=1 {key, lab_url}     -> saves the lab's Modal URL (used by .github/workflows/deploy-lab.yml)
 // Every request except register needs a signed-in admin (app_metadata.role = 'admin').
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
@@ -60,7 +60,17 @@ Deno.serve(async (req) => {
 
     if (req.method !== "POST") return json({ error: "POST only" }, 405);
     const b = await req.json();
-    const p = String(b.person_b64 || ""), g = String(b.garment_b64 || "");
+    // photos come as base64, or as links to the shop's own images (sample models, catalogue)
+    const fromUrl = async (u: string) => {
+      const h = new URL(u).host;
+      if (![new URL(SB_URL).host, "mugunth01.github.io", "images.unsplash.com"].includes(h)) throw new Error("That image host is not allowed.");
+      const r = await fetch(u); if (!r.ok) throw new Error(`Could not load ${u}`);
+      const buf = new Uint8Array(await r.arrayBuffer()); let bin = "";
+      for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+      return btoa(bin);
+    };
+    const p = String(b.person_b64 || (b.person_url ? await fromUrl(b.person_url) : ""));
+    const g = String(b.garment_b64 || (b.garment_url ? await fromUrl(b.garment_url) : ""));
     if (!p || !g) return json({ error: "Add a person photo and a garment photo." }, 400);
     if (p.length > MAX_B64 || g.length > MAX_B64) return json({ error: "Photos must be under about 6 MB each." }, 413);
     const s = b.settings || {};
