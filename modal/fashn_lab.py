@@ -97,34 +97,33 @@ class Lab:
             out.append(self._head_only(im, res.resize((w, h))))
         return out
 
-    @staticmethod
-    def _head_only(orig, edited):
-        """Keeps the edit only around the head (feathered), so the try-on's body, garment and background stay untouched."""
-        import os
+    def _head_only(self, orig, edited):
+        """Keeps only the new headwear: the human parser marks face, hair, hat, head scarf and head jewellery in the edited
+        image (and face and hair in the original), and only those pixels, slightly widened and feathered, are taken from
+        the edit. Body, garment and background stay exactly as the try-on made them."""
         import cv2
         import numpy as np
         from PIL import Image
         a, b = np.asarray(orig).astype(np.float32), np.asarray(edited).astype(np.float32)
         h, w = a.shape[:2]
-        m = np.zeros((h, w), np.float32)
-        faces = []
-        try:
-            gray = cv2.cvtColor(np.ascontiguousarray(a.astype(np.uint8)), cv2.COLOR_RGB2GRAY)
-            xml = os.path.join(os.path.dirname(cv2.__file__), "data", "haarcascade_frontalface_default.xml")
-            det = cv2.CascadeClassifier(xml)
-            if not det.empty():
-                faces = list(det.detectMultiScale(gray, 1.1, 5, minSize=(w // 20, w // 20)))
-        except Exception as e:
-            print("face detection skipped:", e)
-        if len(faces):
-            x, y, fw, fh = [int(v) for v in max(faces, key=lambda f: int(f[2]) * int(f[3]))]
-            x0, x1 = int(x - 0.9 * fw), int(x + 1.9 * fw)          # room for a turban's width and tail
-            y0, y1 = int(y - 1.6 * fh), int(y + 1.25 * fh)          # above the hair to the chin / maang tikka
-            m[max(0, y0):min(h, y1), max(0, x0):min(w, x1)] = 1
-        else:
-            m[: int(h * 0.28)] = 1                                 # no face found: allow the top of the frame
-        k = max(15, (w // 25) | 1)
-        m = cv2.GaussianBlur(m, (k, k), 0)[..., None]
+        hp = self.pipe.hp_model
+        le, lo = np.asarray(hp.predict(edited)), np.asarray(hp.predict(orig))
+        if le.shape != (h, w):
+            le = cv2.resize(le.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST)
+        if lo.shape != (h, w):
+            lo = cv2.resize(lo.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST)
+        face = (le == 1) | (lo == 1)
+        if not face.any():
+            raise RuntimeError("no face found to place the headwear")
+        rows = np.where(face.any(axis=1))[0]
+        fy1, fh = rows.max(), rows.max() - rows.min() + 1
+        head = np.isin(le, [1, 2, 9]) | np.isin(lo, [1, 2])               # face, hair, hat
+        near = np.zeros((h, w), bool); near[: min(h, fy1 + fh // 2)] = True
+        head |= np.isin(le, [10, 17]) & near                              # head scarf / maang tikka, not a body dupatta
+        m = head.astype(np.uint8)
+        k = max(3, (w // 120) | 1)
+        m = cv2.dilate(m, np.ones((k, k), np.uint8)).astype(np.float32)
+        m = cv2.GaussianBlur(m, (k * 2 + 1, k * 2 + 1), 0)[..., None]
         return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
     @modal.asgi_app()
