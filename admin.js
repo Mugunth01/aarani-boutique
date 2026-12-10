@@ -513,6 +513,127 @@ VIEWS.reviews = {
     };
   }
 };
+/* ---------- Model lab: test the try-on model on a Modal H100 (paid from Modal's free monthly credit) ---------- */
+const LAB_FN = `${B.url}/functions/v1/lab`, H100_RATE = 0.001192;
+const LAB = { person: null, garment: null, busy: false, runs: [] };
+async function labCall(qs, body) {
+  const r = await fetch(LAB_FN + qs, { method: body ? 'POST' : 'GET', headers: { apikey: B.key, Authorization: `Bearer ${await token()}`, ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || `Lab request failed (${r.status})`);
+  return j;
+}
+/* any photo -> upright JPEG, longest side 1536, as base64 (keeps uploads small and fast) */
+async function toJpeg(src) {
+  const blob = src instanceof Blob ? src : await (await fetch(src, { mode: 'cors' })).blob();
+  const bmp = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+  const k = Math.min(1, 1536 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', .9);
+  return { b64: url.split(',')[1], url, w: bmp.width, h: bmp.height };
+}
+const usd = n => '$' + (Number(n) || 0).toFixed(n < 0.1 ? 3 : 2);
+VIEWS.lab = {
+  title: 'Model lab', sub: 'Test the try-on model on a fast H100 GPU with any photos',
+  async render() {
+    await loadProducts();
+    const models = (window.MODELS || []).map(m => ({ label: m.label, src: `assets/gen/${m.id}.webp` }));
+    $('#actions').innerHTML = `<span class="gpu-state" id="gpuState"><i></i>GPU off</span><button class="btn line" id="wake">Wake the GPU</button>`;
+    $('#view').innerHTML = `
+      <div class="lab">
+        <div class="lab-in panel">
+          <div class="drops">
+            ${['person', 'garment'].map(k => `<div class="drop" data-drop="${k}" tabindex="0" role="button" aria-label="Choose the ${k} photo">
+              <div class="drop-img" id="${k}Img"><span>${k === 'person' ? 'Person photo' : 'Garment photo'}<small>${k === 'person' ? 'Full length, facing the camera' : 'Worn by a model, or laid flat'}</small></span></div>
+              <input type="file" accept="image/*" hidden data-file="${k}"><p class="drop-meta" id="${k}Meta">Drop a photo, tap to choose, or pick below</p></div>`).join('')}
+          </div>
+          <details class="pick-src"><summary>Use a sample person</summary><div class="mini">${models.map(m => `<button data-pick-person="${esc(m.src)}" title="${esc(m.label)}"><img src="${esc(m.src)}" alt=""><span>${esc(m.label)}</span></button>`).join('')}</div></details>
+          <details class="pick-src"><summary>Use a garment from the shop</summary><input type="search" id="gq" placeholder="Search the catalogue" aria-label="Search the catalogue"><div class="mini" id="gList"></div></details>
+          <h3 class="fh">Settings</h3>
+          <div class="frow">
+            <label>Garment type<select id="sCat"><option value="one-pieces">Full outfit (saree, lehenga, gown, kurta set)</option><option value="tops">Top only</option><option value="bottoms">Bottom only</option></select></label>
+            <label>Garment photo is<select id="sKind"><option value="model">Worn by a model</option><option value="flat-lay">Laid flat or on a hanger</option></select></label>
+          </div>
+          <label class="rng">Quality steps <b id="vSteps">30</b><input type="range" id="sSteps" min="10" max="60" step="5" value="30"><small>20 fast · 30 balanced · 50 best detail</small></label>
+          <label class="rng">Garment strength <b id="vGuid">1.5</b><input type="range" id="sGuid" min="1" max="3" step="0.1" value="1.5"><small>How closely it copies the garment. 1.5 is the maker's default.</small></label>
+          <div class="frow">
+            <label>Variations at once<select id="sN"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+            <label>Seed<span class="seed"><input id="sSeed" type="number" value="42"><button class="btn line small" id="rnd" type="button">Random</button></span></label>
+          </div>
+          <label class="sw"><input type="checkbox" id="sFree" checked><span></span>Keep the body shape (maskless mode)</label>
+          <p class="note">Turn this off when a long saree or lehenga must fully replace a short outfit in the person photo.</p>
+          <div class="run-row"><button class="btn solid" id="runLab" disabled>Run test</button><p class="est" id="est"></p></div>
+          <p class="msg" id="labMsg" role="status"></p>
+        </div>
+        <div class="lab-out">
+          <div class="panel credit"><header><h2>Credit used</h2></header><div class="credit-row"><div><span>This session</span><b id="cSess">$0.00</b></div><div><span>This month</span><b id="cMonth">…</b></div><div><span>Tests this month</span><b id="cTests">…</b></div></div>
+            <p class="note">Paid from Modal's free monthly credit, never your card. H100 time costs about $0.0012 a second. The GPU switches off one minute after your last test.</p></div>
+          <div id="labRes"></div>
+          <div class="panel"><header><h2>Earlier tests</h2><p>Mark results good or bad to build a test set for tuning.</p></header><div id="labHist"><p class="empty">Loading…</p></div></div>
+        </div>
+      </div>`;
+    let session = 0;
+    const est = () => { const n = +$('#sN').value, s = +$('#sSteps').value, sec = Math.round(3 + n * s * 0.17); $('#est').textContent = `About ${sec} s and ${usd(sec * H100_RATE)} once the GPU is warm${$('#gpuState').classList.contains('on') ? '' : ', plus about 30 s the first time'}.`; };
+    const ready = () => { $('#runLab').disabled = LAB.busy || !LAB.person || !LAB.garment; est(); };
+    const setGpu = (on, text) => { const g = $('#gpuState'); g.classList.toggle('on', on); g.lastChild.textContent = text; est(); };
+    let offTimer; const gpuOn = () => { setGpu(true, 'GPU on'); clearTimeout(offTimer); offTimer = setTimeout(() => setGpu(false, 'GPU off'), 60e3); };
+    const setImg = async (k, src, label) => {
+      const m = $(`#${k}Meta`); m.textContent = 'Reading photo…';
+      try { const j = await toJpeg(src); LAB[k] = j; $(`#${k}Img`).innerHTML = `<img src="${j.url}" alt="">`; m.textContent = `${label ? label + ' · ' : ''}${j.w} × ${j.h} px`;
+        if (k === 'person' && j.w > j.h) m.textContent += '. Landscape photo: a full-length portrait works better.'; }
+      catch (x) { m.textContent = 'Could not read that photo. Try a JPG or PNG.'; LAB[k] = null; }
+      ready();
+    };
+    const drawG = () => { const q = ($('#gq').value || '').toLowerCase(); $('#gList').innerHTML = PRODS.filter(p => p.active && (!q || `${p.name} ${p.weave} ${p.type}`.toLowerCase().includes(q))).slice(0, 24).map(p => `<button data-pick-garment="${esc(IMGU(p.img))}" data-cat="${T[p.type]?.vt || 'one-pieces'}" title="${esc(p.name)}"><img src="${esc(IMGU(p.img))}" alt="" loading="lazy"><span>${esc(p.name)}</span></button>`).join(''); };
+    drawG(); $('#gq').oninput = drawG;
+    $('#view').onclick = async e => {
+      const d = e.target.closest('[data-drop]'); if (d && !e.target.closest('input')) { $(`[data-file="${d.dataset.drop}"]`).click(); return; }
+      const pp = e.target.closest('[data-pick-person]'); if (pp) return setImg('person', pp.dataset.pickPerson, pp.title);
+      const pg = e.target.closest('[data-pick-garment]'); if (pg) { $('#sCat').value = pg.dataset.cat; return setImg('garment', pg.dataset.pickGarment, pg.title); }
+      const rt = e.target.closest('[data-rate]'); if (rt) { const run = LAB.runs.find(x => x.id === rt.dataset.id); const v = run.rating === rt.dataset.rate ? null : rt.dataset.rate; try { await patch('lab_runs', run.id, { rating: v }); run.rating = v; drawHist(); drawLast(); } catch (x) { toast(x.message, 1); } return; }
+      const re = e.target.closest('[data-reuse]'); if (re) { const run = LAB.runs.find(x => x.id === re.dataset.reuse); const s = run.settings; $('#sCat').value = s.category; $('#sKind').value = s.garment_photo_type; $('#sSteps').value = s.steps; $('#sGuid').value = s.guidance; $('#sN').value = s.samples; $('#sSeed').value = s.seed; $('#sFree').checked = s.segmentation_free; syncVals(); await Promise.all([setImg('person', run.person_url), setImg('garment', run.garment_url)]); scrollTo({ top: 0, behavior: 'smooth' }); toast('Loaded that test. Change a setting and run it again.'); }
+    };
+    $('#view').onchange = e => { const f = e.target.closest('[data-file]'); if (f && f.files[0]) setImg(f.dataset.file, f.files[0], f.files[0].name); };
+    $$('[data-drop]').forEach(d => { d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) setImg(d.dataset.drop, f, f.name); }; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.click(); } }; });
+    const syncVals = () => { $('#vSteps').textContent = $('#sSteps').value; $('#vGuid').textContent = (+$('#sGuid').value).toFixed(1); est(); };
+    ['#sSteps', '#sGuid', '#sN'].forEach(s => $(s).oninput = syncVals);
+    $('#rnd').onclick = () => { $('#sSeed').value = Math.floor(Math.random() * 99999); };
+    $('#wake').onclick = async () => { const b = $('#wake'); b.disabled = true; setGpu(false, 'Starting…'); const t0 = Date.now();
+      try { const j = await labCall('?warm=1'); session += j.cost_usd; $('#cSess').textContent = usd(session); gpuOn(); toast(`GPU ready in ${Math.round((Date.now() - t0) / 1000)} s`); }
+      catch (x) { setGpu(false, 'GPU off'); toast(x.message, 1); } finally { b.disabled = false; } };
+    $('#runLab').onclick = async () => {
+      const m = $('#labMsg'), b = $('#runLab'); LAB.busy = true; ready(); b.textContent = 'Running…'; m.className = 'msg';
+      const t0 = Date.now(), tick = setInterval(() => { m.textContent = `Working on the H100… ${Math.round((Date.now() - t0) / 1000)} s`; }, 500);
+      try {
+        const run = await labCall('', { person_b64: LAB.person.b64, garment_b64: LAB.garment.b64, settings: { category: $('#sCat').value, garment_photo_type: $('#sKind').value, steps: +$('#sSteps').value, guidance: +$('#sGuid').value, samples: +$('#sN').value, seed: +$('#sSeed').value, segmentation_free: $('#sFree').checked } });
+        LAB.runs.unshift(run); session += +run.cost_usd; $('#cSess').textContent = usd(session); gpuOn();
+        m.textContent = `Done in ${Math.round(run.wall_seconds)} s (model ${run.seconds} s${run.cold_seconds ? `, start-up ${run.cold_seconds} s` : ''}), ${usd(run.cost_usd)}.`;
+        drawLast(); drawHist(); totals();
+      } catch (x) { m.className = 'msg bad'; m.textContent = x.message; }
+      finally { clearInterval(tick); LAB.busy = false; b.textContent = 'Run test'; ready(); }
+    };
+    const setLine = s => `${s.steps} steps · strength ${(+s.guidance).toFixed(1)} · seed ${s.seed} · ${s.category === 'one-pieces' ? 'full outfit' : s.category === 'tops' ? 'top' : 'bottom'} · ${s.segmentation_free ? 'maskless' : 'masked'}`;
+    const rateBtns = r => `<span class="rate"><button data-rate="good" data-id="${r.id}" aria-pressed="${r.rating === 'good'}">Good</button><button data-rate="bad" data-id="${r.id}" aria-pressed="${r.rating === 'bad'}">Bad</button></span>`;
+    function drawLast() {
+      const r = LAB.runs[0]; if (!r) return;
+      $('#labRes').innerHTML = `<div class="panel"><header><h2>Latest result</h2><p>${setLine(r.settings)} · ${Math.round(r.seconds)} s on the ${esc(r.gpu)} · ${usd(r.cost_usd)}</p></header>
+        <div class="res-grid"><figure><img src="${esc(r.person_url)}" alt=""><figcaption>Person</figcaption></figure><figure><img src="${esc(r.garment_url)}" alt=""><figcaption>Garment</figcaption></figure>
+        ${r.results.map((u, i) => `<figure class="out"><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Result ${i + 1}"></a><figcaption>Result ${i + 1} · <a href="${esc(u)}" download>Save</a></figcaption></figure>`).join('')}</div>
+        <div class="cf">${rateBtns(r)}<button class="btn line small" data-reuse="${r.id}">Adjust and run again</button></div></div>`;
+    }
+    function drawHist() {
+      $('#labHist').innerHTML = LAB.runs.length ? `<div class="hist">${LAB.runs.slice(0, 40).map(r => `<div class="h-row ${r.rating || ''}"><span class="h-imgs"><img src="${esc(r.person_url)}" alt=""><img src="${esc(r.garment_url)}" alt="">${r.results.slice(0, 4).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt=""></a>`).join('')}</span>
+        <span class="h-meta">${day(r.created_at)} · ${setLine(r.settings)}<small>${Math.round(r.seconds)} s · ${usd(r.cost_usd)}</small></span>${rateBtns(r)}<button class="link" data-reuse="${r.id}">Reuse</button></div>`).join('')}</div>` : '<p class="empty">No tests yet. Add two photos and run your first one.</p>';
+    }
+    function totals() {
+      const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0);
+      const mon = LAB.runs.filter(r => new Date(r.created_at) >= m0);
+      $('#cMonth').textContent = usd(mon.reduce((n, r) => n + (+r.cost_usd || 0), 0)); $('#cTests').textContent = mon.length;
+    }
+    try { LAB.runs = await list('lab_runs', '&order=created_at.desc&limit=200'); } catch (x) { LAB.runs = []; }
+    drawHist(); totals(); drawLast(); syncVals(); ready();
+  }
+};
+
 /* ---------- settings ---------- */
 VIEWS.settings = {
   title: 'Settings', sub: 'Shop details, tax and the Google reviews connection',

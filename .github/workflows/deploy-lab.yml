@@ -1,0 +1,32 @@
+name: Deploy Model lab GPU (Modal H100)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["modal/fashn_lab.py"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      TRYON_KEY: ${{ secrets.TRYON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install modal
+      # deploying only uploads the app; no GPU runs (and nothing is billed) until a test is sent
+      - name: Deploy FASHN VTON v1.5 lab to Modal (H100, off when idle)
+        run: modal deploy modal/fashn_lab.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
+      - name: Connect the lab to Supabase
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.modal\.run' deploy.log | head -1)
+          if [ -z "$URL" ]; then echo "::error::No .modal.run URL found in the deploy output"; exit 1; fi
+          curl -sS --fail-with-body -X POST "https://dyebqusoqifnfdsbhrci.supabase.co/functions/v1/lab?register=1" \
+            -H "Content-Type: application/json" -d "{\"key\":\"$TRYON_KEY\",\"lab_url\":\"$URL\"}"
+          echo; echo "### Model lab deployed: $URL" >> "$GITHUB_STEP_SUMMARY"
