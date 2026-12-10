@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="assets/gen/hero-wedding-1.webp" fetchpriority="high">
-<link rel="stylesheet" href="styles.css?v=11">
+<link rel="stylesheet" href="styles.css?v=12">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -207,18 +207,24 @@
 
   <!-- MOTION -->
   <section class="motion" id="motion" aria-labelledby="motionH">
-    <header class="sec-head row"><div><h2 id="motionH">Seen in motion</h2><p class="sec-line">Three runways, filmed for Aarani. Tap the centre film to watch it full screen.</p></div>
+    <header class="sec-head row"><div><h2 id="motionH">Reels from the studio</h2><p class="sec-line">Fittings, drapes and runway moments. Tap the centre reel to watch it full screen. <a class="link" id="igLink" href="https://www.instagram.com/" target="_blank" rel="noopener">Follow on Instagram</a></p></div>
       <div class="mo-ctrl"><button class="icon-btn" data-mo="-1" aria-label="Previous film"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button><button class="icon-btn" id="moPlay" aria-label="Pause films"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button><button class="icon-btn" data-mo="1" aria-label="Next film"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button></div></header>
     <div class="arc" id="arc"></div>
   </section>
 
   <!-- OFFERS -->
+  <section class="reviews" id="reviews" aria-labelledby="revH" hidden>
+    <header class="sec-head row"><div><h2 id="revH">Worn, loved, returned</h2><p class="sec-line" id="revSum">What brides, grooms and their families say about their fittings.</p></div>
+      <div class="rev-ctrl"><button class="btn-line" id="revWrite">Write a review</button><button class="icon-btn" data-rv-go="-1" aria-label="Previous reviews"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button><button class="icon-btn" data-rv-go="1" aria-label="Next reviews"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button></div></header>
+    <div class="rev-track" id="revTrack" role="list"></div>
+  </section>
+
   <section class="offers" id="offers" aria-labelledby="offH">
     <div class="off-img"><img src="assets/gen/edit-new.webp" alt="Two models in pastel co-ord outfits" loading="lazy"></div>
     <div class="off-copy">
-      <p class="off-kicker">Wedding season, until 31 January</p>
+      <p class="off-kicker" id="offKick">Offers this season</p>
       <h2 id="offH">Rent the look,<br>keep the memory</h2>
-      <ul class="off-list">
+      <ul class="off-list" id="offList">
         <li><b>15% off</b> bridal lehenga and sherwani rentals booked together</li>
         <li><b>Free alterations</b> on every purchase above ₹20,000</li>
         <li><b>Complimentary steaming</b> and doorstep pickup in Chennai</li>
@@ -228,6 +234,11 @@
   </section>
 
   <!-- VISIT -->
+  <section class="faq" id="faq" aria-labelledby="faqH" hidden>
+    <div class="faq-head"><h2 id="faqH">Before your fitting</h2><p class="sec-line">Answers to what most people ask us. Anything else, message us on WhatsApp.</p></div>
+    <div class="faq-list" id="faqList"></div>
+  </section>
+
   <section class="visit" id="visit" aria-labelledby="visitH">
     <div><h2 id="visitH">The Mylapore fitting suite</h2>
       <p class="sec-line" id="visitAddr"></p>
@@ -262,12 +273,13 @@
 <div class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvName" hidden>
   <div class="qv-card">
     <button class="icon-btn qv-x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
-    <div class="qv-media"><div class="qv-main"><img id="qvImg" alt=""></div><div class="qv-thumbs" id="qvThumbs"></div></div>
+    <div class="qv-media"><div class="qv-main"><img id="qvImg" alt=""></div><div class="qv-thumbs" id="qvThumbs"></div><p class="qv-credit" id="qvCredit"></p></div>
     <div class="qv-info">
       <p class="eyebrow" id="qvType"></p>
       <h2 id="qvName"></h2>
       <p class="qv-fab" id="qvFab"></p>
       <div class="price-sw" role="radiogroup" aria-label="Rent or buy"><button data-m="rent" aria-pressed="true"><span>Rent · 3 days</span><b id="qvRent"></b></button><button data-m="buy" aria-pressed="false"><span>Buy to keep</span><b id="qvBuy"></b></button></div>
+      <p class="qv-stock" id="qvStock"></p>
       <p class="lbl">Colour: <span id="qvCol"></span></p><div class="swatches" id="qvSw"></div>
       <p class="lbl">Size <button class="link" id="sizeGuide">Size guide</button></p><div class="sizes" id="qvSz"></div>
       <div class="qv-actions"><button class="btn-solid" id="qvAdd">Add to bag</button><button class="icon-btn wish" id="qvWish" aria-label="Save to wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button></div>
@@ -287,17 +299,35 @@
 
 <!-- bag -->
 <aside class="drawer" id="bag" aria-label="Shopping bag" aria-hidden="true">
-  <div class="dr-head"><h3>Your bag</h3><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dr-head"><div><h3 id="bagH">Your bag</h3><ol class="steps" aria-label="Checkout steps"><li id="stp1" aria-current="step">Bag</li><li id="stp2">Your details</li><li id="stp3">Bill</li></ol></div><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div class="dr-body" id="bagBody"></div>
-  <form class="dr-foot form" id="checkout">
-    <div class="tot"><span>Estimated total</span><b id="bagTot">₹0</b></div>
-    <label>Name<input name="name" required autocomplete="name"></label>
-    <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}"></label>
+  <form class="dr-body form co-form" id="checkout" hidden novalidate>
+    <p class="co-note">We create your Aarani account with these details so you can track fittings and bills.</p>
+    <label>Full name<input name="name" required autocomplete="name" maxlength="60"></label>
+    <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" maxlength="15"></label>
+    <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+    <fieldset class="chips-f"><legend>Gender</legend><div class="chip-row" data-group="gender"><button type="button" class="chip" data-v="Woman">Woman</button><button type="button" class="chip" data-v="Man">Man</button><button type="button" class="chip" data-v="Other">Other</button><button type="button" class="chip" data-v="Prefer not to say">Prefer not to say</button></div></fieldset>
+    <fieldset class="chips-f"><legend>Age group</legend><div class="chip-row" data-group="age"><button type="button" class="chip" data-v="Under 18">Under 18</button><button type="button" class="chip" data-v="18-24">18 to 24</button><button type="button" class="chip" data-v="25-34">25 to 34</button><button type="button" class="chip" data-v="35-44">35 to 44</button><button type="button" class="chip" data-v="45-54">45 to 54</button><button type="button" class="chip" data-v="55+">55 and over</button></div></fieldset>
     <label>Fitting date<input name="date" type="date" required></label>
-    <button class="btn-solid full">Reserve a fitting</button>
-    <p class="st-msg" id="coMsg" role="status">No payment now. We confirm on WhatsApp.</p>
+    <p class="st-msg" id="coMsg" role="status"></p>
   </form>
+  <div class="dr-foot" id="bagFoot">
+    <div class="promo" id="promoRow"><input id="promo" placeholder="Offer code" aria-label="Offer code" autocapitalize="characters"><button class="btn-line" id="promoBtn" type="button">Apply</button></div>
+    <p class="st-msg" id="promoMsg" role="status"></p>
+    <dl class="sum" id="bagSum"></dl>
+    <div class="co-btns"><button class="btn-line" id="coBack" type="button" hidden>Back</button><button class="btn-solid full" id="coNext" type="button">Continue to your details</button></div>
+    <p class="fine">No payment now. We confirm every order by phone or WhatsApp.</p>
+  </div>
 </aside>
+<div class="qv" id="inv" role="dialog" aria-modal="true" aria-label="Your bill" hidden><div class="inv-card" id="invCard"></div></div>
+<div class="qv" id="revDlg" role="dialog" aria-modal="true" aria-labelledby="revDlgH" hidden><form class="qv-card small form" id="revForm">
+  <button class="icon-btn qv-x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  <h2 id="revDlgH">Write a review</h2><p class="st-msg">Reviews appear once the boutique approves them.</p>
+  <label>Your name<input name="author" required maxlength="60"></label>
+  <fieldset class="chips-f"><legend>Rating</legend><div class="stars-in" id="starsIn"></div></fieldset>
+  <label>Your review<textarea name="body" required maxlength="800" rows="5"></textarea></label>
+  <button class="btn-solid full">Send review</button><p class="st-msg" id="revMsg" role="status"></p>
+</form></div>
 
 <!-- account / wishlist -->
 <aside class="drawer" id="acc" aria-label="Your Aarani" aria-hidden="true">
@@ -310,7 +340,8 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="data.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="data.js?v=12"></script>
+<script>window.ASSET_V = 12;</script>
+<script src="boot.js?v=12"></script>
 </body>
 </html>

@@ -29,7 +29,8 @@ const siblings = p => P.filter(x => x.type === p.type);
 /* ---------- state ---------- */
 let bag = load('aarani-bag', []), wish = load('aarani-wish', []), looks = load('aarani-looks', []);
 const S = { view: 'home', shop: 'all', sort: 'feat', qv: null, qvMode: 'rent', qvSize: {}, col: 'wedding', type: 'all', gid: null, person: null, file: null, fileURL: null, busy: false, lastHash: '' };
-function badge() { const b = $('#bagN'), w = $('#wishN'); b.textContent = bag.length; b.hidden = !bag.length; w.textContent = wish.length; w.hidden = !wish.length; }
+const bagCount = () => bag.reduce((n, it) => n + (it.qty || 1), 0);
+function badge() { const b = $('#bagN'), w = $('#wishN'), n = bagCount(); b.textContent = n; b.hidden = !n; w.textContent = wish.length; w.hidden = !wish.length; }
 
 /* ---------- backend: AI try-on (provider-agnostic; the Supabase function picks Modal FASHN, fal or the free model) ---------- */
 const FN = `${B.url}/functions/v1/tryon`;
@@ -133,9 +134,10 @@ document.addEventListener('click', e => {
 const RW = window.RUNWAY; let rwI = 0, rwT0 = 0, rwPaused = false, rwVisible = true, rwRaf;
 const RW_MS = 9000;
 const small = () => innerWidth < 900 || (navigator.connection && navigator.connection.saveData);
-const clip = (v, light) => light || small() ? v.replace(/\.mp4$/, '-m.mp4') : v;
+/* light (≈1280px) version of a clip for small screens: an uploaded banner names its own; generated ones sit beside the full file */
+const clip = (v, light, vm) => { if (!(light || small())) return v; if (vm) return vm; return /^assets\/gen\/.+\.mp4$/.test(v) ? v.replace(/\.mp4$/, '-m.mp4') : v; };
 function buildRunway() {
-  $('#stage').innerHTML = RW.map((s, i) => `<div class="scene" data-i="${i}"><div class="walk">${s.video ? `<video src="${clip(s.video)}" poster="${IMG(s.img)}" muted playsinline preload="${i ? 'metadata' : 'auto'}" aria-label="${s.name} collection: models walking the runway"></video>` : `<img src="${IMG(s.img)}" alt="${s.name} collection: models on the runway" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`}</div></div>`).join('');
+  $('#stage').innerHTML = RW.map((s, i) => `<div class="scene" data-i="${i}"><div class="walk">${s.video ? `<video src="${clip(s.video, false, s.videoM)}" poster="${IMG(s.img)}" muted playsinline preload="${i ? 'metadata' : 'auto'}" aria-label="${s.name} collection: models walking the runway"></video>` : `<img src="${IMG(s.img)}" alt="${s.name} collection: models on the runway" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`}</div></div>`).join('');
   $('#rwPick').innerHTML = RW.map((s, i) => `<button role="tab" aria-selected="false" data-rw="${i}"><img src="${IMG(s.img)}" alt=""><span>${s.name} collection<small>${C[s.id].line.split(',')[0]}</small></span><i></i></button>`).join('');
   $('#rwDots').innerHTML = RW.map(() => '<i></i>').join('');
   $('#rwPick').addEventListener('click', e => { const b = e.target.closest('[data-rw]'); if (b) rwGo(+b.dataset.rw); });
@@ -356,11 +358,12 @@ function renderEdit() {
 }
 
 /* ---------- product cards ---------- */
+const stockNote = p => p.stock == null ? '' : p.stock <= 0 ? 'Sold out' : p.stock <= 2 ? `Only ${p.stock} left` : '';
 function card(p) {
-  const tag = p.tags.includes('new') ? 'New' : p.tags.includes('bestseller') ? 'Bestseller' : '';
+  const st = stockNote(p), tag = st ? '' : p.tags.includes('new') ? 'New' : p.tags.includes('bestseller') ? 'Bestseller' : '';
   const sib = siblings(p).slice(0, 5);
   return `<article class="card rv" data-id="${p.id}">
-    <div class="ph" data-qv="${p.id}" role="button" tabindex="0" aria-label="Quick view ${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy">${tag ? `<span class="tag">${tag}</span>` : ''}
+    <div class="ph" data-qv="${p.id}" role="button" tabindex="0" aria-label="Quick view ${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy">${tag ? `<span class="tag">${tag}</span>` : ''}${st ? `<span class="tag ${p.stock ? 'low' : 'out'}">${st}</span>` : ''}
       <div class="hov"><div class="sz">${sizesFor(p).map(s => `<span>${s}</span>`).join('')}</div><button data-qv="${p.id}">${ICON.eye}Quick view</button><button class="dark" data-add="${p.id}">${ICON.bag}Add to bag</button></div></div>
     <button class="icon-btn wish" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Save ${esc(p.name)}">${ICON.heart}</button>
     <div class="meta">${p.weave ? `<p class="wv">${esc(p.weave)} weave</p>` : ''}<h3><a href="#p-${p.id}" data-pid="${p.id}">${esc(p.name)}</a></h3><div class="pr">${inr(p.rent)} <small>rent · 3 days</small><small>· Buy ${inr(p.buy)}</small></div>
@@ -391,6 +394,9 @@ function openQV(id, push = true) {
   $('#qvName').textContent = p.name; $('#qvFab').textContent = p.fabric;
   $('#qvRent').textContent = inr(p.rent); $('#qvBuy').textContent = inr(p.buy); $('#qvCol').textContent = p.colour;
   const img = $('#qvImg'); img.src = IMG(p.img); img.alt = p.name; setQVView(0);
+  $('#qvStock').textContent = p.stock == null ? '' : p.stock <= 0 ? 'Sold out for now. Ask us on WhatsApp for the next free date.' : p.stock <= 3 ? `Only ${p.stock} left in the studio` : 'In stock, ready for a fitting';
+  $('#qvStock').className = 'qv-stock' + (p.stock != null && p.stock <= 3 ? ' low' : '');
+  $('#qvCredit').innerHTML = p.credit ? `Photo by <a href="${esc(p.credit.url)}" target="_blank" rel="noopener">${esc(p.credit.who)}</a> on Unsplash` : '';
   $('#qvThumbs').innerHTML = VIEWS.map((v, i) => `<button aria-pressed="${i === 0}" data-view="${i}" aria-label="${['Full look', 'Detail: neckline and drape', 'Detail: hem and border'][i]}"><img src="${IMG(p.img)}" alt="" style="object-position:${v[0]};transform:scale(${v[1]})"></button>`).join('')
     + looks.filter(l => l.pid === id).slice(0, 2).map(l => `<button aria-pressed="false" data-look-url="${l.url}" aria-label="Your AI look"><img src="${l.url}" alt=""></button>`).join('');
   $('#qvSw').innerHTML = siblings(p).map(x => `<button class="dot" style="background:${x.hex};width:28px;height:28px" data-qvsw="${x.id}" aria-pressed="${x.id === id}" aria-label="${esc(x.colour)}"></button>`).join('');
@@ -400,7 +406,7 @@ function openQV(id, push = true) {
   const qv = $('#qv'); if (qv.hidden) { qv.hidden = false; requestAnimationFrame(() => qv.classList.add('on')); document.body.style.overflow = 'hidden'; setTimeout(() => $('#qv .qv-x').focus(), 50); }
 }
 function setQVView(i, url) { const m = $('.qv-main'), img = $('#qvImg'); m.classList.remove('z'); if (url) { img.src = url; img.style.cssText = ''; } else { if (!img.src.includes(byId(S.qv)?.img)) img.src = IMG(byId(S.qv).img); img.style.objectPosition = VIEWS[i][0]; img.style.transform = `scale(${VIEWS[i][1]})`; } }
-function qvMode(m) { S.qvMode = m; const p = byId(S.qv); $$('.price-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); $('#qvAdd').textContent = `${m === 'rent' ? 'Rent' : 'Buy'} for ${inr(m === 'rent' ? p.rent : p.buy)} · Add to bag`; $('#qvWa').href = `https://wa.me/${SHOP.phone}?text=${encodeURIComponent(`Hello ${SHOP.name}, is "${p.name}" available in size ${S.qvSize[p.id] || 'M'}? I'd like to ${m} it.`)}`; }
+function qvMode(m) { S.qvMode = m; const p = byId(S.qv); $$('.price-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); const out = p.stock != null && p.stock <= 0; $('#qvAdd').disabled = out; $('#qvAdd').textContent = out ? 'Sold out' : `${m === 'rent' ? 'Rent' : 'Buy'} for ${inr(m === 'rent' ? p.rent : p.buy)} · Add to bag`; $('#qvWa').href = `https://wa.me/${SHOP.phone}?text=${encodeURIComponent(`Hello ${SHOP.name}, is "${p.name}" available in size ${S.qvSize[p.id] || 'M'}? I'd like to ${m} it.`)}`; }
 function closeQV(push = true) {
   const qv = $('#qv'); if (qv.hidden) return; qv.classList.remove('on'); S.qv = null; document.body.style.overflow = '';
   setTimeout(() => { if (!qv.classList.contains('on')) qv.hidden = true; }, 350);
@@ -514,12 +520,19 @@ function cfGo(i) {
 }
 addEventListener('resize', () => { if ($('.cf-card')) cfGo(cfI); });
 
-/* ---------- motion (3D arc of runway films) ---------- */
+/* ---------- reels (3D arc): uploaded videos or Instagram links, managed in the admin panel ---------- */
 let moI = 1, moPlaying = !reduce;
+const igEmbed = u => { const m = String(u || '').match(/instagram\.com\/(?:[\w.]+\/)?(reel|reels|p|tv)\/([\w-]+)/); return m ? `https://www.instagram.com/${m[1] === 'reels' ? 'reel' : m[1]}/${m[2]}/embed` : null; };
 function initMotion() {
-  const films = [...RW.slice(1), RW[0]].filter(s => s.video), titles = { wedding: 'The wedding runway', casual: 'The daylight runway', party: 'The evening runway' };
-  $('#arc').innerHTML = films.map((s, i) => `<figure class="reel" data-mo-i="${i}"><video src="${clip(s.video, true)}" data-full="${s.video}" poster="${IMG(s.img)}" muted playsinline loop preload="none"></video><figcaption><b>${titles[s.id]}</b><span>${s.line}</span></figcaption><button class="reel-play" aria-label="Watch ${titles[s.id]} full screen"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></button></figure>`).join('');
-  $('#arc').addEventListener('click', e => { const r = e.target.closest('[data-mo-i]'); if (!r) return; const i = +r.dataset.moI; if (i === moI) openFilm(clip(r.querySelector('video').dataset.full)); else moGo(i); });
+  const films = (window.REELS || []).filter(r => r.video || igEmbed(r.instagram));
+  if (SHOP.instagram) $('#igLink').href = SHOP.instagram;
+  if (!films.length) { $('#motion').hidden = true; return; }
+  moI = films.length > 2 ? 1 : 0;
+  $('#arc').innerHTML = films.map((r, i) => `<figure class="reel${r.video ? '' : ' ig'}" data-mo-i="${i}" ${r.video ? '' : `data-ig="${esc(igEmbed(r.instagram))}"`}>${r.video
+      ? `<video src="${esc(clip(r.video, true))}" data-full="${esc(r.video)}" ${r.poster ? `poster="${esc(IMG(r.poster))}"` : ''} muted playsinline loop preload="none"></video>`
+      : `${r.poster ? `<img src="${esc(IMG(r.poster))}" alt="" loading="lazy">` : ''}<span class="ig-badge">Instagram reel</span>`}
+    <figcaption><b>${esc(r.title)}</b><span>${esc(r.caption || '')}</span></figcaption><button class="reel-play" aria-label="Watch ${esc(r.title)}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></button></figure>`).join('');
+  $('#arc').addEventListener('click', e => { const r = e.target.closest('[data-mo-i]'); if (!r) return; const i = +r.dataset.moI; if (i !== moI) return moGo(i); r.dataset.ig ? openFilm(null, r.dataset.ig) : openFilm(clip(r.querySelector('video').dataset.full)); });
   $$('[data-mo]').forEach(b => b.addEventListener('click', () => moGo(moI + +b.dataset.mo)));
   $('#moPlay').addEventListener('click', () => { moPlaying = !moPlaying; moGo(moI); $('#moPlay').innerHTML = moPlaying ? '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>'; $('#moPlay').setAttribute('aria-label', moPlaying ? 'Pause films' : 'Play films'); });
   new IntersectionObserver(([en]) => { $$('.reel video').forEach(v => { if (!en.isIntersecting) v.pause(); }); if (en.isIntersecting) moGo(moI); }, { threshold: .25 }).observe($('#motion'));
@@ -531,11 +544,17 @@ function moGo(i) {
     let d = k - moI; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
     r.classList.toggle('c', d === 0);
     r.style.transform = `translateX(${d * 64}%) translateZ(${-Math.abs(d) * 220}px) rotateY(${-d * 32}deg)`; r.style.zIndex = 10 - Math.abs(d);
-    const v = r.querySelector('video'); if (d === 0 && moPlaying) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+    const v = r.querySelector('video'); if (!v) return; if (d === 0 && moPlaying) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
   });
 }
-function openFilm(src) { const f = $('#film'), v = $('#filmV'); v.src = src; v.muted = false; f.hidden = false; requestAnimationFrame(() => f.classList.add('on')); v.play().catch(() => {}); document.body.style.overflow = 'hidden'; }
-$('#film').addEventListener('click', e => { if (e.target.id === 'film' || e.target.closest('[data-close]')) { const f = $('#film'); $('#filmV').pause(); f.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => f.hidden = true, 300); } });
+function openFilm(src, ig) {
+  const f = $('#film'), v = $('#filmV'), card = $('.film-card');
+  let fr = $('#filmIG'); if (!fr) { fr = document.createElement('iframe'); fr.id = 'filmIG'; fr.title = 'Instagram reel'; fr.allow = 'autoplay; encrypted-media'; card.appendChild(fr); }
+  card.classList.toggle('ig', !!ig); fr.hidden = !ig; v.hidden = !!ig;
+  if (ig) { fr.src = ig; } else { v.src = src; v.muted = false; }
+  f.hidden = false; requestAnimationFrame(() => f.classList.add('on')); if (!ig) v.play().catch(() => {}); document.body.style.overflow = 'hidden';
+}
+$('#film').addEventListener('click', e => { if (e.target.id === 'film' || e.target.closest('[data-close]')) { const f = $('#film'); $('#filmV').pause(); const fr = $('#filmIG'); if (fr) fr.src = 'about:blank'; f.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => f.hidden = true, 300); } });
 
 /* ---------- shop ---------- */
 const SHOPS = {
@@ -566,50 +585,197 @@ function renderShop() {
 }
 $('#sort').addEventListener('change', renderShop);
 
-/* ---------- bag ---------- */
+/* ---------- bag, checkout and bill ---------- */
+let orders = load('aarani-orders', []), account = load('aarani-account', null);
+const TAXR = () => ((window.TAX && window.TAX.rate) ?? 5) / 100;
+const unit = it => { const p = byId(it.id); return p ? (it.mode === 'buy' ? p.buy : p.rent) : 0; };
+function totals() {
+  const sub = bag.reduce((n, it) => n + unit(it) * (it.qty || 1), 0);
+  const o = S.promo ? (window.OFFERS || []).find(x => x.code && x.code.toUpperCase() === S.promo) : null;
+  const disc = o && sub >= o.min_total ? Math.round(sub * o.pct / 100) : 0, tax = Math.round((sub - disc) * TAXR());
+  return { sub, disc, tax, total: sub - disc + tax, o };
+}
 function addToBag(p, mode, size, fromEl) {
-  bag.push({ id: p.id, mode, size }); save('aarani-bag', bag); badge(); toast(`${p.name} added to your bag`);
-  if (G && !reduce && fromEl) {
-    const a = fromEl.getBoundingClientRect(), b = $('#bagBtn').getBoundingClientRect(), f = document.createElement('div');
-    f.className = 'fly'; f.style.cssText = `left:${a.left + a.width * .3}px;top:${a.top + a.height * .2}px;width:${Math.min(140, a.width * .4)}px;height:${Math.min(190, a.height * .5)}px`;
-    f.innerHTML = `<img src="${IMG(p.img)}" alt="">`; document.body.appendChild(f);
-    G.to(f, { left: b.left, top: b.top, width: 36, height: 36, borderRadius: 18, duration: .8, ease: 'power3.inOut', onComplete: () => { f.remove(); G.fromTo('#bagBtn', { scale: 1.3 }, { scale: 1, duration: .5, ease: 'back.out(3)' }); } });
-  }
+  if (!p) return;
+  if (p.stock != null && p.stock <= 0) { toast(`${p.name} is sold out right now`); return; }
+  const have = bag.filter(x => x.id === p.id).reduce((n, x) => n + (x.qty || 1), 0);
+  if (p.stock != null && have >= p.stock) { toast(`Only ${p.stock} of this piece in the studio`); return; }
+  const it = bag.find(x => x.id === p.id && x.mode === mode && x.size === size);
+  if (it) it.qty = (it.qty || 1) + 1; else bag.push({ id: p.id, mode, size, qty: 1 });
+  save('aarani-bag', bag); badge(); toast(`${p.name} is in your bag`);
+  dropIntoBag(p, fromEl);
+}
+/* the garment flies up, drops into a paper shopping bag, and the bag tucks into the nav */
+function dropIntoBag(p, fromEl) {
+  const pop = () => G && G.fromTo('#bagBtn', { scale: 1.3 }, { scale: 1, duration: .5, ease: 'back.out(3)' });
+  if (!G || reduce || !fromEl) { pop(); return; }
+  const a = fromEl.getBoundingClientRect(), nb = $('#bagBtn').getBoundingClientRect(), W = 150, H = 172;
+  const bx = Math.min(innerWidth - W - 14, Math.max(14, nb.left + nb.width / 2 - W / 2)), by = Math.min(innerHeight - H - 20, nb.bottom + 70);
+  const fx = document.createElement('div'); fx.className = 'bagfx'; fx.setAttribute('aria-hidden', 'true');
+  fx.style.cssText = `left:${bx}px;top:${by}px;width:${W}px;height:${H}px`;
+  fx.innerHTML = `<svg class="bf-back" viewBox="0 0 150 172"><path d="M52 52V38a23 23 0 0 1 46 0v14" fill="none" stroke="#30241F" stroke-width="5" stroke-linecap="round"/><path d="M18 50h114l-4 18H22Z" fill="#4A3A32"/></svg>
+    <div class="bf-item"><img src="${IMG(p.img)}" alt=""></div>
+    <svg class="bf-front" viewBox="0 0 150 172"><path d="M14 62h122l-8 100a9 9 0 0 1-9 8H31a9 9 0 0 1-9-8Z" fill="#D5BE98"/><path d="M14 62h122" stroke="#B9A27A" stroke-width="3"/><text x="75" y="124" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="24" fill="#30241F">Aarani</text><text x="75" y="142" text-anchor="middle" font-family="Manrope, sans-serif" font-size="8" letter-spacing="2" fill="#4A3A32">BOUTIQUE</text></svg>`;
+  document.body.appendChild(fx);
+  const item = fx.querySelector('.bf-item'), w0 = Math.min(130, a.width * .5);
+  G.set(item, { left: a.left - bx + a.width * .25, top: a.top - by + a.height * .12, width: w0, height: w0 * 1.35 });
+  G.timeline({ onComplete: () => { fx.remove(); pop(); } })
+    .fromTo(fx, { opacity: 0, scale: .5, y: 30 }, { opacity: 1, scale: 1, y: 0, duration: .4, ease: 'back.out(1.8)' }, 0)
+    .to(item, { left: W / 2 - 34, top: -96, width: 68, height: 92, rotation: -10, duration: .7, ease: 'power2.inOut' }, .05)
+    .to(item, { top: 72, rotation: 0, duration: .34, ease: 'power2.in' })
+    .to(fx, { scaleY: .9, scaleX: 1.05, duration: .1, transformOrigin: '50% 100%' }, '-=.04')
+    .to(fx, { scaleY: 1, scaleX: 1, duration: .45, ease: 'elastic.out(1.2, .45)' })
+    .to(fx, { x: nb.left + nb.width / 2 - (bx + W / 2), y: nb.top + nb.height / 2 - (by + H / 2), scale: .14, opacity: 0, duration: .55, ease: 'power3.in' }, '+=.15');
 }
 function renderBag() {
-  $('#bagBody').innerHTML = bag.length ? bag.map((it, i) => { const p = byId(it.id); if (!p) return ''; return `<div class="line-i"><img src="${IMG(p.img)}" alt=""><div><h4>${esc(p.name)}</h4><small>${it.mode === 'rent' ? 'Rent · 3 days' : 'Buy'} · Size ${it.size}</small><small>${inr(it.mode === 'rent' ? p.rent : p.buy)}</small></div><button class="rm" data-rm="${i}">Remove</button></div>`; }).join('') : '<p class="dr-empty">Your bag is empty.<br>Find something you love, or try a look with AI first.</p>';
-  $('#bagTot').textContent = inr(bag.reduce((s, it) => { const p = byId(it.id); return s + (p ? (it.mode === 'rent' ? p.rent : p.buy) : 0); }, 0));
-  $('#checkout').hidden = !bag.length;
+  const step = S.step || 1, has = bag.length > 0;
+  $('#bagH').textContent = step === 2 ? 'Your details' : 'Your bag';
+  ['stp1', 'stp2', 'stp3'].forEach((id, i) => $('#' + id).toggleAttribute('aria-current', i + 1 === step));
+  $('#bagBody').hidden = step !== 1; $('#checkout').hidden = step !== 2;
+  $('#promoRow').hidden = step !== 1 || !has; $('#promoMsg').hidden = step !== 1;
+  $('#bagBody').innerHTML = has ? bag.map((it, i) => {
+    const p = byId(it.id); if (!p) return ''; const q = it.qty || 1;
+    return `<div class="line-i"><img src="${IMG(p.img)}" alt=""><div><h4>${esc(p.name)}</h4><small>${it.mode === 'rent' ? 'Rent for 3 days' : 'Buy to keep'} · Size ${esc(it.size)}</small>
+      <div class="qty" role="group" aria-label="Quantity"><button data-q="-1" data-i="${i}" aria-label="One fewer" ${q <= 1 ? 'disabled' : ''}>−</button><output>${q}</output><button data-q="1" data-i="${i}" aria-label="One more" ${p.stock != null && q >= p.stock ? 'disabled' : ''}>+</button></div></div>
+      <div class="li-r"><b>${inr(unit(it) * q)}</b>${q > 1 ? `<small>${inr(unit(it))} each</small>` : ''}<button class="rm" data-rm="${i}">Remove</button></div></div>`;
+  }).join('') : '<p class="dr-empty">Your bag is empty.<br>Find something you love, or try a look with AI first.</p>';
+  const t = totals();
+  $('#bagSum').innerHTML = has ? `<div><dt>Subtotal</dt><dd>${inr(t.sub)}</dd></div>${t.disc ? `<div class="disc"><dt>Offer ${esc(S.promo)}</dt><dd>−${inr(t.disc)}</dd></div>` : ''}<div><dt>${esc((window.TAX && window.TAX.label) || 'GST')} ${Math.round(TAXR() * 100)}%</dt><dd>${inr(t.tax)}</dd></div><div class="grand"><dt>Total</dt><dd>${inr(t.total)}</dd></div>` : '';
+  $('#bagFoot').hidden = !has;
+  $('#coBack').hidden = step !== 2;
+  $('#coNext').textContent = step === 2 ? `Place order · ${inr(t.total)}` : 'Continue to your details';
+  if (S.promo && t.o && t.sub < t.o.min_total) $('#promoMsg').textContent = `${S.promo} needs a bag of ${inr(t.o.min_total)} or more.`;
 }
-$('#bagBody').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; bag.splice(+b.dataset.rm, 1); save('aarani-bag', bag); badge(); renderBag(); });
-$('#checkout').addEventListener('submit', async e => {
-  e.preventDefault(); const f = e.target, m = $('#coMsg'); m.textContent = 'Reserving…';
-  const items = bag.map(it => ({ ...it, name: byId(it.id)?.name }));
-  let saved = true; try { await rest('fitting_requests', { name: f.name.value.trim(), phone: f.phone.value.trim(), event_date: f.date.value, preference: 'Bag reservation', items }); } catch (x) { saved = false; }
-  const text = `Hello ${SHOP.name}, I'd like to reserve a fitting on ${f.date.value}:\n` + items.map(i => `• ${i.name} (${i.mode}, ${i.size})`).join('\n') + `\nName: ${f.name.value}`;
-  window.open(`https://wa.me/${SHOP.phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
-  m.textContent = saved ? 'Reserved. We will confirm on WhatsApp.' : 'Opening WhatsApp to confirm your fitting.';
-  bag = []; save('aarani-bag', bag); badge(); setTimeout(renderBag, 1500);
+function openBag() { S.step = 1; renderBag(); openDrawer('#bag'); }
+$('#bagBody').addEventListener('click', e => {
+  const r = e.target.closest('[data-rm]'); if (r) { bag.splice(+r.dataset.rm, 1); }
+  const q = e.target.closest('[data-q]'); if (q) { const it = bag[+q.dataset.i]; it.qty = Math.max(1, (it.qty || 1) + +q.dataset.q); }
+  if (r || q) { save('aarani-bag', bag); badge(); renderBag(); }
 });
+function applyPromo(code) {
+  code = String(code || '').trim().toUpperCase(); const m = $('#promoMsg');
+  if (!code) { S.promo = null; m.textContent = ''; renderBag(); return; }
+  const o = (window.OFFERS || []).find(x => x.code && x.code.toUpperCase() === code);
+  if (!o) { m.textContent = `${code} is not a current offer code.`; m.className = 'st-msg err'; return; }
+  S.promo = code; m.className = 'st-msg'; m.textContent = `${code} applied: ${o.pct}% off${o.min_total ? ` on bags over ${inr(o.min_total)}` : ''}.`; renderBag();
+}
+$('#promoBtn').addEventListener('click', () => applyPromo($('#promo').value));
+$('#promo').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(e.target.value); } });
+$$('#checkout .chip-row').forEach(row => row.addEventListener('click', e => { const b = e.target.closest('.chip'); if (!b) return; $$('.chip', row).forEach(x => x.setAttribute('aria-pressed', x === b)); }));
+const chipVal = g => $(`#checkout [data-group="${g}"] .chip[aria-pressed="true"]`)?.dataset.v || null;
+function fillAccount() {
+  const f = $('#checkout'); if (!account) return;
+  f.name.value = account.name || ''; f.phone.value = account.phone || ''; f.email.value = account.email || '';
+  [['gender', account.gender], ['age', account.age_group]].forEach(([g, v]) => $$(`#checkout [data-group="${g}"] .chip`).forEach(x => x.setAttribute('aria-pressed', x.dataset.v === v)));
+}
+$('#coBack').addEventListener('click', () => { S.step = 1; renderBag(); });
+$('#coNext').addEventListener('click', async () => {
+  if ((S.step || 1) === 1) { S.step = 2; fillAccount(); renderBag(); setTimeout(() => $('#checkout').name.focus(), 50); return; }
+  const f = $('#checkout'), m = $('#coMsg'), btn = $('#coNext');
+  const c = { name: f.name.value.trim(), phone: f.phone.value.replace(/[^\d]/g, ''), email: f.email.value.trim(), gender: chipVal('gender'), age_group: chipVal('age') };
+  const bad = c.name.length < 2 ? ['name', 'Enter your full name.'] : (c.phone.length < 10 || c.phone.length > 13) ? ['phone', 'Enter a 10-digit mobile number.']
+    : c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email) ? ['email', 'Check the email address, or leave it empty.'] : !c.gender ? [null, 'Choose a gender option.'] : !c.age_group ? [null, 'Choose your age group.'] : !f.date.value ? ['date', 'Pick a fitting date.'] : null;
+  if (bad) { m.className = 'st-msg err'; m.textContent = bad[1]; if (bad[0]) f[bad[0]].focus(); return; }
+  m.className = 'st-msg'; m.textContent = 'Placing your order…'; btn.disabled = true;
+  try {
+    const r = await fetch(`${B.url}/rest/v1/rpc/place_order`, { method: 'POST', headers: { apikey: B.key, Authorization: `Bearer ${B.key}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p: { customer: c, items: bag.map(({ id, mode, size, qty }) => ({ id, mode, size, qty: qty || 1 })), offer_code: S.promo || null } }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(j.message || 'We could not place the order.'), { soft: true });
+    const o = { ...j, fitting: f.date.value };
+    account = { ...c }; save('aarani-account', account);
+    orders = [o, ...orders].slice(0, 20); save('aarani-orders', orders);
+    bag.forEach(it => { const p = byId(it.id); if (p && p.stock != null) p.stock = Math.max(0, p.stock - (it.qty || 1)); });
+    bag = []; S.promo = null; save('aarani-bag', bag); badge(); m.textContent = '';
+    S.step = 1; closeDrawers(); renderBag(); showBill(o);
+  } catch (x) {
+    m.className = 'st-msg err';
+    m.innerHTML = x.soft ? esc(x.message) : `We could not reach the boutique. <a class="link" target="_blank" rel="noopener" href="https://wa.me/${SHOP.phone}?text=${encodeURIComponent(`Hello ${SHOP.name}, I'd like to order:\n` + bag.map(i => `• ${byId(i.id)?.name} ×${i.qty || 1} (${i.mode}, ${i.size})`).join('\n'))}">Send the order on WhatsApp</a>`;
+  } finally { btn.disabled = false; }
+});
+$('#checkout').addEventListener('submit', e => { e.preventDefault(); $('#coNext').click(); });
+function showBill(o) {
+  const d = new Date(o.created_at || Date.now()), dt = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const c = o.customer || {}, tx = window.TAX || { rate: 5, label: 'GST' };
+  $('#invCard').innerHTML = `<div class="inv-paper" id="invPaper">
+    <header class="inv-h"><div><p class="inv-logo">Aarani</p><small>Boutique · ${esc(SHOP.address)}</small><small>${esc(SHOP.phoneShow)}${tx.gstin ? ` · GSTIN ${esc(tx.gstin)}` : ''}</small></div>
+      <div class="inv-meta"><h2>Tax invoice</h2><dl><div><dt>Bill no.</dt><dd>${esc(o.number)}</dd></div><div><dt>Date</dt><dd>${dt}</dd></div>${o.fitting ? `<div><dt>Fitting</dt><dd>${new Date(o.fitting).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</dd></div>` : ''}</dl></div></header>
+    <div class="inv-to"><small>Billed to</small><b>${esc(c.name || '')}</b><span>${esc(c.phone || '')}${c.email ? ' · ' + esc(c.email) : ''}</span></div>
+    <table class="inv-t"><thead><tr><th>Item</th><th>Type</th><th>Size</th><th class="n">Qty</th><th class="n">Rate</th><th class="n">Amount</th></tr></thead>
+      <tbody>${(o.items || []).map(l => `<tr><td>${esc(l.name)}</td><td>${l.mode === 'buy' ? 'Purchase' : 'Rental, 3 days'}</td><td>${esc(l.size)}</td><td class="n">${l.qty}</td><td class="n">${inr(l.price)}</td><td class="n">${inr(l.amount)}</td></tr>`).join('')}</tbody></table>
+    <dl class="inv-sum"><div><dt>Subtotal</dt><dd>${inr(o.subtotal)}</dd></div>${o.discount ? `<div><dt>Offer ${esc(o.offer_code || '')}</dt><dd>−${inr(o.discount)}</dd></div>` : ''}<div><dt>${esc(tx.label || 'GST')} ${tx.rate ?? 5}%</dt><dd>${inr(o.tax)}</dd></div><div class="grand"><dt>Total due</dt><dd>${inr(o.total)}</dd></div></dl>
+    <p class="inv-note">Demo bill for presentation only. No payment has been taken. Rentals carry a refundable 30% deposit, collected at the fitting.</p></div>
+    <div class="inv-actions"><button class="btn-solid" data-print>Print or save as PDF</button><a class="btn-line" target="_blank" rel="noopener" href="https://wa.me/${SHOP.phone}?text=${encodeURIComponent(`Hello ${SHOP.name}, my order ${o.number} for ${inr(o.total)} is placed. Fitting on ${o.fitting || 'a date to confirm'}.`)}">Confirm on WhatsApp</a><button class="btn-line" data-close>Done</button></div>`;
+  const v = $('#inv'); v.hidden = false; requestAnimationFrame(() => v.classList.add('on')); document.body.style.overflow = 'hidden';
+  setTimeout(() => $('#inv [data-print]').focus(), 60);
+}
+$('#inv').addEventListener('click', e => {
+  if (e.target.closest('[data-print]')) { window.print(); return; }
+  if (e.target.id === 'inv' || e.target.closest('[data-close]')) { const v = $('#inv'); v.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => v.hidden = true, 300); }
+});
+function accountHTML() {
+  if (!account && !orders.length) return '';
+  return `<div class="acc-sec"><h4>Your account</h4>${account ? `<p class="acc-me"><b>${esc(account.name)}</b><span>${esc(account.phone)}${account.email ? ' · ' + esc(account.email) : ''}</span></p>` : ''}
+    ${orders.length ? `<ul class="acc-orders">${orders.map(o => `<li><span><b>${esc(o.number)}</b><small>${new Date(o.created_at).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })} · ${(o.items || []).reduce((n, l) => n + l.qty, 0)} item(s)</small></span><span>${inr(o.total)}</span><button class="link" data-bill="${esc(o.number)}">View bill</button></li>`).join('')}</ul>` : ''}</div>`;
+}
+
+/* ---------- offers, reviews, FAQs (all edited in the admin panel) ---------- */
+function renderOffers() {
+  const O = window.OFFERS || []; if (!O.length) return;
+  const end = O.map(o => o.ends_at).filter(Boolean).sort()[0];
+  $('#offKick').textContent = end ? `Offers until ${new Date(end).toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}` : 'Offers this season';
+  $('#offList').innerHTML = O.slice(0, 4).map(o => { const dup = o.pct && o.title.includes(o.pct + '%'), main = dup && o.body ? o.body : o.title, sub = dup ? '' : o.body; return `<li><b>${o.pct ? `${o.pct}% off` : esc(o.title)}</b><span>${esc(main)}${sub ? `<small>${esc(sub)}</small>` : ''}</span>${o.code ? `<button class="code" data-code="${esc(o.code)}" aria-label="Use code ${esc(o.code)}">${esc(o.code)}</button>` : ''}</li>`; }).join('');
+}
+$('#offList').addEventListener('click', e => {
+  const b = e.target.closest('[data-code]'); if (!b) return; const code = b.dataset.code;
+  try { navigator.clipboard.writeText(code); } catch (x) {}
+  $('#promo').value = code; applyPromo(code); toast(`Code ${code} saved. It applies at checkout.`);
+});
+const starRow = n => `<span class="stars" role="img" aria-label="${n} out of 5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= Math.round(n) ? 'on' : ''}">★</i>`).join('')}</span>`;
+function renderReviews() {
+  const R = window.REVIEWS || []; if (!R.length) return; $('#reviews').hidden = false;
+  const g = window.GOOGLE;
+  if (g && g.rating) $('#revSum').innerHTML = `${starRow(g.rating)} <b>${Number(g.rating).toFixed(1)}</b> from ${g.count} Google reviews${g.url ? ` · <a class="link" href="${esc(g.url)}" target="_blank" rel="noopener">Read them on Google</a>` : ''}`;
+  const ago = t => { const d = Math.round((Date.now() - new Date(t)) / 864e5); return d < 1 ? 'today' : d < 30 ? `${d} days ago` : d < 60 ? 'a month ago' : `${Math.round(d / 30)} months ago`; };
+  $('#revTrack').innerHTML = R.map(r => { const p = r.product_id && byId(r.product_id);
+    return `<article class="rev" role="listitem">${starRow(r.rating)}<p>${esc(r.body)}</p>${p ? `<a class="rev-p" href="#p-${p.id}" data-pid="${p.id}"><img src="${IMG(p.img)}" alt="" loading="lazy">${esc(p.name)}</a>` : ''}
+      <footer>${r.avatar ? `<img class="av" src="${esc(r.avatar)}" alt="" loading="lazy">` : `<span class="av">${esc(r.author.trim()[0] || '?')}</span>`}<span><b>${esc(r.author)}</b><small>${r.source === 'google' ? 'Google review' : 'Aarani customer'} · ${ago(r.created_at)}</small></span></footer></article>`; }).join('');
+}
+$$('[data-rv-go]').forEach(b => b.addEventListener('click', () => { const t = $('#revTrack'); t.scrollBy({ left: +b.dataset.rvGo * t.clientWidth * .8, behavior: reduce ? 'auto' : 'smooth' }); }));
+let revStars = 5;
+$('#starsIn').innerHTML = [1, 2, 3, 4, 5].map(i => `<button type="button" data-star="${i}" aria-label="${i} star${i > 1 ? 's' : ''}" aria-pressed="${i <= revStars}">★</button>`).join('');
+$('#starsIn').addEventListener('click', e => { const b = e.target.closest('[data-star]'); if (!b) return; revStars = +b.dataset.star; $$('#starsIn button').forEach(x => x.setAttribute('aria-pressed', +x.dataset.star <= revStars)); });
+$('#revWrite').addEventListener('click', () => { const d = $('#revDlg'); d.hidden = false; requestAnimationFrame(() => d.classList.add('on')); if (account) $('#revForm').author.value = account.name; setTimeout(() => $('#revForm').author.focus(), 60); });
+$('#revDlg').addEventListener('click', e => { if (e.target.id === 'revDlg' || e.target.closest('[data-close]')) { const d = $('#revDlg'); d.classList.remove('on'); setTimeout(() => d.hidden = true, 300); } });
+$('#revForm').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, m = $('#revMsg');
+  try { await rest('reviews', { author: f.author.value.trim().slice(0, 60), rating: revStars, body: f.body.value.trim().slice(0, 800) }); m.textContent = 'Thank you. Your review will appear once the boutique approves it.'; f.body.value = ''; }
+  catch (x) { m.textContent = 'Could not send right now. Please try again.'; }
+});
+function renderFaqs() {
+  const F = window.FAQS || []; if (!F.length) return; $('#faq').hidden = false;
+  $('#faqList').innerHTML = F.map((f, i) => `<details class="fq"${i === 0 ? ' open' : ''}><summary>${esc(f.q)}<i aria-hidden="true"></i></summary><p>${esc(f.a)}</p></details>`).join('');
+}
 
 /* ---------- drawers & account ---------- */
-function openDrawer(sel) { closeDrawers(); const d = $(sel); d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); setTimeout(() => d.querySelector('[data-close]')?.focus(), 60); }
+function openDrawer(sel) { closeDrawers(); $('#toast').classList.remove('on'); const d = $(sel); d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); setTimeout(() => d.querySelector('[data-close]')?.focus(), 60); }
 function closeDrawers() { $$('.drawer').forEach(d => { d.classList.remove('on'); d.setAttribute('aria-hidden', 'true'); }); $('#scrim').classList.remove('on'); }
 $('#scrim').addEventListener('click', closeDrawers);
 $$('.drawer [data-close]').forEach(b => b.addEventListener('click', closeDrawers));
 $$('#menu a').forEach(a => a.addEventListener('click', closeDrawers));
-$('#bagBtn').addEventListener('click', () => { renderBag(); openDrawer('#bag'); });
+$('#bagBtn').addEventListener('click', openBag);
 function renderAcc(focus) {
   const w = wish.map(byId).filter(Boolean);
   $('#accH').textContent = focus === 'wish' ? 'Your wishlist' : 'Your Aarani';
   $('#accBody').innerHTML = `<div class="acc-sec"><h4>Wishlist · ${w.length}</h4>${w.length ? `<div class="acc-grid">${w.map(p => `<button data-qv="${p.id}" aria-label="${esc(p.name)}"><img src="${IMG(p.img)}" alt=""></button>`).join('')}</div>` : '<p class="dr-empty">Tap the heart on any piece to save it here.</p>'}</div>
     <div class="acc-sec"><h4>Your AI looks · ${looks.length}</h4>${looks.length ? `<div class="acc-grid">${looks.map(l => `<button data-try="${l.pid}" aria-label="Open in the studio"><img src="${l.url}" alt=""></button>`).join('')}</div>` : '<p class="dr-empty">Looks you create in the AI Try-On Studio appear here.</p>'}</div>
+    ${accountHTML()}
     <div class="acc-sec"><h4>Fittings</h4><p class="st-msg">Reserve from your bag or book a trial room. We confirm every fitting on WhatsApp.</p><button class="btn-line full" data-trial>Book a trial room</button></div>`;
   openDrawer('#acc');
 }
 $('#wishBtn').addEventListener('click', () => renderAcc('wish'));
 $('#accBtn').addEventListener('click', () => renderAcc('acc'));
-$('#accBody').addEventListener('click', e => { if (e.target.closest('[data-qv],[data-try],[data-trial]')) closeDrawers(); });
+$('#accBody').addEventListener('click', e => { const ob = e.target.closest('[data-bill]'); if (ob) { const o = orders.find(x => x.number === ob.dataset.bill); if (o) showBill(o); return; } if (e.target.closest('[data-qv],[data-try],[data-trial]')) closeDrawers(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#filmV').pause(); document.body.style.overflow = ''; closeDrawers(); closeQV(); $$('.qv:not(#qv)').forEach(m => { m.classList.remove('on'); m.hidden = true; }); } });
 
 /* ---------- static bits ---------- */
@@ -625,10 +791,11 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 function reveal(scope) { $$('.rv:not(.in)', scope).forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io ? io.observe(el) : el.classList.add('in'); }); }
 
 /* ---------- boot ---------- */
-buildRunway(); initStudio(); renderEdit(); initRail(); initBridal(); initMotion(); badge(); reveal(document);
+buildRunway(); initStudio(); renderEdit(); initRail(); initBridal(); initMotion(); renderOffers(); renderReviews(); renderFaqs(); badge(); reveal(document);
 lastShown = location.hash; show(parseHash(location.hash)); navState();
 /* a deep link to a section: scroll again once images have loaded and the layout is final */
-addEventListener('load', () => { const o = parseHash(location.hash); if (o.scroll) scrollToSection(o.scroll); });
+const reScroll = () => { const o = parseHash(location.hash); if (o.scroll) scrollToSection(o.scroll); };
+if (document.readyState === 'complete') setTimeout(reScroll, 300); else addEventListener('load', reScroll);
 /* highlight the nav link of the section in view */
 const spy = $$('[data-spy]');
 if ('IntersectionObserver' in window) {
