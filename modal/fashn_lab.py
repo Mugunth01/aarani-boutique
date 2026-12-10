@@ -100,17 +100,24 @@ class Lab:
     @staticmethod
     def _head_only(orig, edited):
         """Keeps the edit only around the head (feathered), so the try-on's body, garment and background stay untouched."""
+        import os
         import cv2
         import numpy as np
         from PIL import Image
         a, b = np.asarray(orig).astype(np.float32), np.asarray(edited).astype(np.float32)
         h, w = a.shape[:2]
-        gray = cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2GRAY)
-        det = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
-        faces = det.detectMultiScale(gray, 1.1, 5, minSize=(w // 20, w // 20))
         m = np.zeros((h, w), np.float32)
+        faces = []
+        try:
+            gray = cv2.cvtColor(np.ascontiguousarray(a.astype(np.uint8)), cv2.COLOR_RGB2GRAY)
+            xml = os.path.join(os.path.dirname(cv2.__file__), "data", "haarcascade_frontalface_default.xml")
+            det = cv2.CascadeClassifier(xml)
+            if not det.empty():
+                faces = list(det.detectMultiScale(gray, 1.1, 5, minSize=(w // 20, w // 20)))
+        except Exception as e:
+            print("face detection skipped:", e)
         if len(faces):
-            x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])
+            x, y, fw, fh = [int(v) for v in max(faces, key=lambda f: int(f[2]) * int(f[3]))]
             x0, x1 = int(x - 0.9 * fw), int(x + 1.9 * fw)          # room for a turban's width and tail
             y0, y1 = int(y - 1.6 * fh), int(y + 1.25 * fh)          # above the hair to the chin / maang tikka
             m[max(0, y0):min(h, y1), max(0, x0):min(w, x1)] = 1
@@ -169,11 +176,16 @@ class Lab:
                             skip_cfg_last_n_steps=min(skip, steps - 1),
                             segmentation_free=bool(b.get("segmentation_free", True)))
             secs = round(time.time() - t0, 1)
-            results, acc_secs = out.images, 0
+            results, acc_secs, acc_error = out.images, 0, None
             if b.get("accessory"):
                 t1 = time.time()
                 prompt = str(b.get("accessory_prompt") or "").strip()[:400] or ACC_PROMPT
-                results = self._accessorize(results, garment, prompt)
+                try:
+                    results = self._accessorize(results, garment, prompt)
+                except Exception as e:
+                    import traceback
+                    traceback.print_exc()
+                    acc_error = f"{type(e).__name__}: {e}"[:300]
                 acc_secs = round(time.time() - t1, 1)
             if not self.cached:
                 cache.commit()
@@ -183,7 +195,7 @@ class Lab:
                 buf = io.BytesIO()
                 im.save(buf, format="JPEG", quality=92)
                 images.append(base64.b64encode(buf.getvalue()).decode())
-            return {"images": images, "seconds": round(secs + acc_secs, 1), "tryon_seconds": secs, "accessory_seconds": acc_secs,
+            return {"images": images, "seconds": round(secs + acc_secs, 1), "tryon_seconds": secs, "accessory_seconds": acc_secs, "accessory_error": acc_error,
                     "cold_seconds": cold_once(), "gpu": GPU}
 
         return api

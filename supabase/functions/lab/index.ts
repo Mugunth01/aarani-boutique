@@ -101,7 +101,7 @@ Deno.serve(async (req) => {
       ...out.images.map((im: string, i: number) => put(`${dir}/result-${i + 1}.jpg`, b64bytes(im), "image/jpeg")),
     ]);
     // billed GPU time is roughly the whole round trip to Modal (start-up, model load if cold, the run itself)
-    const row = { id, person_url, garment_url, settings: { ...settings, accessory_seconds: out.accessory_seconds || 0 }, results, gpu: out.gpu,
+    const row = { id, person_url, garment_url, settings: { ...settings, accessory_seconds: out.accessory_seconds || 0, accessory_error: out.accessory_error || null }, results, gpu: out.gpu,
       seconds: out.seconds, cold_seconds: out.cold_seconds || 0,
       cost_usd: +(wall * H100_PER_SEC).toFixed(4) };
     const { data, error } = await sb.from("lab_runs").insert(row).select().single();

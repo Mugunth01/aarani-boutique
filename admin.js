@@ -612,6 +612,7 @@ VIEWS.lab = {
       try {
         const run = await labCall('', { person_b64: LAB.person.b64, garment_b64: LAB.garment.b64, settings: { category: $('#sCat').value, garment_photo_type: $('#sKind').value, steps: +$('#sSteps').value, guidance: +$('#sGuid').value, samples: +$('#sN').value, seed: +$('#sSeed').value, segmentation_free: $('#sFree').checked, skip_cfg: +$('#sSkip').value, accessory: $('#sAcc').checked, accessory_prompt: $('#sAccP').value.trim() } });
         LAB.runs.unshift(run); session += +run.cost_usd; $('#cSess').textContent = usd(session); gpuOn();
+        if (run.settings.accessory_error) toast('Headwear pass skipped: ' + run.settings.accessory_error, 1);
         m.textContent = `Done in ${Math.round(run.wall_seconds)} s (model ${run.seconds} s${run.cold_seconds ? `, start-up ${run.cold_seconds} s` : ''}), ${usd(run.cost_usd)}.`;
         drawLast(); drawHist(); totals();
       } catch (x) { m.className = 'msg bad'; m.textContent = /50[234]|timed? ?out|Failed to fetch/i.test(x.message) && $('#sAcc').checked ? 'The accessories model is still loading on the GPU. Wait a minute and press Run test again.' : x.message; }
