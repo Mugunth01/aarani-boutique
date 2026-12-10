@@ -1,230 +1,271 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Aarani Boutique · Sarees, lehengas, gowns and sherwanis to rent or buy</title>
-<meta name="description" content="Chennai boutique for bridal and occasion wear. Rent or buy sarees, lehengas, wedding gowns, sherwanis and suits, and see any outfit on yourself with our AI try-on.">
-<meta name="theme-color" content="#fbf8f3">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aarani Boutique · Wedding, Party and Everyday Couture · Chennai</title>
+<meta name="description" content="Aarani Boutique, Chennai. Bridal lehengas, Kanjivaram sarees, gowns, sherwanis and suits to rent or buy, with an AI try-on that dresses your own photo.">
+<meta name="theme-color" content="#30241F">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preconnect" href="https://images.unsplash.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/gen/hero-wedding-1.webp">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<div class="topbar"><div class="tb-track"><span>Rent from ₹449 · 3-day rentals</span><span>Free alterations on every outfit</span><span>New: see any outfit on yourself with AI try-on</span><span>Delivery across Tamil Nadu and Pondicherry</span><span>Rent from ₹449 · 3-day rentals</span><span>Free alterations on every outfit</span><span>New: see any outfit on yourself with AI try-on</span><span>Delivery across Tamil Nadu and Pondicherry</span></div></div>
-
-<header class="hdr" id="hdr">
-  <nav class="hnav l" aria-label="Shop">
-    <button type="button" class="menubtn" id="menuBtn" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-    <button type="button" data-go="shop-w">Women</button><button type="button" data-go="shop-m">Men</button><button type="button" data-go="shop-w-traditional">Bridal</button><button type="button" data-go="shop-w-gowns">Gowns</button>
-  </nav>
-  <button class="logo" type="button" data-go="home" aria-label="Aarani Boutique home">Aarani<small>BOUTIQUE · CHENNAI</small></button>
-  <nav class="hnav r" aria-label="Account">
-    <button type="button" class="ai-link" data-go="tryon"><i></i>AI try-on</button>
-    <button type="button" class="ib" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
-    <button type="button" class="ib" id="bagBtn" aria-label="Bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><b id="bagN" hidden>0</b></button>
-  </nav>
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <button class="icon-btn burger" id="burger" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h12"/></svg></button>
+    <a class="brand" href="#" data-go="home" aria-label="Aarani Boutique home"><span class="b1">Aarani</span><span class="b2">Boutique</span></a>
+    <nav class="links" aria-label="Main">
+      <a href="#shop-new" data-go="shop-new">New Arrivals</a>
+      <div class="dd"><button type="button" aria-expanded="false">Women <i></i></button>
+        <div class="dd-menu"><a href="#shop-saree">Sarees</a><a href="#shop-lehenga">Lehengas</a><a href="#shop-gown">Gowns</a><a href="#shop-kurti">Kurtis &amp; Sets</a><a href="#shop-w">All women</a></div></div>
+      <div class="dd"><button type="button" aria-expanded="false">Men <i></i></button>
+        <div class="dd-menu"><a href="#shop-sherwani">Sherwanis</a><a href="#shop-kurta">Kurtas</a><a href="#shop-suit">Suits</a><a href="#shop-casual">Shirts &amp; Casual</a><a href="#shop-m">All men</a></div></div>
+      <div class="dd"><button type="button" aria-expanded="false">Collections <i></i></button>
+        <div class="dd-menu"><a href="#shop-wedding">Wedding</a><a href="#shop-party">Party</a><a href="#shop-casualcol">Casual</a><a href="#shop-traditional">Traditional</a></div></div>
+      <a href="#studio" data-scroll="studio">AI Try-On</a>
+      <a href="#offers" data-scroll="offers">Offers</a>
+    </nav>
+    <div class="tools">
+      <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg><input id="q" type="search" placeholder="Search sarees, lehengas, suits…" autocomplete="off" aria-label="Search the boutique"></label>
+      <button class="icon-btn" id="searchBtn" aria-label="Search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+      <button class="icon-btn" id="wishBtn" aria-label="Wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg><b id="wishN" hidden>0</b></button>
+      <button class="icon-btn" id="accBtn" aria-label="Your account"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.3-3.6 4.2-5.3 7.5-5.3s6.2 1.7 7.5 5.3"/></svg></button>
+      <button class="icon-btn" id="bagBtn" aria-label="Shopping bag"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><b id="bagN" hidden>0</b></button>
+    </div>
+  </div>
+  <div class="suggest" id="suggest" hidden></div>
 </header>
-<div class="searchbar" id="searchbar"><div class="wrap"><input id="q" type="search" placeholder="Search sarees, lehengas, sherwanis, gowns…" aria-label="Search the boutique"><button type="button" class="x" id="qX" aria-label="Close search">×</button></div></div>
-<div class="sheet" id="sheet">
-  <button type="button" data-go="shop-w">Women</button><button type="button" data-go="shop-m">Men</button><button type="button" data-go="shop-w-traditional">Bridal sarees and lehengas</button><button type="button" data-go="shop-w-gowns">Wedding gowns</button><button type="button" data-go="shop-m-party">Suits and tuxedos</button><button type="button" data-go="tryon">AI try-on</button><button type="button" data-go="visit">Visit the boutique</button>
+
+<!-- mobile menu -->
+<aside class="drawer left" id="menu" aria-label="Menu" aria-hidden="true">
+  <div class="dr-head"><span class="brand"><span class="b1">Aarani</span><span class="b2">Boutique</span></span><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <nav class="mm">
+    <a href="#shop-new">New Arrivals</a>
+    <p>Women</p><a href="#shop-saree">Sarees</a><a href="#shop-lehenga">Lehengas</a><a href="#shop-gown">Gowns</a><a href="#shop-kurti">Kurtis &amp; Sets</a>
+    <p>Men</p><a href="#shop-sherwani">Sherwanis</a><a href="#shop-kurta">Kurtas</a><a href="#shop-suit">Suits</a><a href="#shop-casual">Shirts &amp; Casual</a>
+    <p>Collections</p><a href="#shop-wedding">Wedding</a><a href="#shop-party">Party</a><a href="#shop-casualcol">Casual</a><a href="#shop-traditional">Traditional</a>
+    <p>Aarani</p><a href="#studio" data-scroll="studio">AI Try-On Studio</a><a href="#offers" data-scroll="offers">Offers</a><a href="#visit" data-scroll="visit">Visit the boutique</a>
+  </nav>
+</aside>
+
+<main id="main">
+<!-- ================= HOME ================= -->
+<div class="view" id="v-home">
+
+  <!-- RUNWAY HERO -->
+  <section class="runway" id="runway" aria-roledescription="carousel" aria-label="Runway collections">
+    <div class="stage" id="stage"></div>
+    <div class="rw-grain" aria-hidden="true"></div>
+    <div class="rw-copy" id="rwCopy" aria-live="polite"></div>
+    <div class="rw-pick" id="rwPick" role="tablist" aria-label="Choose a runway"></div>
+    <button class="rw-arrow prev" id="rwPrev" aria-label="Previous collection"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
+    <button class="rw-arrow next" id="rwNext" aria-label="Next collection"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+    <div class="rw-dots" id="rwDots" aria-hidden="true"></div>
+    <div class="rw-scroll" aria-hidden="true"><span></span>Scroll</div>
+  </section>
+
+  <!-- AI TRY-ON STUDIO -->
+  <section class="studio" id="studio" aria-labelledby="studioH">
+    <div class="st-col st-left">
+      <div class="st-title">
+        <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5Z"/><path d="M19 15.5c.3 2 1.2 2.9 3 3.2-1.8.3-2.7 1.2-3 3.2-.3-2-1.2-2.9-3-3.2 1.8-.3 2.7-1.2 3-3.2Z"/></svg>
+        <div><h2 id="studioH">AI Try-On Studio</h2><p>See how it looks on you, in about a minute.</p></div>
+      </div>
+      <div class="st-cols" id="stCols" role="listbox" aria-label="Collections"></div>
+    </div>
+
+    <div class="st-col st-room">
+      <div class="room" id="room">
+        <img class="room-bg" src="assets/gen/dressing-room-1.webp" alt="" aria-hidden="true">
+        <div class="room-light" aria-hidden="true"></div>
+        <figure class="mirror" id="mirror">
+          <div class="mirror-in">
+            <img id="mImg" alt="">
+            <div class="ba" id="mBA" hidden>
+              <img class="ba-a" alt="Before"><div class="ba-b"><img alt="AI try-on result"></div>
+              <input type="range" min="0" max="100" value="50" aria-label="Compare before and after"><span class="ba-l">Before</span><span class="ba-r">AI result</span>
+            </div>
+            <div class="m-load" id="mLoad" hidden>
+              <div class="m-scan"></div>
+              <p id="mLoadT">Preparing your fitting…</p>
+              <div class="m-steps" id="mSteps"><span>Upload</span><span>Pose</span><span>Drape</span><span>Finish</span></div>
+              <small id="mLoadS">0 s</small>
+            </div>
+          </div>
+          <figcaption id="mCap"></figcaption>
+        </figure>
+        <div class="room-tools">
+          <button class="icon-btn" id="mZoom" aria-label="Zoom"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5M11 8v6M8 11h6"/></svg></button>
+          <button class="icon-btn" id="mReset" aria-label="Back to the outfit"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg></button>
+          <button class="icon-btn" id="mFull" aria-label="Full screen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <span class="room-tag" id="roomTag">Outfit preview</span>
+        <p class="room-cap" id="roomCap"></p>
+      </div>
+      <div class="looks" id="looks" hidden><span>Your looks</span><div id="looksRow"></div></div>
+    </div>
+
+    <div class="st-col st-right">
+      <div class="seg" role="tablist" aria-label="Mode">
+        <button role="tab" aria-selected="true" data-mode="ai"><svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 2.2 5.5 6 6-3.8.5-5.5 2.2-6 6-.5-3.8-2.2-5.5-6-6 3.8-.5 5.5-2.2 6-6Z"/></svg>AI Try-On</button>
+        <button role="tab" aria-selected="false" data-mode="trial"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/></svg>Book a Trial Room</button>
+      </div>
+
+      <div class="pane" id="paneAI">
+        <h3>Choose a Garment</h3>
+        <div class="chips" id="stTypes" role="tablist" aria-label="Garment type"></div>
+        <div class="gx">
+          <button class="gx-arrow" data-gx="-1" aria-label="Previous garments"><svg viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></svg></button>
+          <div class="gx-row" id="stGarments" role="listbox" aria-label="Garments"></div>
+          <button class="gx-arrow" data-gx="1" aria-label="More garments"><svg viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="g-info" id="gInfo"></div>
+
+        <h3>Try It On Yourself</h3>
+        <div class="who">
+          <label class="upload" id="drop">
+            <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <svg viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>
+            <span><b id="upT">Upload Your Photo</b><small id="upS">Full length · JPG, PNG or WebP up to 10 MB</small></span>
+          </label>
+          <div class="pick-model">
+            <button type="button" id="modelBtn" aria-haspopup="listbox" aria-expanded="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.9-5 7-5s5.8 1.6 7 5"/></svg><span id="modelT">Or Choose a Model</span><i></i></button>
+            <div class="model-list" id="modelList" role="listbox" hidden></div>
+          </div>
+        </div>
+        <button class="btn-try" id="tryBtn" disabled><svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 2.2 5.5 6 6-3.8.5-5.5 2.2-6 6-.5-3.8-2.2-5.5-6-6 3.8-.5 5.5-2.2 6-6Z"/></svg><span>Try On Now</span></button>
+        <p class="st-msg" id="stMsg" role="status">Choose a garment, then add your photo or a model.</p>
+        <p class="st-note">Real AI try-on (FASHN VTON v1.5). Your photo is deleted as soon as your look is ready.</p>
+      </div>
+
+      <div class="pane" id="paneTrial" hidden>
+        <h3>Book a Trial Room</h3>
+        <p class="lead">Try the real pieces in our Mylapore fitting suite. We steam, pin and keep your shortlist ready.</p>
+        <form id="trialForm" class="form">
+          <label>Name<input name="name" required autocomplete="name"></label>
+          <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}"></label>
+          <label>Date<input name="date" type="date" required></label>
+          <label>Occasion<select name="occasion"><option>Wedding</option><option>Reception</option><option>Engagement</option><option>Party</option><option>Other</option></select></label>
+          <button class="btn-try" type="submit"><span>Request a slot</span></button>
+          <p class="st-msg" id="trialMsg" role="status"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="ticker" aria-hidden="true"><div class="tk" id="ticker"></div></div>
+
+  <!-- EDITORIAL COLLECTIONS -->
+  <section class="edit" id="collections" aria-labelledby="editH">
+    <header class="sec-head"><p class="eyebrow">The Aarani Edit</p><h2 id="editH">Six moods, one boutique</h2><p class="sec-line">From the muhurtham to Monday morning. Step into a collection.</p></header>
+    <div class="edit-grid" id="editGrid"></div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="products" id="products" aria-labelledby="prodH">
+    <header class="sec-head row"><div><p class="eyebrow">Shop the rail</p><h2 id="prodH">The Collection</h2></div>
+      <div class="filters" id="pFilters" role="tablist" aria-label="Filter"></div></header>
+    <div class="p-rail" id="pRail"></div>
+    <div class="center"><a class="btn-line" href="#shop-all">View all pieces</a></div>
+  </section>
+
+  <!-- OFFERS -->
+  <section class="offers" id="offers" aria-labelledby="offH">
+    <div class="off-img"><img src="assets/gen/edit-new.webp" alt="Two models in pastel co-ord outfits" loading="lazy"></div>
+    <div class="off-copy">
+      <p class="eyebrow">Wedding season offers</p>
+      <h2 id="offH">Rent the look,<br><em>keep the memory</em></h2>
+      <ul class="off-list">
+        <li><b>15% off</b> bridal lehenga and sherwani rentals booked together</li>
+        <li><b>Free alterations</b> on every purchase above ₹20,000</li>
+        <li><b>Complimentary steaming</b> and doorstep pickup in Chennai</li>
+      </ul>
+      <div class="off-ctas"><a class="btn-solid" href="#shop-wedding">Shop the wedding edit</a><button class="btn-line" data-scroll="studio">Try a look with AI</button></div>
+    </div>
+  </section>
+
+  <!-- VISIT -->
+  <section class="visit" id="visit" aria-labelledby="visitH">
+    <div><p class="eyebrow">Visit</p><h2 id="visitH">The Mylapore fitting suite</h2>
+      <p class="sec-line" id="visitAddr"></p>
+      <div class="off-ctas"><a class="btn-solid" id="visitWa" target="_blank" rel="noopener">Chat on WhatsApp</a><a class="btn-line" id="visitCall">Call the boutique</a></div></div>
+    <form class="news" id="news"><label for="newsE">Private previews and new arrivals, once a month.</label><div><input id="newsE" type="email" required placeholder="Your email" autocomplete="email"><button class="btn-solid">Join</button></div><p class="st-msg" id="newsMsg" role="status"></p></form>
+  </section>
 </div>
 
-<!-- ================= HOME ================= -->
-<main class="view" id="v-home">
-  <section class="hero">
-    <video class="hero-v" id="heroV" autoplay muted loop playsinline preload="auto"></video>
-    <div class="hero-shade"></div>
-    <div class="wrap hero-in">
-      <p class="kick">The Wedding Edit · 2026</p>
-      <h1 class="h-reveal"><span>Dressed for every</span><span>celebration.</span></h1>
-      <p class="hero-p">Bridal silks, wedding gowns, sherwanis and party wear. Rent for three days or own it forever, and see it on yourself first with AI.</p>
-      <div class="hero-cta"><button class="btn light" type="button" data-go="shop">Shop the collection</button><button class="btn glass" type="button" data-go="tryon"><i class="spark"></i>Try it on with AI</button></div>
-    </div>
-    <div class="hero-badges wrap"><span>Free alterations</span><span>Dry-cleaned and steamed</span><span>Deposit back the same day</span></div>
+<!-- ================= SHOP ================= -->
+<div class="view" id="v-shop" hidden>
+  <section class="shop">
+    <header class="shop-head"><nav class="crumbs" id="crumbs"></nav><h1 id="shopH">All pieces</h1><p id="shopN"></p></header>
+    <div class="shop-bar"><div class="filters" id="shopChips"></div>
+      <label class="sort">Sort <select id="sort"><option value="feat">Featured</option><option value="lo">Rent: low to high</option><option value="hi">Rent: high to low</option><option value="new">New first</option></select></label></div>
+    <div class="grid" id="shopGrid"></div>
   </section>
-
-  <section class="sec"><div class="wrap">
-    <div class="sh"><h2>Shop by category</h2><button class="lnk" type="button" data-go="shop">View all</button></div>
-    <div class="circles" id="circles"></div>
-  </div></section>
-
-  <section class="sec showroom"><div class="wrap">
-    <div class="sh center"><p class="kick dark">The showroom</p><h2>Turn the collection</h2><p class="muted">Drag to spin. Tap any outfit to open it.</p></div>
-  </div>
-    <div class="carousel" id="carousel" aria-label="Rotating collection"><div class="spin" id="ring"></div></div>
-  </section>
-
-  <section class="sec"><div class="wrap">
-    <div class="sh"><h2>New arrivals</h2><div class="tabs" id="naTabs" role="group" aria-label="New arrivals filter"><button type="button" data-na="all" aria-pressed="true">All</button><button type="button" data-na="w" aria-pressed="false">Women</button><button type="button" data-na="m" aria-pressed="false">Men</button></div></div>
-    <div class="grid" id="newGrid"></div>
-  </div></section>
-
-  <section class="sec rail-sec"><div class="wrap">
-    <div class="sh"><div><p class="kick dark">On the rail today</p><h2>Pick it off the hanger</h2></div><div class="arrows"><button type="button" id="railL" aria-label="Scroll rail left">‹</button><button type="button" id="railR" aria-label="Scroll rail right">›</button></div></div>
-  </div>
-    <div class="rail"><div class="rod"></div><div class="hangers" id="hangers"></div></div>
-  </section>
-
-  <section class="sec ai-band"><div class="wrap ai-grid">
-    <div>
-      <p class="kick gold">AI try-on</p>
-      <h2>See it on you before you rent it</h2>
-      <p class="muted-l">Upload one full-length photo. Our AI dresses you in any outfit from the boutique, in about a minute.</p>
-      <ol class="steps"><li><b>Upload</b><span>A full-length photo, standing straight, facing the camera</span></li><li><b>Choose</b><span>Any saree, lehenga, gown, kurta or suit</span></li><li><b>See it on you</b><span>A new photo of you in the outfit, ready to share</span></li></ol>
-      <button class="btn light" type="button" data-go="tryon"><i class="spark dark"></i>Start AI try-on</button>
-      <p class="tiny">Your photo is deleted as soon as your picture is ready.</p>
-    </div>
-    <div class="demos">
-      <div class="ba" id="demoBA"><img class="ba-a" alt="Model before the AI try-on"><div class="ba-b"><img alt="The same model wearing the outfit, made by AI"></div><input type="range" min="0" max="100" value="50" aria-label="Compare before and after"><span class="ba-l">Before</span><span class="ba-r">AI result</span></div>
-      <div class="demo-pick" id="demoPick"></div>
-      <p class="tiny" id="demoNote">Real results from our AI try-on.</p>
-    </div>
-  </div></section>
-
-  <section class="sec"><div class="wrap split2">
-    <div class="ed-img" data-par><img id="bridalImg" alt="Bride in a maroon velvet lehenga" loading="lazy"></div>
-    <div class="ed-txt"><p class="kick dark">Bridal appointments</p><h2>Your wedding look, fitted in one visit</h2><p class="muted">Book a private hour in our bridal room. Try up to five looks, choose jewellery, and leave with everything altered and steamed for your day.</p>
-      <div class="row"><button class="btn" type="button" data-go="shop-w-traditional">Shop bridal</button><button class="btn line" type="button" data-go="visit">Book a visit</button></div></div>
-  </div></section>
-
-  <section class="perks"><div class="wrap perk-grid">
-    <div><svg viewBox="0 0 32 32"><path d="M6 26 26 6M9 6h17v17"/></svg><b>Free alterations</b><span>Fitted to you at your trial</span></div>
-    <div><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><path d="M11 16l3 3 7-7"/></svg><b>Dry-cleaned and steamed</b><span>Every piece, every time</span></div>
-    <div><svg viewBox="0 0 32 32"><path d="M3 10h17v12H3zM20 14h5l4 4v4h-9"/><circle cx="8" cy="24" r="2"/><circle cx="24" cy="24" r="2"/></svg><b>Delivery across TN</b><span>Pick up or home delivery</span></div>
-    <div><svg viewBox="0 0 32 32"><path d="M16 4v24M9 10h10a4 4 0 0 1 0 8h-6a4 4 0 0 0 0 8h10"/></svg><b>Deposit back same day</b><span>Refunded when you return</span></div>
-  </div></section>
-
-  <section class="sec"><div class="wrap">
-    <div class="sh"><h2>Shop by occasion</h2></div>
-    <div class="occ" id="occ"></div>
-  </div></section>
-
-  <section class="sec"><div class="wrap">
-    <div class="sh"><div><p class="kick dark">@aarani.boutique</p><h2>Seen on our brides and grooms</h2></div></div>
-    <div class="insta" id="insta"></div>
-  </div></section>
-
-  <section class="sec news"><div class="wrap news-in">
-    <div><h2>First look at new arrivals</h2><p class="muted">One email a month with new bridal drops and rental offers.</p></div>
-    <form id="newsForm" class="news-f"><input id="newsEmail" type="email" required placeholder="Your email address" aria-label="Email address"><button class="btn" type="submit">Subscribe</button><p class="tiny" id="newsMsg" role="status"></p></form>
-  </div></section>
+</div>
 </main>
 
-<!-- ================= SHOP ================= -->
-<main class="view" id="v-shop"><div class="wrap pagetop">
-  <div class="crumbs"><button type="button" data-go="home">Home</button><span>/</span><span id="shopCrumb">Shop</span></div>
-  <div class="shop-head"><h1 id="shopT">The collection</h1><p class="muted" id="shopN"></p></div>
-  <div class="filters">
-    <div class="tabs" id="fG" role="group" aria-label="Women or men"></div>
-    <div class="chips" id="fC" role="group" aria-label="Category"></div>
-    <label class="sort">Sort<select id="fS"><option value="feat">Featured</option><option value="new">New in</option><option value="lo">Rent: low to high</option><option value="hi">Rent: high to low</option></select></label>
+<footer class="foot">
+  <div class="foot-in">
+    <div><span class="brand"><span class="b1">Aarani</span><span class="b2">Boutique</span></span><p>Wedding, party and everyday couture to rent or own. Chennai.</p></div>
+    <div><h4>Shop</h4><a href="#shop-w">Women</a><a href="#shop-m">Men</a><a href="#shop-wedding">Wedding</a><a href="#shop-new">New arrivals</a></div>
+    <div><h4>Services</h4><a href="#studio" data-scroll="studio">AI Try-On</a><a href="#studio" data-trial>Book a trial room</a><a href="#offers" data-scroll="offers">Offers</a></div>
+    <div><h4>Visit</h4><p id="footAddr"></p></div>
   </div>
-  <div class="grid" id="shopGrid"></div>
-  <p class="empty" id="shopEmpty" hidden>No outfits match. Try another category.</p>
-</div></main>
+  <p class="credit">Demo storefront. Studio and runway imagery is AI-generated (FLUX.1-schnell). AI try-on by FASHN VTON v1.5.</p>
+</footer>
 
-<!-- ================= PRODUCT ================= -->
-<main class="view" id="v-product"><div class="wrap pagetop">
-  <div class="crumbs"><button type="button" data-go="home">Home</button><span>/</span><button type="button" id="pdCrumbC"></button><span>/</span><span id="pdCrumbN"></span></div>
-  <div class="pd">
-    <div class="pd-media">
-      <div class="pd-main" id="pdMain"></div>
-      <div class="pd-thumbs" id="pdThumbs"></div>
-    </div>
-    <div class="pd-info">
-      <p class="kick dark" id="pdCat"></p>
-      <h1 id="pdName"></h1>
-      <p class="muted" id="pdFab"></p>
-      <div class="price-sw" role="group" aria-label="Rent or buy"><button type="button" data-m="rent" aria-pressed="true"><b id="pdRent"></b><span>Rent · 3 days</span></button><button type="button" data-m="buy" aria-pressed="false"><b id="pdBuy"></b><span>Buy to keep</span></button></div>
-      <div class="lab">Size <button type="button" class="lnk sm" id="sizeHelp">Size guide</button></div>
-      <div class="sizes" id="pdSz"></div>
-      <div class="row"><button class="btn wide" type="button" id="pdAdd">Add to bag</button><button class="ib heart" type="button" id="pdFav" aria-label="Save to wishlist" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button></div>
-      <a class="btn line wide" id="pdWa" target="_blank" rel="noopener">Ask about this on WhatsApp</a>
-
-      <div class="ai-card">
-        <div class="ai-h"><i class="spark"></i><b>AI try-on</b><span>See this outfit on a person</span></div>
-        <div class="ai-who" id="aiWho" role="group" aria-label="Who should wear it"></div>
-        <button class="btn wide" type="button" id="aiGo">Dress the model</button>
-        <p class="tiny" id="aiNote">Uses one full-length photo. About a minute.</p>
-      </div>
-
-      <details open><summary>Details</summary><p id="pdDesc"></p></details>
-      <details><summary>Rental terms</summary><p>Standard rental is 3 days, with 1 and 5 day options. Refundable deposit <b id="pdDep"></b>, returned the day you bring the outfit back. Cancel 72 hours before your event for a full refund of the rental fee.</p></details>
-      <details><summary>Fit and care</summary><p>Free alterations at your trial. We dry-clean and steam every piece, so return it as it is.</p></details>
+<!-- quick view / product detail -->
+<div class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qvName" hidden>
+  <div class="qv-card">
+    <button class="icon-btn qv-x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="qv-media"><div class="qv-main"><img id="qvImg" alt=""></div><div class="qv-thumbs" id="qvThumbs"></div></div>
+    <div class="qv-info">
+      <p class="eyebrow" id="qvType"></p>
+      <h2 id="qvName"></h2>
+      <p class="qv-fab" id="qvFab"></p>
+      <div class="price-sw" role="radiogroup" aria-label="Rent or buy"><button data-m="rent" aria-pressed="true"><span>Rent · 3 days</span><b id="qvRent"></b></button><button data-m="buy" aria-pressed="false"><span>Buy to keep</span><b id="qvBuy"></b></button></div>
+      <p class="lbl">Colour: <span id="qvCol"></span></p><div class="swatches" id="qvSw"></div>
+      <p class="lbl">Size <button class="link" id="sizeGuide">Size guide</button></p><div class="sizes" id="qvSz"></div>
+      <div class="qv-actions"><button class="btn-solid" id="qvAdd">Add to bag</button><button class="icon-btn wish" id="qvWish" aria-label="Save to wishlist"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button></div>
+      <button class="btn-line full" id="qvTry"><svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 2.2 5.5 6 6-3.8.5-5.5 2.2-6 6-.5-3.8-2.2-5.5-6-6 3.8-.5 5.5-2.2 6-6Z"/></svg>Try this outfit with AI</button>
+      <a class="link wa" id="qvWa" target="_blank" rel="noopener">Ask about this piece on WhatsApp</a>
+      <details><summary>Rental terms</summary><p>Rent for 3 days with a refundable deposit of 30%. Every piece is dry-cleaned, steamed and fitted at your trial.</p></details>
+      <details><summary>Fit and care</summary><p>Free alterations within the seam allowance. Dry clean only.</p></details>
     </div>
   </div>
-  <div class="sh" style="margin-top:72px"><h2>You may also like</h2></div>
-  <div class="grid" id="related"></div>
-</div></main>
+</div>
 
-<!-- ================= AI TRY-ON STUDIO ================= -->
-<main class="view" id="v-tryon"><div class="wrap pagetop">
-  <div class="crumbs"><button type="button" data-go="home">Home</button><span>/</span><span>AI try-on</span></div>
-  <div class="shop-head"><h1>AI try-on studio</h1><p class="muted">Upload a full-length photo, pick an outfit, and our AI creates a picture of you wearing it.</p></div>
-  <div class="studio">
-    <div class="st-col">
-      <div class="st-step"><span>1</span><b>Your full-length photo</b></div>
-      <label class="drop" id="drop">
-        <input type="file" id="pFile" accept="image/jpeg,image/png,image/webp">
-        <img id="pPrev" alt="Your photo" hidden>
-        <span class="drop-in" id="dropIn"><svg viewBox="0 0 48 48"><circle cx="24" cy="12" r="6"/><path d="M14 44V28a10 10 0 0 1 20 0v16"/></svg><b>Upload a full-length photo</b><small>Head to toe, standing straight, facing the camera. JPG or PNG up to 8 MB.</small></span>
-      </label>
-      <div class="or">or use a sample model</div>
-      <div class="samples" id="samples"></div>
-      <ul class="tips"><li>Plain background and good light work best</li><li>Wear fitted clothes so the AI can see your shape</li><li>Your photo is deleted once your picture is ready</li></ul>
-    </div>
-    <div class="st-col">
-      <div class="st-step"><span>2</span><b>Choose an outfit</b></div>
-      <div class="tabs" id="sG" role="group" aria-label="Women or men"><button type="button" data-g="w" aria-pressed="true">Women</button><button type="button" data-g="m" aria-pressed="false">Men</button></div>
-      <div class="pick" id="sPick"></div>
-    </div>
-    <div class="st-col result">
-      <div class="st-step"><span>3</span><b>See it on you</b></div>
-      <div class="res" id="res">
-        <div class="res-empty" id="resEmpty"><i class="spark big"></i><p>Your AI picture appears here</p></div>
-        <div class="ba" id="resBA" hidden><img class="ba-a" alt="Your photo"><div class="ba-b"><img alt="You wearing the outfit, made by AI"></div><input type="range" min="0" max="100" value="55" aria-label="Compare before and after"><span class="ba-l">You</span><span class="ba-r">AI result</span></div>
-        <div class="res-load" id="resLoad" hidden><div class="scan"></div><b id="loadT">Uploading your photo…</b><div class="bar"><i id="loadBar"></i></div><small id="loadS">0 s</small></div>
-      </div>
-      <button class="btn wide" type="button" id="sGo" disabled>Dress me</button>
-      <p class="tiny" id="sMsg" role="status">Pick a photo and an outfit.</p>
-      <div class="row" id="resActs" hidden><a class="btn line" id="resDl" target="_blank" rel="noopener" download>Open full picture</a><button class="btn" type="button" id="resAdd">Add outfit to bag</button></div>
-      <div id="history"></div>
-    </div>
-  </div>
-</div></main>
+<!-- size guide -->
+<div class="qv" id="sg" role="dialog" aria-modal="true" aria-label="Size guide" hidden><div class="qv-card small"><button class="icon-btn qv-x" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button><h2>Size guide</h2><table class="sg"><tr><th>Size</th><th>Bust / Chest (in)</th><th>Waist (in)</th></tr><tr><td>XS / S</td><td>32–34</td><td>26–28</td></tr><tr><td>M</td><td>36–38</td><td>30–32</td></tr><tr><td>L</td><td>40–42</td><td>34–36</td></tr><tr><td>XL</td><td>44–46</td><td>38–40</td></tr><tr><td>XXL / 3XL</td><td>48–50</td><td>42–44</td></tr></table><p class="st-msg">Every piece is fitted to you at the trial.</p></div></div>
 
-<!-- ================= VISIT ================= -->
-<main class="view" id="v-visit"><div class="wrap pagetop">
-  <div class="crumbs"><button type="button" data-go="home">Home</button><span>/</span><span>Visit</span></div>
-  <div class="split2 visit">
-    <div><h1>Visit the boutique</h1><p class="muted">Book a trial, try your looks, and leave with your outfit altered and steamed.</p>
-      <dl class="dl"><dt>Address</dt><dd id="vAddr"></dd><dt>Phone</dt><dd id="vPh"></dd><dt>Hours</dt><dd id="vHr"></dd><dt>Rentals</dt><dd>3 days standard, 1 and 5 day options</dd><dt>Deposit</dt><dd>Refunded the day you return the outfit</dd></dl>
-      <div class="row"><a class="btn" id="vWa" target="_blank" rel="noopener">Book on WhatsApp</a><button class="btn line" type="button" data-go="shop">Browse outfits</button></div>
-      <p class="tiny">Sample shop details for this demo.</p></div>
-    <div class="map"><iframe title="Map of the boutique" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Mylapore%2C%20Chennai&output=embed"></iframe></div>
-  </div>
-</div></main>
+<!-- bag -->
+<aside class="drawer" id="bag" aria-label="Shopping bag" aria-hidden="true">
+  <div class="dr-head"><h3>Your bag</h3><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dr-body" id="bagBody"></div>
+  <form class="dr-foot form" id="checkout">
+    <div class="tot"><span>Estimated total</span><b id="bagTot">₹0</b></div>
+    <label>Name<input name="name" required autocomplete="name"></label>
+    <label>Phone<input name="phone" required inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,15}"></label>
+    <label>Fitting date<input name="date" type="date" required></label>
+    <button class="btn-solid full">Reserve a fitting</button>
+    <p class="st-msg" id="coMsg" role="status">No payment now. We confirm on WhatsApp.</p>
+  </form>
+</aside>
 
-<footer class="foot"><div class="wrap">
-  <div class="f-top"><div class="logo f">Aarani<small>BOUTIQUE · CHENNAI</small></div><p>Bridal and occasion wear to rent or buy, fitted by hand in Mylapore.</p></div>
-  <div class="f-grid">
-    <div><h4>Women</h4><button type="button" data-go="shop-w-traditional">Sarees and lehengas</button><button type="button" data-go="shop-w-gowns">Wedding gowns</button><button type="button" data-go="shop-w-modern">Kurta sets and co-ords</button><button type="button" data-go="shop-w-party">Party wear</button></div>
-    <div><h4>Men</h4><button type="button" data-go="shop-m-traditional">Sherwanis and kurtas</button><button type="button" data-go="shop-m-casual">Shirts and casual</button><button type="button" data-go="shop-m-party">Suits and tuxedos</button></div>
-    <div><h4>Services</h4><button type="button" data-go="tryon">AI try-on</button><button type="button" data-go="visit">Bridal appointments</button><button type="button" data-go="visit">Rentals and returns</button></div>
-    <div><h4>Visit</h4><p id="fAddr"></p><p id="fPh"></p></div>
-  </div>
-  <p class="credits" id="credits"></p>
-</div></footer>
+<!-- account / wishlist -->
+<aside class="drawer" id="acc" aria-label="Your Aarani" aria-hidden="true">
+  <div class="dr-head"><h3 id="accH">Your Aarani</h3><button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="dr-body" id="accBody"></div>
+</aside>
 
 <div class="scrim" id="scrim"></div>
-<aside class="drawer" id="bag" aria-label="Your bag"><div class="dh"><h3>Your bag</h3><button type="button" class="x" id="bagX" aria-label="Close">×</button></div><div class="db" id="bagBd"></div></aside>
-<div class="modal" id="sizeModal" role="dialog" aria-label="Size guide"><div class="box"><div class="dh"><h3>Size guide</h3><button type="button" class="x" data-close aria-label="Close">×</button></div>
-  <table class="st"><thead><tr><th>Size</th><th>Bust / chest (in)</th><th>Waist (in)</th><th>Hip (in)</th></tr></thead><tbody><tr><td>XS</td><td>32</td><td>26</td><td>35</td></tr><tr><td>S</td><td>34</td><td>28</td><td>37</td></tr><tr><td>M</td><td>36</td><td>30</td><td>39</td></tr><tr><td>L</td><td>38</td><td>32</td><td>41</td></tr><tr><td>XL</td><td>40</td><td>34</td><td>43</td></tr><tr><td>XXL</td><td>42</td><td>36</td><td>45</td></tr></tbody></table>
-  <p class="tiny">Between sizes? Pick the larger one. We alter it to fit at your trial.</p></div></div>
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>

@@ -1,334 +1,482 @@
+/* Aarani Boutique · site script
+   Sections: utils · state · backend (AI try-on) · nav & search · router · runway · studio · editorial · products · quick view · shop · bag · account */
 (() => {
-const P = window.PRODUCTS, CATS = window.CATS, B = window.BACKEND, SHOP = window.SHOP, M = window.MEDIA, U = window.U, TRY = window.TRY;
-const G = window.gsap, ST = window.ScrollTrigger; if (G && ST) G.registerPlugin(ST); else document.documentElement.classList.add('no-gsap');
-const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const inr = n => '₹' + n.toLocaleString('en-IN');
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const byId = id => P.find(p => p.id === id);
-const catLabel = (g, c) => (CATS.find(x => x[0] === g && x[1] === c) || [, , ''])[2];
-const gName = g => g === 'w' ? 'Women' : 'Men';
-const dep = p => Math.round(p.rent * 1.5 / 100) * 100;
+const P = window.PRODUCTS, T = window.TYPES, C = window.COLLECTIONS, SHOP = window.SHOP, B = window.BACKEND;
+const IMG = window.IMG, TRY = window.TRY;
+const G = window.gsap, ST = window.ScrollTrigger;
+if (G && ST) G.registerPlugin(ST);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const sleep = ms => new Promise(r => setTimeout(r, ms));
-let tT; const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => t.classList.remove('on'), 2600); };
-const img = (id, w, alt, extra = '') => `<img src="${U(id, w)}" alt="${esc(alt)}" loading="lazy" decoding="async" ${extra}>`;
-document.addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG' || t.dataset.f || t.closest('.ba')) return; t.dataset.f = 1; const d = document.createElement('div'); d.className = 'noimg'; d.textContent = t.alt || ''; t.replaceWith(d); }, true);
 
-/* ---------- state ---------- */
-const S = { view: 'home', g: null, cat: null, sort: 'feat', q: '', pid: null, mode: 'rent', size: {}, who: null, userFile: null, tg: 'w', tpid: null, tperson: null };
+/* ---------- utils ---------- */
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const inr = n => '₹' + Number(n).toLocaleString('en-IN');
+const byId = id => P.find(p => p.id === id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
-let bag = load('aarani-bag2', []).filter(b => byId(b.id)), favs = load('aarani-favs', []), hist = load('aarani-ai', []);
-const saveBag = () => { save('aarani-bag2', bag); $('#bagN').textContent = bag.length; $('#bagN').hidden = !bag.length; };
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 2800); }
+const ICON = {
+  heart: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>',
+  eye: '<svg viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>',
+  bag: '<svg viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>',
+  spark: '<svg viewBox="0 0 24 24"><path d="M12 3c.5 3.8 2.2 5.5 6 6-3.8.5-5.5 2.2-6 6-.5-3.8-2.2-5.5-6-6 3.8-.5 5.5-2.2 6-6Z"/></svg>',
+  arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+};
+const sizesFor = p => p.g === 'w' ? ['XS', 'S', 'M', 'L', 'XL', 'XXL'] : ['S', 'M', 'L', 'XL', 'XXL', '3XL'];
+const siblings = p => P.filter(x => x.type === p.type);
 
-/* ---------- backend ---------- */
+/* ---------- state ---------- */
+let bag = load('aarani-bag', []), wish = load('aarani-wish', []), looks = load('aarani-looks', []);
+const S = { view: 'home', shop: 'all', sort: 'feat', qv: null, qvMode: 'rent', qvSize: {}, col: 'wedding', type: 'all', gid: null, person: null, file: null, fileURL: null, busy: false, lastHash: '' };
+function badge() { const b = $('#bagN'), w = $('#wishN'); b.textContent = bag.length; b.hidden = !bag.length; w.textContent = wish.length; w.hidden = !wish.length; }
+
+/* ---------- backend: AI try-on (provider-agnostic; the Supabase function picks Modal FASHN, fal or the free model) ---------- */
 const FN = `${B.url}/functions/v1/tryon`;
 async function rest(table, row) {
   const r = await fetch(`${B.url}/rest/v1/${table}`, { method: 'POST', headers: { apikey: B.key, Authorization: `Bearer ${B.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
-  if (!r.ok && r.status !== 409) throw new Error(await r.text()); return r.status;
+  if (!r.ok) throw new Error('save failed');
 }
 async function shrink(file) {
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
-    const k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
+    const k = Math.min(1, 1280 / Math.max(bmp.width, bmp.height)), c = document.createElement('canvas');
     c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
     return await new Promise(r => c.toBlob(b => r(new File([b], 'person.jpg', { type: 'image/jpeg' })), 'image/jpeg', .9));
   } catch (e) { return file; }
 }
-/* AI try-on: returns the result image URL. onTick(seconds) for progress */
-async function aiTryOn({ file, personId, product, onTick }) {
+async function aiTryOn({ file, modelId, product, onTick }) {
+  const base = { garment_url: TRY(product.img), product_id: product.id, description: product.name, category: T[product.type].vt };
   let r;
-  // FASHN categories: a plain shirt changes only the top half; every other outfit (suits, sherwanis, kurta sets, sarees, gowns)
-  // is a full look, so the trousers or skirt change too
-  const category = product.vt || (/shirt$/i.test(product.name) ? 'tops' : 'one-pieces');
-  const base = { garment_url: TRY(product.img), product_id: product.id, description: product.name, category };
   if (file) { const fd = new FormData(); fd.append('person', await shrink(file)); for (const k in base) fd.append(k, base[k]); r = await fetch(FN, { method: 'POST', body: fd }); }
-  else r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...base, person_url: TRY(personId) }) });
+  else r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...base, person_url: TRY(modelId) }) });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || 'Try-on failed. Please try again.');
+  if (!r.ok) throw new Error(j.error || 'The fitting room could not start. Please try again.');
   if (j.status === 'done' && j.result_url) return j.result_url;
   const t0 = Date.now();
   while (Date.now() - t0 < 200000) {
-    await sleep(1500); onTick && onTick(Math.round((Date.now() - t0) / 1000));
+    await sleep(1500); onTick && onTick((Date.now() - t0) / 1000);
     const s = await (await fetch(`${FN}?id=${j.id}`)).json().catch(() => ({}));
     if (s.status === 'done' && s.result_url) return s.result_url;
-    if (s.status === 'failed') throw new Error(s.error || 'Try-on failed.');
+    if (s.status === 'failed') throw new Error(s.error || 'The AI could not finish this look.');
   }
   throw new Error('The AI is taking longer than usual. Please try again in a minute.');
 }
-/* wake the AI GPU when a shopper opens a try-on screen, so their first result is fast (at most once every 4 minutes) */
 let warmAt = 0;
-function warmAI() { if (Date.now() - warmAt < 240000) return; warmAt = Date.now(); fetch(`${FN}?warm=1`).catch(() => {}); }
-function baInit(el) { const r = el.querySelector('input'); const f = () => el.style.setProperty('--p', r.value + '%'); r.addEventListener('input', f); f(); }
+function warmAI() { if (Date.now() - warmAt < 100000) return; warmAt = Date.now(); fetch(`${FN}?warm=1`).catch(() => {}); }
 
-/* ---------- routing ---------- */
-function parse(h) {
-  if (!h || h === 'home') return { v: 'home' };
-  let m = h.match(/^shop(?:-(w|m))?(?:-(\w+))?$/); if (m) return { v: 'shop', g: m[1] || null, cat: m[2] || null };
-  m = h.match(/^p-(\w+)$/); if (m && byId(m[1])) return { v: 'product', pid: m[1] };
-  if (h === 'tryon' || h === 'visit') return { v: h };
-  return { v: 'home' };
+/* ---------- nav & search ---------- */
+const nav = $('#nav');
+function navState() { nav.classList.toggle('solid', S.view !== 'home' || scrollY > 40); }
+addEventListener('scroll', navState, { passive: true });
+$$('.dd > button').forEach(b => b.addEventListener('click', e => { const d = b.parentElement, o = !d.classList.contains('open'); $$('.dd').forEach(x => { x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded', 'false'); }); d.classList.toggle('open', o); b.setAttribute('aria-expanded', o); e.stopPropagation(); }));
+document.addEventListener('click', e => { if (!e.target.closest('.dd')) $$('.dd').forEach(x => x.classList.remove('open')); if (!e.target.closest('.search, #suggest, #searchBtn')) closeSuggest(); if (!e.target.closest('.pick-model')) { $('#modelList').hidden = true; $('#modelBtn').setAttribute('aria-expanded', 'false'); } });
+$('#burger').addEventListener('click', () => openDrawer('#menu'));
+$('#searchBtn').addEventListener('click', () => { nav.classList.toggle('searching'); if (nav.classList.contains('searching')) $('#q').focus(); });
+const q = $('#q'); let sIdx = -1;
+function closeSuggest() { $('#suggest').hidden = true; nav.classList.remove('searching'); sIdx = -1; }
+function findP(t) { t = t.trim().toLowerCase(); if (!t) return []; return P.filter(p => [p.name, p.fabric, p.colour, T[p.type].label, C[p.col]?.short].join(' ').toLowerCase().includes(t)).slice(0, 7); }
+q.addEventListener('input', () => {
+  const r = findP(q.value), box = $('#suggest'); sIdx = -1;
+  if (!q.value.trim()) { box.hidden = true; return; }
+  box.innerHTML = r.length ? r.map(p => `<a href="#p-${p.id}" data-pid="${p.id}"><img src="${IMG(p.img)}" alt=""><span>${esc(p.name)}<small>${T[p.type].one} · Rent ${inr(p.rent)}</small></span></a>`).join('') + `<a href="#shop-all" data-allq><span>See all results for “${esc(q.value)}”</span></a>` : `<p>No pieces match “${esc(q.value)}”. Try saree, gown or sherwani.</p>`;
+  box.hidden = false;
+});
+q.addEventListener('keydown', e => {
+  const items = $$('#suggest a'); if (!items.length) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); sIdx = (sIdx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach((a, i) => a.classList.toggle('on', i === sIdx)); }
+  if (e.key === 'Enter') { e.preventDefault(); (items[sIdx] || items[items.length - 1]).click(); }
+  if (e.key === 'Escape') { closeSuggest(); q.blur(); }
+});
+$('#suggest').addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); if (a.dataset.pid) openQV(a.dataset.pid); else { S.query = q.value.trim(); go('shop-all'); } closeSuggest(); });
+
+/* ---------- router ---------- */
+function parseHash(h) {
+  h = (h || '').replace(/^#/, '');
+  if (h.startsWith('p-') && byId(h.slice(2))) return { view: null, qv: h.slice(2) };
+  if (h.startsWith('shop-')) return { view: 'shop', shop: h.slice(5) };
+  if (['studio', 'collections', 'products', 'offers', 'visit'].includes(h)) return { view: 'home', scroll: h };
+  return { view: 'home' };
 }
-function hashOf() { return S.view === 'home' ? '' : S.view === 'shop' ? 'shop' + (S.g ? '-' + S.g : '') + (S.cat ? '-' + S.cat : '') : S.view === 'product' ? 'p-' + S.pid : S.view; }
-function show(o, push = true) {
-  Object.assign(S, o); S.view = o.v;
-  $$('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + S.view));
-  $('#sheet').classList.remove('on'); $('#menuBtn').setAttribute('aria-expanded', 'false');
-  scrollTo(0, 0);
-  if (S.view === 'shop') renderShop(); if (S.view === 'product') renderProduct(); if (S.view === 'tryon') renderStudio();
-  if (S.view === 'product' || S.view === 'tryon') warmAI();
-  $$('.hnav button[data-go]').forEach(b => b.classList.toggle('cur', S.view === 'shop' && b.dataset.go === hashOf()));
-  const h = hashOf(); if (push && location.hash.slice(1) !== h) history.pushState(null, '', h ? '#' + h : location.pathname);
-  const vid = $('#heroV'); if (vid) { S.view === 'home' ? vid.play().catch(() => {}) : vid.pause(); }
-  if (ST) requestAnimationFrame(() => ST.refresh());
-  if (G && !reduce && S.view !== 'home') G.from(`#v-${S.view} .pagetop > *`, { y: 24, opacity: 0, duration: .7, stagger: .05, ease: 'power3.out' });
+function show(o) {
+  if (o.qv) { if (!S.view || !$('#v-' + S.view) || $('#v-' + S.view).hidden) setView('home'); openQV(o.qv, false); return; }
+  closeQV(false);
+  if (o.view === 'shop') { S.shop = o.shop; if (S.shop !== 'all') S.query = ''; setView('shop'); renderShop(); scrollTo({ top: 0, behavior: 'instant' }); }
+  else { const was = S.view; setView('home'); if (o.scroll) requestAnimationFrame(() => $('#' + o.scroll).scrollIntoView({ behavior: was === 'home' && !reduce ? 'smooth' : 'instant' })); else if (was !== 'home') scrollTo({ top: 0, behavior: 'instant' }); }
 }
-const go = h => show(parse(h));
-addEventListener('popstate', () => show(parse(location.hash.slice(1)), false));
+function setView(v) { S.view = v; $$('.view').forEach(x => x.hidden = x.id !== 'v-' + v); navState(); if (ST) setTimeout(() => ST.refresh(), 60); }
+function go(h) { closeDrawers(); if ('#' + h === location.hash) { show(parseHash(h)); return; } history.pushState(null, '', h ? '#' + h : location.pathname); show(parseHash(h)); }
+addEventListener('popstate', () => show(parseHash(location.hash)));
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-go]'); if (b) { go(b.dataset.go); return; }
-  const c = e.target.closest('[data-pid]'); if (c) { go('p-' + c.dataset.pid); return; }
+  const a = e.target.closest('a[href^="#"]');
+  const sc = e.target.closest('[data-scroll]');
+  if (sc) { e.preventDefault(); go(sc.dataset.scroll); if (sc.dataset.scroll === 'studio' && e.target.closest('[data-trial]')) setMode('trial'); return; }
+  const tr = e.target.closest('[data-trial]'); if (tr) { e.preventDefault(); go('studio'); setMode('trial'); return; }
+  if (a && !a.hasAttribute('data-pid') && !a.closest('#suggest')) { const h = a.getAttribute('href').slice(1); if (h === '' || h.startsWith('shop-') || h.startsWith('p-') || h === 'studio') { e.preventDefault(); go(h); } }
+  const g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.dataset.go === 'home' ? '' : g.dataset.go); }
 });
 
-/* ---------- header ---------- */
-$('#menuBtn').addEventListener('click', () => { const on = !$('#sheet').classList.contains('on'); $('#sheet').classList.toggle('on', on); $('#menuBtn').setAttribute('aria-expanded', on); });
-$('#searchBtn').addEventListener('click', () => { $('#searchbar').classList.toggle('on'); if ($('#searchbar').classList.contains('on')) $('#q').focus(); });
-$('#qX').addEventListener('click', () => { $('#searchbar').classList.remove('on'); $('#q').value = ''; S.q = ''; if (S.view === 'shop') renderShop(); });
-$('#q').addEventListener('input', () => { S.q = $('#q').value.trim().toLowerCase(); if (S.view !== 'shop') show({ v: 'shop', g: null, cat: null }); else renderShop(); });
-
-/* ---------- cards ---------- */
-function card(p) {
-  const badge = p.tags.includes('new') ? '<span class="badge">New</span>' : p.tags.includes('bestseller') ? '<span class="badge b">Bestseller</span>' : '';
-  const fav = favs.includes(p.id);
-  return `<article class="card reveal">${badge}<button class="heart" type="button" data-fav="${p.id}" aria-pressed="${fav}" aria-label="Save ${esc(p.name)}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></button>
-  <button class="ph" type="button" data-pid="${p.id}" aria-label="${esc(p.name)}">${img(p.img, 700, p.name)}</button>
-  <div class="qa"><button type="button" data-ai="${p.id}"><i class="spark dark"></i>Try on</button><button type="button" data-quick="${p.id}">Add to bag</button></div>
-  <div class="meta"><b>${esc(p.name)}</b><span>Rent <em>${inr(p.rent)}</em> · Buy ${inr(p.buy)}</span></div></article>`;
+/* ---------- runway ---------- */
+const RW = window.RUNWAY; let rwI = 0, rwT0 = 0, rwPaused = false, rwVisible = true, rwRaf;
+const RW_MS = 9000;
+function buildRunway() {
+  $('#stage').innerHTML = RW.map((s, i) => `<div class="scene" data-i="${i}"><div class="walk">${s.video ? `<video src="${s.video}" poster="${IMG(s.img)}" muted playsinline preload="${i ? 'metadata' : 'auto'}" aria-label="${esc(s.eyebrow)}: models walking the runway"></video>` : `<img src="${IMG(s.img)}" alt="${esc(s.eyebrow)}: models on the runway" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`}</div></div>`).join('');
+  $('#rwPick').innerHTML = RW.map((s, i) => `<button role="tab" aria-selected="false" data-rw="${i}"><img src="${IMG(s.thumb)}" alt=""><span>${C[s.id].short} Collection<small>${C[s.id].line.split(',')[0]}</small></span><i></i></button>`).join('');
+  $('#rwDots').innerHTML = RW.map(() => '<i></i>').join('');
+  $('#rwPick').addEventListener('click', e => { const b = e.target.closest('[data-rw]'); if (b) rwGo(+b.dataset.rw); });
+  $('#rwPrev').addEventListener('click', () => rwGo(rwI - 1));
+  $('#rwNext').addEventListener('click', () => rwGo(rwI + 1));
+  const rw = $('#runway');
+  rw.addEventListener('mouseenter', () => rwPaused = true); rw.addEventListener('mouseleave', () => { rwPaused = false; });
+  rw.addEventListener('keydown', e => { if (e.key === 'ArrowRight') rwGo(rwI + 1); if (e.key === 'ArrowLeft') rwGo(rwI - 1); });
+  let x0 = null; rw.addEventListener('touchstart', e => x0 = e.touches[0].clientX, { passive: true });
+  rw.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) rwGo(rwI + (dx < 0 ? 1 : -1)); x0 = null; });
+  new IntersectionObserver(([en]) => { rwVisible = en.isIntersecting; $$('#stage video').forEach(v => rwVisible && v.closest('.scene.on') ? v.play().catch(() => {}) : v.pause()); }, { threshold: .2 }).observe(rw);
+  $$('#stage video').forEach(v => { v.addEventListener('ended', () => { if (!v.closest('.scene.on')) return; if (rwPaused) { v.currentTime = 0; v.play().catch(() => {}); } else rwGo(rwI + 1); }); });
+  rwGo(0, true); tick();
 }
-document.addEventListener('click', e => {
-  const f = e.target.closest('[data-fav]'); if (f) { e.stopPropagation(); const id = f.dataset.fav; favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id]; save('aarani-favs', favs); f.setAttribute('aria-pressed', favs.includes(id)); toast(favs.includes(id) ? 'Saved to your wishlist' : 'Removed from wishlist'); return; }
-  const a = e.target.closest('[data-ai]'); if (a) { e.stopPropagation(); const p = byId(a.dataset.ai); S.tg = p.g; S.tpid = p.id; go('tryon'); return; }
-  const q = e.target.closest('[data-quick]'); if (q) { e.stopPropagation(); addToBag(byId(q.dataset.quick), 'rent', 'M', q); }
-}, true);
-function reveal(scope) {
-  if (!G || reduce || !ST) { $$(scope + ' .reveal').forEach(x => { x.style.opacity = 1; x.style.transform = 'none'; }); return; }
-  ST.batch(scope + ' .reveal', { start: 'top 92%', once: true, onEnter: els => G.to(els, { opacity: 1, y: 0, duration: .9, stagger: .07, ease: 'power3.out' }) });
+const RATE = .85; // a slightly slower, more graceful runway walk
+function rwGo(i, first) {
+  rwI = (i + RW.length) % RW.length; rwT0 = performance.now();
+  const s = RW[rwI];
+  $$('.scene').forEach((sc, k) => {
+    const on = k === rwI; sc.classList.toggle('on', on);
+    const w = sc.querySelector('.walk'); w.classList.remove('anim');
+    const v = sc.querySelector('video'); if (v) { if (on && !reduce) { v.currentTime = 0; v.playbackRate = RATE; v.play().catch(() => {}); } else v.pause(); }
+    if (on && !reduce && !v) { void w.offsetWidth; w.classList.add('anim'); }
+  });
+  $$('#rwPick button').forEach((b, k) => b.setAttribute('aria-selected', k === rwI));
+  $$('#rwDots i').forEach((d, k) => d.classList.toggle('on', k === rwI));
+  const c = $('#rwCopy'); c.classList.remove('in');
+  const target = s.id === 'casual' ? 'casualcol' : s.id;
+  const fill = () => { c.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h1>${s.title}</h1><p class="line">${s.line}</p><a class="btn-solid" href="#shop-${target}">${s.cta} ${ICON.arrow}</a>`; void c.offsetWidth; c.classList.add('in'); };
+  first ? fill() : setTimeout(fill, 260);
+}
+function tick() {
+  if (rwPaused || !rwVisible || document.hidden) rwT0 += 16; // hold the timer while paused
+  const v = $(`.scene[data-i="${rwI}"] video`);
+  const vOk = v && !reduce && v.duration > 0 && !v.error;
+  const p = vOk ? v.currentTime / v.duration : Math.min(1, (performance.now() - rwT0) / RW_MS);
+  const btn = $(`#rwPick button[data-rw="${rwI}"] i`); if (btn) btn.style.setProperty('--p', p);
+  if (!vOk && p >= 1 && !reduce && !(v && !v.error && v.readyState < 1 && performance.now() - rwT0 < RW_MS + 4000)) rwGo(rwI + 1);
+  rwRaf = requestAnimationFrame(tick);
 }
 
-/* ---------- home ---------- */
-function renderHome() {
-  const v = $('#heroV'); v.poster = M.heroPoster; v.src = M.heroVideo;
-  const circ = [['w', 'traditional', 'Sarees', 'w01'], ['w', 'traditional', 'Lehengas', 'w05'], ['w', 'gowns', 'Wedding gowns', 'g04'], ['w', 'modern', 'Kurta sets', 'w12'], ['w', 'party', 'Party wear', 'w19'], ['m', 'traditional', 'Sherwanis', 'm01'], ['m', 'casual', 'Shirts', 'm12'], ['m', 'party', 'Suits', 'm15']];
-  $('#circles').innerHTML = circ.map(([g, c, n, pid]) => `<button class="circ" type="button" data-go="shop-${g}-${c}"><span class="ring"><span>${img(byId(pid).img, 300, n)}</span></span><b>${n}</b><small>${P.filter(p => p.g === g && p.cat === c).length} looks</small></button>`).join('');
-  // 3D showroom
-  const pick = ['w05', 'g04', 'm01', 'w19', 'w01', 'm15', 'g01', 'w12', 'm02', 'w22', 'w07', 'm13'].map(byId);
-  const ring = $('#ring'), cw = innerWidth < 700 ? 150 : 230, n = pick.length, R = Math.round((cw / 2 + 14) / Math.tan(Math.PI / n));
-  ring.style.setProperty('--cw', cw + 'px');
-  ring.innerHTML = pick.map((p, i) => `<button class="c3" type="button" data-pid="${p.id}" style="--cw:${cw}px;transform:rotateY(${i * 360 / n}deg) translateZ(${R}px)">${img(p.img, 500, p.name)}<span><b>${esc(p.name)}</b>Rent ${inr(p.rent)}</span></button>`).join('');
-  $('#carousel').insertAdjacentHTML('beforeend', '<div class="floor"></div>');
-  spin3d(R);
-  // new arrivals
-  renderNew('all');
-  // rail
-  const rail = P.filter(p => p.tags.includes('hanger')).concat(['w01', 'm07', 'w14'].map(byId));
-  $('#hangers').innerHTML = rail.map((p, i) => `<button class="hg" type="button" data-pid="${p.id}" style="--d:${-(i * .7) % 5}s" aria-label="${esc(p.name)}, rent ${inr(p.rent)}"><svg class="wire" viewBox="0 0 190 78" aria-hidden="true"><path d="M95 40c0-7 10-6 10-15a10 10 0 0 0-20 0"/><path d="M95 40 12 70c-4 2-3 6 2 6h162c5 0 6-4 2-6z"/><path class="bar" d="M20 74h150"/></svg><span class="gar">${img(p.img, 500, p.name)}</span><span class="tag"><b>${inr(p.rent)}</b>to rent</span><span class="nm">${esc(p.name)}</span></button>`).join('');
-  // demos
-  renderDemos();
-  $('#bridalImg').src = U('photo-1795846029720-ccb5db6d824b', 1100);
-  const occ = [['shop-w-traditional', 'Muhurtham', 'Silk sarees and veshtis', 'w01'], ['shop-w-gowns', 'Church wedding', 'Gowns and suits', 'g02'], ['shop-w-party', 'Reception', 'Gowns and tuxedos', 'w19'], ['shop-w-modern', 'Mehendi and haldi', 'Light, bright sets', 'w13'], ['shop-m-traditional', 'For the groom', 'Sherwanis and safas', 'm02']];
-  $('#occ').innerHTML = occ.map(([g, n, s, pid]) => `<button class="oc reveal" type="button" data-go="${g}">${img(byId(pid).img, 900, n)}<span><b>${n}</b><small>${s}</small></span></button>`).join('');
-  $('#insta').innerHTML = [M.couple, 'photo-1742891603547-950f510710d7', M.couple2, 'photo-1755931450169-513db8303ccf', 'photo-1722952908681-944d47e45853', M.window].map(id => `<button type="button" data-go="shop" aria-label="Shop this look">${img(id, 500, 'Aarani look')}</button>`).join('');
-  reveal('#v-home');
-  if (G && !reduce) {
-    G.from('.hero .kick, .hero h1 span, .hero-p, .hero-cta', { y: 60, opacity: 0, duration: 1.1, stagger: .12, ease: 'power3.out', delay: .2 });
-    if (ST) {
-      G.to('.hero-v', { scale: 1.12, yPercent: 8, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true } });
-      G.from('.circ', { y: 40, opacity: 0, duration: .8, stagger: .06, ease: 'power3.out', scrollTrigger: { trigger: '#circles', start: 'top 85%' } });
-      $$('[data-par] img').forEach(i => G.fromTo(i, { yPercent: -8 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: i.parentNode, start: 'top bottom', end: 'bottom top', scrub: true } }));
-      G.from('.hg', { y: -60, opacity: 0, rotate: -8, duration: 1, stagger: .08, ease: 'back.out(1.6)', scrollTrigger: { trigger: '.rail', start: 'top 80%' } });
-      G.from('#carousel', { y: 80, opacity: 0, scale: .9, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: '#carousel', start: 'top 85%' } });
-    }
+/* ---------- studio ---------- */
+const STUDIO_COLS = [
+  { k: 'wedding', label: 'Wedding Collection', sub: 'Bridal & groom', f: p => p.col === 'wedding' },
+  { k: 'casual', label: 'Casual Collection', sub: 'Everyday ease', f: p => p.col === 'casual' },
+  { k: 'party', label: 'Party Collection', sub: 'Evening edit', f: p => p.col === 'party' },
+  { k: 'women', label: "Women's Wear", sub: 'All women', f: p => p.g === 'w' },
+  { k: 'men', label: "Men's Wear", sub: 'All men', f: p => p.g === 'm' },
+  { k: 'saree', label: 'Sarees', sub: 'Kanjivaram, Banarasi', f: p => p.type === 'saree' },
+  { k: 'lehenga', label: 'Lehengas', sub: 'Bridal & festive', f: p => p.type === 'lehenga' },
+  { k: 'gown', label: 'Gowns', sub: 'Evening & Indo-western', f: p => p.type === 'gown' },
+  { k: 'suit', label: 'Suits', sub: 'Tuxedos & bandhgalas', f: p => p.type === 'suit' },
+  { k: 'kurti', label: 'Kurtis', sub: 'Sets & anarkalis', f: p => p.type === 'kurti' }
+];
+const colPool = () => P.filter(STUDIO_COLS.find(c => c.k === S.col).f);
+function renderStudioCols() {
+  $('#stCols').innerHTML = STUDIO_COLS.map(c => { const p = P.find(c.f); return `<button class="col-btn" role="option" aria-selected="${c.k === S.col}" data-col="${c.k}"><img src="${IMG(p.img)}" alt="" loading="lazy"><span>${c.label}<small>${c.sub}</small></span></button>`; }).join('');
+}
+function renderTypes() {
+  const pool = colPool(), types = [...new Set(pool.map(p => p.type))];
+  if (!types.includes(S.type)) S.type = 'all';
+  $('#stTypes').innerHTML = (types.length > 1 ? [`<button class="chip" role="tab" aria-selected="${S.type === 'all'}" data-type="all">All</button>`] : []).concat(types.map(t => `<button class="chip" role="tab" aria-selected="${S.type === t || types.length === 1}" data-type="${t}">${T[t].one}</button>`)).join('');
+  renderGarments();
+}
+function renderGarments() {
+  const list = colPool().filter(p => S.type === 'all' || p.type === S.type);
+  if (!list.find(p => p.id === S.gid)) S.gid = list[0]?.id;
+  $('#stGarments').innerHTML = list.map(p => `<button class="g-thumb" role="option" aria-selected="${p.id === S.gid}" data-gid="${p.id}" title="${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy"></button>`).join('');
+  selectGarment(S.gid, true);
+}
+function selectGarment(id, quiet) {
+  const p = byId(id); if (!p) return; S.gid = id;
+  $$('#stGarments .g-thumb').forEach(b => b.setAttribute('aria-selected', b.dataset.gid === id));
+  const sib = siblings(p);
+  $('#gInfo').innerHTML = `<b>${esc(p.name)}</b><span class="pr">${inr(p.rent)} <small>/ 3 days</small></span><small>${esc(p.fabric)}</small><small>Buy ${inr(p.buy)}</small>
+    <div class="sw">${sib.slice(0, 7).map(x => `<button class="dot" style="background:${x.hex}" aria-label="${esc(x.colour)} ${T[x.type].one.toLowerCase()}" aria-pressed="${x.id === id}" data-sw="${x.id}"></button>`).join('')}<span>${esc(p.colour)}</span></div>`;
+  if (!S.busy) showMirror(IMG(p.img), `${p.name}`, 'Outfit preview');
+  if (!quiet) { const b = $(`#stGarments [data-gid="${id}"]`); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+  readyCheck();
+}
+function showMirror(src, cap, tag) {
+  const img = $('#mImg'); $('#mBA').hidden = true; img.hidden = false; $('#mirror').classList.remove('zoom');
+  if (img.getAttribute('src') !== src) { img.classList.add('swap'); setTimeout(() => { img.src = src; img.onload = () => img.classList.remove('swap'); }, reduce ? 0 : 220); }
+  $('#mCap').textContent = cap; $('#roomCap').textContent = cap; const t = $('#roomTag'); t.textContent = tag; t.classList.toggle('ai', tag === 'AI try-on');
+}
+function showResult(before, after, cap) {
+  $('#mImg').hidden = true; const ba = $('#mBA'); ba.querySelector('.ba-a').src = before; ba.querySelector('.ba-b img').src = after; ba.hidden = false;
+  const r = ba.querySelector('input'); r.value = 50; ba.style.setProperty('--p', '50%');
+  $('#mCap').textContent = cap; $('#roomCap').textContent = cap; const t = $('#roomTag'); t.textContent = 'AI try-on'; t.classList.add('ai');
+  if (G && !reduce) G.fromTo(r, { value: 96 }, { value: 50, duration: 1.4, ease: 'power3.inOut', onUpdate: () => ba.style.setProperty('--p', r.value + '%') });
+}
+$('#mBA input').addEventListener('input', e => $('#mBA').style.setProperty('--p', e.target.value + '%'));
+function personSrc() { return S.file ? S.fileURL : S.person ? IMG(S.person) : null; }
+function readyCheck() {
+  const p = byId(S.gid), ok = p && (S.file || S.person) && !S.busy; $('#tryBtn').disabled = !ok;
+  const m = $('#stMsg'); m.classList.remove('err');
+  if (S.busy) return;
+  if (!p) m.textContent = 'Choose a garment.';
+  else if (!S.file && !S.person) m.textContent = 'Now upload a full-length photo or choose a model.';
+  else { const mg = S.person && window.MODELS.find(x => x.id === S.person).g; m.textContent = mg && mg !== p.g ? `Tip: ${p.name} is ${p.g === 'w' ? "women's" : "men's"} wear. Pick a matching model for the best fit.` : `Ready: ${p.name}.`; }
+}
+function renderModels() {
+  $('#modelList').innerHTML = window.MODELS.map(m => `<button role="option" aria-selected="${S.person === m.id}" data-model="${m.id}"><img src="${IMG(m.id)}" alt="">${m.label}</button>`).join('');
+}
+function setPerson(id) {
+  S.person = id; S.file = null; const m = window.MODELS.find(x => x.id === id);
+  $('#modelT').textContent = m.label; const b = $('#modelBtn'); b.classList.add('has'); b.querySelector('.av')?.remove(); b.insertAdjacentHTML('afterbegin', `<img class="av" src="${IMG(id)}" alt="">`); b.querySelector('svg')?.remove();
+  resetUpload(); $('#modelList').hidden = true; b.setAttribute('aria-expanded', 'false');
+  if (!S.busy) showMirror(IMG(id), `${m.label}, ready for a fitting`, 'Your model'); renderModels(); readyCheck(); warmAI();
+}
+function resetUpload() { $('#drop').classList.remove('has'); $('#upT').textContent = 'Upload Your Photo'; $('#upS').textContent = 'Full length · JPG, PNG or WebP up to 10 MB'; $('#drop .thumb')?.remove(); }
+function setFile(f) {
+  if (!f) return;
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) { toast('Please choose a JPG, PNG or WebP photo'); return; }
+  if (f.size > 10 * 1024 * 1024) { toast('Please use a photo under 10 MB'); return; }
+  S.file = f; S.person = null; S.fileURL && URL.revokeObjectURL(S.fileURL); S.fileURL = URL.createObjectURL(f);
+  const d = $('#drop'); d.classList.add('has'); $('#upT').textContent = 'Your photo is ready'; $('#upS').textContent = f.name.length > 26 ? f.name.slice(0, 24) + '…' : f.name;
+  d.querySelector('.thumb')?.remove(); d.querySelector('svg').insertAdjacentHTML('afterend', `<img class="thumb" src="${S.fileURL}" alt="">`);
+  const mb = $('#modelBtn'); mb.classList.remove('has'); mb.querySelector('.av')?.remove(); if (!mb.querySelector('svg')) mb.insertAdjacentHTML('afterbegin', '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.2-3.4 3.9-5 7-5s5.8 1.6 7 5"/></svg>'); $('#modelT').textContent = 'Or Choose a Model';
+  if (!S.busy) showMirror(S.fileURL, 'Your photo', 'Your photo'); renderModels(); readyCheck(); warmAI();
+}
+const STEPS = ['Uploading your photo…', 'Reading your pose…', 'Draping the fabric to fit you…', 'Matching light and shadow…', 'Adding the finishing touches…'];
+async function runTryOn() {
+  const p = byId(S.gid); if (!p || (!S.file && !S.person) || S.busy) return;
+  S.busy = true; const before = personSrc(), btn = $('#tryBtn');
+  btn.classList.add('busy'); btn.disabled = true; btn.querySelector('span').textContent = 'Dressing you…';
+  showMirror(before, 'Fitting in progress', 'AI working'); $('#mLoad').hidden = false; $('#stMsg').textContent = 'Keep this page open. This takes about a minute.';
+  const steps = $$('#mSteps span'); let t = 0;
+  const upd = s => { t = s; const k = s < 3 ? 0 : s < 9 ? 1 : 2; steps.forEach((el, i) => { el.classList.toggle('on', i === k); el.classList.toggle('done', i < k); }); $('#mLoadT').textContent = STEPS[Math.min(STEPS.length - 1, Math.floor(s / 10))]; $('#mLoadS').textContent = Math.round(s) + ' s' + (s > 35 ? ' · warming up the fitting room' : ''); };
+  const iv = setInterval(() => upd(t + 1), 1000); upd(0);
+  try {
+    const url = await aiTryOn({ file: S.file, modelId: S.person, product: p, onTick: upd });
+    steps.forEach(el => { el.classList.remove('on'); el.classList.add('done'); });
+    await new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = url; });
+    $('#mLoad').hidden = true; showResult(before, url, `${p.name} · drag to compare`);
+    looks = [{ pid: p.id, url, before: S.person ? IMG(S.person) : null, t: Date.now() }, ...looks].slice(0, 12); save('aarani-looks', looks); renderLooks(0);
+    $('#stMsg').innerHTML = `Your look is ready. <button class="retry" data-add="${p.id}">Add ${esc(p.name)} to bag</button>`;
+  } catch (e) {
+    $('#mLoad').hidden = true; showMirror(before, 'The fitting did not finish', 'Not finished');
+    const m = $('#stMsg'); m.classList.add('err'); m.innerHTML = `${esc(e.message)} <button class="retry" id="retry">Retry</button>`;
+  } finally {
+    clearInterval(iv); S.busy = false; btn.classList.remove('busy'); btn.querySelector('span').textContent = 'Try On Now'; btn.disabled = !(S.file || S.person);
   }
 }
-function renderNew(f) {
-  $$('#naTabs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.na === f));
-  const list = P.filter(p => (p.tags.includes('new') || p.tags.includes('bestseller')) && (f === 'all' || p.g === f)).slice(0, 8);
-  $('#newGrid').innerHTML = list.map(card).join(''); reveal('#newGrid');
+function renderLooks(active) {
+  const box = $('#looks'); box.hidden = !looks.length;
+  $('#looksRow').innerHTML = looks.map((l, i) => `<button aria-pressed="${i === active}" data-look="${i}" title="${esc(byId(l.pid)?.name || 'Look')}"><img src="${l.url}" alt="AI look ${i + 1}"></button>`).join('');
 }
-$('#naTabs').addEventListener('click', e => { const b = e.target.closest('[data-na]'); if (b) renderNew(b.dataset.na); });
-$('#railL').addEventListener('click', () => $('#hangers').scrollBy({ left: -520, behavior: 'smooth' }));
-$('#railR').addEventListener('click', () => $('#hangers').scrollBy({ left: 520, behavior: 'smooth' }));
-function spin3d() {
-  const ring = $('#ring'), car = $('#carousel'); let a = 0, v = reduce ? 0 : .12, drag = null, hover = false, moved = 0;
-  const tick = () => { if (!drag) { v += ((hover || reduce ? 0 : .12) - v) * .04; a += v; } ring.style.transform = `rotateX(-6deg) rotateY(${a}deg)`; requestAnimationFrame(tick); };
-  car.addEventListener('pointerenter', () => hover = true); car.addEventListener('pointerleave', () => hover = false);
-  car.addEventListener('pointerdown', e => { drag = { x: e.clientX }; moved = 0; });
-  addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; drag.x = e.clientX; moved += Math.abs(dx); a += dx * .25; v = dx * .25; });
-  addEventListener('pointerup', () => { drag = null; });
-  car.addEventListener('click', e => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); } }, true);
-  requestAnimationFrame(tick);
+function setMode(m) { $$('.seg button').forEach(b => b.setAttribute('aria-selected', b.dataset.mode === m)); $('#paneAI').hidden = m !== 'ai'; $('#paneTrial').hidden = m !== 'trial'; }
+function initStudio() {
+  renderStudioCols(); renderTypes(); renderModels();
+  $('#stCols').addEventListener('click', e => { const b = e.target.closest('[data-col]'); if (!b) return; S.col = b.dataset.col; S.type = 'all'; $$('#stCols .col-btn').forEach(x => x.setAttribute('aria-selected', x === b)); renderTypes(); if (G && !reduce) G.from('#stGarments .g-thumb', { y: 14, opacity: 0, stagger: .04, duration: .45, ease: 'power2.out' }); });
+  $('#stTypes').addEventListener('click', e => { const b = e.target.closest('[data-type]'); if (!b) return; S.type = b.dataset.type; $$('#stTypes .chip').forEach(x => x.setAttribute('aria-selected', x === b)); renderGarments(); });
+  $('#stGarments').addEventListener('click', e => { const b = e.target.closest('[data-gid]'); if (b) selectGarment(b.dataset.gid); });
+  $('#gInfo').addEventListener('click', e => { const b = e.target.closest('[data-sw]'); if (!b) return; const p = byId(b.dataset.sw); if (!$(`#stGarments [data-gid="${p.id}"]`)) { S.col = p.g === 'w' ? 'women' : 'men'; S.type = p.type; renderStudioCols(); renderTypes(); } selectGarment(p.id); });
+  $$('.gx-arrow').forEach(b => b.addEventListener('click', () => $('#stGarments').scrollBy({ left: +b.dataset.gx * 250, behavior: 'smooth' })));
+  $('#file').addEventListener('change', e => { setFile(e.target.files[0]); e.target.value = ''; });
+  const d = $('#drop');
+  ['dragenter', 'dragover'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.add('drag'); }));
+  ['dragleave', 'drop'].forEach(t => d.addEventListener(t, e => { e.preventDefault(); d.classList.remove('drag'); if (t === 'drop') setFile(e.dataTransfer.files[0]); }));
+  $('#modelBtn').addEventListener('click', e => { e.stopPropagation(); const l = $('#modelList'); l.hidden = !l.hidden; e.currentTarget.setAttribute('aria-expanded', !l.hidden); });
+  $('#modelList').addEventListener('click', e => { const b = e.target.closest('[data-model]'); if (b) setPerson(b.dataset.model); });
+  $('#tryBtn').addEventListener('click', runTryOn);
+  $('#stMsg').addEventListener('click', e => { if (e.target.id === 'retry') runTryOn(); const a = e.target.closest('[data-add]'); if (a) addToBag(byId(a.dataset.add), 'rent', 'M', $('#mirror')); });
+  $('#looksRow').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (!b) return; const l = looks[+b.dataset.look], p = byId(l.pid); renderLooks(+b.dataset.look); if (l.before) showResult(l.before, l.url, `${p ? p.name : 'Look'} · drag to compare`); else showMirror(l.url, p ? p.name : 'Your look', 'AI try-on'); });
+  $('#mZoom').addEventListener('click', () => $('#mirror').classList.toggle('zoom'));
+  $('#mirror').addEventListener('click', e => { const m = $('#mirror'); if (!m.classList.contains('zoom') || e.target.matches('input')) return; const r = m.getBoundingClientRect(); m.style.setProperty('--zx', ((e.clientX - r.left) / r.width * 100) + '%'); m.style.setProperty('--zy', ((e.clientY - r.top) / r.height * 100) + '%'); });
+  $('#mReset').addEventListener('click', () => { if (!S.busy) { const p = byId(S.gid); showMirror(IMG(p.img), p.name, 'Outfit preview'); } });
+  $('#mFull').addEventListener('click', () => { const r = $('#room'); document.fullscreenElement ? document.exitFullscreen() : r.requestFullscreen?.().catch(() => toast('Full screen is not available here')); });
+  $$('.seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+  $('#trialForm').addEventListener('submit', async e => {
+    e.preventDefault(); const f = e.target, m = $('#trialMsg'); m.textContent = 'Booking…';
+    const items = S.gid ? [{ id: S.gid, name: byId(S.gid).name, mode: 'trial' }] : [];
+    try { await rest('fitting_requests', { name: f.name.value.trim(), phone: f.phone.value.trim(), event_date: f.date.value, preference: 'Trial room · ' + f.occasion.value, items }); m.textContent = 'Requested. We will confirm your slot on WhatsApp.'; f.reset(); }
+    catch (x) { m.textContent = 'Could not save right now. Please message us on WhatsApp.'; }
+  });
+  renderLooks(-1);
+  new IntersectionObserver(([en]) => { if (en.isIntersecting) warmAI(); }, { threshold: .25 }).observe($('#studio'));
 }
-async function renderDemos() {
-  const D = window.DEMOS, el = $('#demoBA'); baInit(el);
-  $('#demoPick').innerHTML = D.map((d, i) => `<button type="button" data-demo="${i}" aria-pressed="${i === 0}">${esc(d.label)}</button>`).join('');
-  const showDemo = async i => {
-    $$('#demoPick button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.demo === i));
-    const d = D[i], p = byId(d.garment);
-    el.querySelector('.ba-a').src = U(d.person, 800);
-    el.querySelector('.ba-b img').src = U(p.img, 800); $('#demoNote').textContent = 'Loading the AI result…';
-    try {
-      const r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ person_url: TRY(d.person), garment_url: TRY(p.img), product_id: p.id, description: p.name }) });
-      const j = await r.json();
-      if (j.status === 'done' && j.result_url) { el.querySelector('.ba-b img').src = j.result_url; $('#demoNote').textContent = `Real AI result: the model on the left, dressed in our ${p.name}.`; }
-      else $('#demoNote').textContent = 'This AI picture is still being made. Showing the outfit for now.';
-    } catch (e) { $('#demoNote').textContent = 'Showing the outfit. The AI result could not load right now.'; }
-  };
-  $('#demoPick').addEventListener('click', e => { const b = e.target.closest('[data-demo]'); if (b) showDemo(+b.dataset.demo); });
-  const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { io.disconnect(); showDemo(0); } }); io.observe(el);
+function tryInStudio(id) {
+  const p = byId(id); closeQV(); closeDrawers();
+  S.col = p.col === 'traditional' ? (p.g === 'w' ? 'women' : 'men') : p.col; S.type = p.type;
+  renderStudioCols(); renderTypes(); selectGarment(id); setMode('ai');
+  go('studio'); toast(`${p.name} is in the dressing room`);
 }
-$('#newsForm').addEventListener('submit', async e => {
-  e.preventDefault(); const m = $('#newsMsg');
-  try { await rest('subscribers', { email: $('#newsEmail').value.trim() }); m.textContent = 'Thank you. You are on the list.'; $('#newsEmail').value = ''; }
-  catch (x) { m.textContent = 'That did not go through. Please check the email and try again.'; }
+
+/* ---------- editorial ---------- */
+const EDITS = [
+  { img: 'edit-wedding', n: '01', t: 'The Wedding Edit', d: 'Zardozi lehengas, Kanjivaram silks and ivory sherwanis for the muhurtham.', go: 'shop-wedding' },
+  { img: 'edit-everyday', n: '02', t: 'Everyday Elegance', d: 'Linen, chikankari and block prints that keep their shape all day.', go: 'shop-casualcol' },
+  { img: 'edit-party', n: '03', t: 'Party Wear', d: 'Sequin gowns and velvet tuxedos for nights that run late.', go: 'shop-party' },
+  { img: 'edit-traditional', n: '04', t: 'Traditional Collection', d: 'Temple borders and kasavu, woven the old way.', go: 'shop-traditional' },
+  { img: 'edit-men', n: '05', t: "Men's Collection", d: 'Bandhgalas, sherwanis and sharp suiting.', go: 'shop-m' },
+  { img: 'edit-new', n: '06', t: 'New Arrivals', d: 'Fresh from the atelier this month.', go: 'shop-new' }
+];
+function renderEdit() {
+  $('#editGrid').innerHTML = EDITS.map(e => `<a class="ed rv" href="#${e.go}"><img src="${IMG(e.img)}" alt="" loading="lazy"><div class="ed-c"><span class="ed-n">${e.n} · Collection</span><h3>${e.t}</h3><p>${e.d}</p></div><span class="arr">${ICON.arrow}</span></a>`).join('');
+  if (G && ST && !reduce) $$('.ed img').forEach(img => G.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
+  $('#ticker').innerHTML = Array(2).fill(['Wedding Edit', 'AI Try-On Studio', 'Kanjivaram Silks', 'Bridal Lehengas', 'Sherwanis & Bandhgalas', 'Party Gowns', 'Rent or Own', 'Free Alterations']).flat().map(t => `<span>${t}</span>`).join('');
+}
+
+/* ---------- product cards ---------- */
+function card(p) {
+  const tag = p.tags.includes('new') ? 'New' : p.tags.includes('bestseller') ? 'Bestseller' : '';
+  const sib = siblings(p).slice(0, 5);
+  return `<article class="card rv" data-id="${p.id}">
+    <div class="ph" data-qv="${p.id}" role="button" tabindex="0" aria-label="Quick view ${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy">${tag ? `<span class="tag">${tag}</span>` : ''}
+      <div class="hov"><div class="sz">${sizesFor(p).map(s => `<span>${s}</span>`).join('')}</div><button data-qv="${p.id}">${ICON.eye}Quick view</button><button class="dark" data-add="${p.id}">${ICON.bag}Add to bag</button></div></div>
+    <button class="icon-btn wish" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Save ${esc(p.name)}">${ICON.heart}</button>
+    <div class="meta"><h3><a href="#p-${p.id}" data-pid="${p.id}">${esc(p.name)}</a></h3><div class="pr">${inr(p.rent)} <small>rent · 3 days</small><small>· Buy ${inr(p.buy)}</small></div>
+      <div class="sws">${sib.map(x => `<button class="dot" style="background:${x.hex}" data-qv="${x.id}" aria-label="${esc(x.colour)}" aria-pressed="${x.id === p.id}"></button>`).join('')}</div>
+      <button class="try" data-try="${p.id}">${ICON.spark}Try this outfit</button></div></article>`;
+}
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-wish]'); if (w) { e.preventDefault(); e.stopPropagation(); toggleWish(w.dataset.wish); return; }
+  const a = e.target.closest('[data-add]:not(.retry)'); if (a && a.closest('.card')) { e.stopPropagation(); const p = byId(a.dataset.add); addToBag(p, 'rent', 'M', a.closest('.card').querySelector('.ph')); return; }
+  const t = e.target.closest('[data-try]'); if (t) { tryInStudio(t.dataset.try); return; }
+  const qvb = e.target.closest('[data-qv]'); if (qvb) { openQV(qvb.dataset.qv); return; }
+  const pl = e.target.closest('a[data-pid]'); if (pl && !pl.closest('#suggest')) { e.preventDefault(); openQV(pl.dataset.pid); }
 });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.ph[data-qv]')) { e.preventDefault(); openQV(e.target.dataset.qv); } });
+function toggleWish(id) {
+  wish = wish.includes(id) ? wish.filter(x => x !== id) : [id, ...wish]; save('aarani-wish', wish); badge();
+  $$(`[data-wish="${id}"]`).forEach(b => b.setAttribute('aria-pressed', wish.includes(id)));
+  if (S.qv === id) $('#qvWish').setAttribute('aria-pressed', wish.includes(id));
+  toast(wish.includes(id) ? 'Saved to your wishlist' : 'Removed from your wishlist');
+}
+const PF = [['all', 'All'], ['w', 'Women'], ['m', 'Men'], ['wedding', 'Wedding'], ['party', 'Party'], ['casual', 'Casual']];
+let pf = 'all';
+function renderRail() {
+  $('#pFilters').innerHTML = PF.map(([k, l]) => `<button class="chip" role="tab" aria-selected="${k === pf}" data-pf="${k}">${l}</button>`).join('');
+  const list = P.filter(p => pf === 'all' ? true : pf === 'w' || pf === 'm' ? p.g === pf : p.col === pf);
+  const FEATURED = ['w-lehenga-maroon', 'm-sherwani-ivory', 'w-saree-aubergine', 'w-gown-emerald', 'm-suit-tux', 'w-kurta-chikan', 'm-sherwani-champagne', 'w-saree-emerald'];
+  const pick = pf === 'all' ? FEATURED.map(byId) : list;
+  $('#pRail').innerHTML = pick.slice(0, 8).map(card).join('');
+  reveal($('#pRail'));
+}
+$('#pFilters').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (!b) return; pf = b.dataset.pf; renderRail(); });
+
+/* ---------- quick view / product detail ---------- */
+const VIEWS = [['50% 20%', 1], ['50% 12%', 1.7], ['50% 78%', 1.7]];
+function openQV(id, push = true) {
+  const p = byId(id); if (!p) return; S.qv = id;
+  if (push && location.hash !== '#p-' + id) { S.lastHash = location.hash; history.pushState(null, '', '#p-' + id); }
+  $('#qvType').textContent = `${T[p.type].one} · ${C[p.col] ? C[p.col].short : ''} collection`;
+  $('#qvName').textContent = p.name; $('#qvFab').textContent = p.fabric;
+  $('#qvRent').textContent = inr(p.rent); $('#qvBuy').textContent = inr(p.buy); $('#qvCol').textContent = p.colour;
+  const img = $('#qvImg'); img.src = IMG(p.img); img.alt = p.name; setQVView(0);
+  $('#qvThumbs').innerHTML = VIEWS.map((v, i) => `<button aria-pressed="${i === 0}" data-view="${i}" aria-label="${['Full look', 'Detail: neckline and drape', 'Detail: hem and border'][i]}"><img src="${IMG(p.img)}" alt="" style="object-position:${v[0]};transform:scale(${v[1]})"></button>`).join('')
+    + looks.filter(l => l.pid === id).slice(0, 2).map(l => `<button aria-pressed="false" data-look-url="${l.url}" aria-label="Your AI look"><img src="${l.url}" alt=""></button>`).join('');
+  $('#qvSw').innerHTML = siblings(p).map(x => `<button class="dot" style="background:${x.hex};width:28px;height:28px" data-qvsw="${x.id}" aria-pressed="${x.id === id}" aria-label="${esc(x.colour)}"></button>`).join('');
+  S.qvSize[id] = S.qvSize[id] || 'M';
+  $('#qvSz').innerHTML = sizesFor(p).map(s => `<button data-s="${s}" aria-pressed="${s === S.qvSize[id]}">${s}</button>`).join('');
+  $('#qvWish').setAttribute('aria-pressed', wish.includes(id)); qvMode(S.qvMode);
+  const qv = $('#qv'); if (qv.hidden) { qv.hidden = false; requestAnimationFrame(() => qv.classList.add('on')); document.body.style.overflow = 'hidden'; setTimeout(() => $('#qv .qv-x').focus(), 50); }
+}
+function setQVView(i, url) { const m = $('.qv-main'), img = $('#qvImg'); m.classList.remove('z'); if (url) { img.src = url; img.style.cssText = ''; } else { if (!img.src.includes(byId(S.qv)?.img)) img.src = IMG(byId(S.qv).img); img.style.objectPosition = VIEWS[i][0]; img.style.transform = `scale(${VIEWS[i][1]})`; } }
+function qvMode(m) { S.qvMode = m; const p = byId(S.qv); $$('.price-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); $('#qvAdd').textContent = `${m === 'rent' ? 'Rent' : 'Buy'} for ${inr(m === 'rent' ? p.rent : p.buy)} · Add to bag`; $('#qvWa').href = `https://wa.me/${SHOP.phone}?text=${encodeURIComponent(`Hello ${SHOP.name}, is "${p.name}" available in size ${S.qvSize[p.id] || 'M'}? I'd like to ${m} it.`)}`; }
+function closeQV(push = true) {
+  const qv = $('#qv'); if (qv.hidden) return; qv.classList.remove('on'); S.qv = null; document.body.style.overflow = '';
+  setTimeout(() => { if (!qv.classList.contains('on')) qv.hidden = true; }, 350);
+  if (push && location.hash.startsWith('#p-')) history.pushState(null, '', S.lastHash || location.pathname);
+}
+$('#qvThumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; $$('#qvThumbs button').forEach(x => x.setAttribute('aria-pressed', x === b)); b.dataset.lookUrl ? setQVView(0, b.dataset.lookUrl) : setQVView(+b.dataset.view); });
+$('.qv-main').addEventListener('click', e => { const m = e.currentTarget, r = m.getBoundingClientRect(); $('#qvImg').style.transformOrigin = `${(e.clientX - r.left) / r.width * 100}% ${(e.clientY - r.top) / r.height * 100}%`; m.classList.toggle('z'); });
+$('#qvSw').addEventListener('click', e => { const b = e.target.closest('[data-qvsw]'); if (b) openQV(b.dataset.qvsw, false); });
+$('#qvSz').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.qvSize[S.qv] = b.dataset.s; $$('#qvSz button').forEach(x => x.setAttribute('aria-pressed', x === b)); qvMode(S.qvMode); });
+$$('.price-sw button').forEach(b => b.addEventListener('click', () => qvMode(b.dataset.m)));
+$('#qvAdd').addEventListener('click', () => addToBag(byId(S.qv), S.qvMode, S.qvSize[S.qv] || 'M', $('.qv-main')));
+$('#qvWish').addEventListener('click', () => toggleWish(S.qv));
+$('#qvTry').addEventListener('click', () => tryInStudio(S.qv));
+$('#sizeGuide').addEventListener('click', () => { const s = $('#sg'); s.hidden = false; requestAnimationFrame(() => s.classList.add('on')); });
+$$('.qv').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { if (m.id === 'qv') closeQV(); else { m.classList.remove('on'); setTimeout(() => m.hidden = true, 300); } } }));
 
 /* ---------- shop ---------- */
+const SHOPS = {
+  all: { t: 'All pieces', f: () => true, crumb: 'Shop' }, new: { t: 'New Arrivals', f: p => p.tags.includes('new'), crumb: 'Shop' },
+  w: { t: "Women's Wear", f: p => p.g === 'w', crumb: 'Women' }, m: { t: "Men's Wear", f: p => p.g === 'm', crumb: 'Men' },
+  wedding: { t: 'The Wedding Collection', f: p => p.col === 'wedding', crumb: 'Collections' }, party: { t: 'The Party Collection', f: p => p.col === 'party', crumb: 'Collections' },
+  casualcol: { t: 'The Casual Collection', f: p => p.col === 'casual', crumb: 'Collections' }, traditional: { t: 'The Traditional Collection', f: p => p.col === 'traditional', crumb: 'Collections' }
+};
+Object.entries(T).forEach(([k, v]) => SHOPS[k] = { t: v.label, f: p => p.type === k, crumb: v.g === 'w' ? 'Women' : 'Men', g: v.g });
 function renderShop() {
-  const gs = [[null, 'All'], ['w', 'Women'], ['m', 'Men']];
-  $('#fG').innerHTML = gs.map(([g, n]) => `<button type="button" data-fg="${g || ''}" aria-pressed="${S.g === g}">${n}</button>`).join('');
-  const cats = CATS.filter(c => !S.g || c[0] === S.g);
-  $('#fC').innerHTML = `<button class="chip" type="button" data-fc="" aria-pressed="${!S.cat}">All categories</button>` + [...new Map(cats.map(c => [S.g ? c[1] : c[0] + c[1], c])).values()].map(c => `<button class="chip" type="button" data-fc="${S.g ? c[1] : c[0] + ':' + c[1]}" aria-pressed="${S.cat === c[1] && (!S.g || S.g === c[0])}">${S.g ? c[2] : gName(c[0]) + ' · ' + c[2]}</button>`).join('');
-  $('#fS').value = S.sort;
-  let list = P.filter(p => (!S.g || p.g === S.g) && (!S.cat || p.cat === S.cat) && (!S.q || (p.name + ' ' + p.fab + ' ' + catLabel(p.g, p.cat)).toLowerCase().includes(S.q)));
-  if (S.sort === 'lo') list.sort((a, b) => a.rent - b.rent); if (S.sort === 'hi') list.sort((a, b) => b.rent - a.rent);
-  if (S.sort === 'new') list.sort((a, b) => b.tags.includes('new') - a.tags.includes('new'));
-  const title = S.q ? `Results for “${S.q}”` : S.cat ? catLabel(S.g || 'w', S.cat) + (S.g ? ` for ${gName(S.g).toLowerCase()}` : '') : S.g ? gName(S.g) : 'The collection';
-  $('#shopT').textContent = title; $('#shopCrumb').textContent = title; $('#shopN').textContent = `${list.length} outfits to rent or buy`;
-  $('#shopGrid').innerHTML = list.map(card).join(''); $('#shopEmpty').hidden = !!list.length; reveal('#shopGrid');
+  const sh = SHOPS[S.shop] || SHOPS.all; let list = P.filter(sh.f);
+  if (S.query) { const r = findP(S.query).map(p => p.id); list = P.filter(p => [p.name, p.fabric, p.colour, T[p.type].label].join(' ').toLowerCase().includes(S.query.toLowerCase())); }
+  const so = $('#sort').value; if (so === 'lo') list.sort((a, b) => a.rent - b.rent); if (so === 'hi') list.sort((a, b) => b.rent - a.rent); if (so === 'new') list.sort((a, b) => b.tags.includes('new') - a.tags.includes('new'));
+  $('#shopH').textContent = S.query ? `Results for “${S.query}”` : sh.t; $('#shopN').textContent = `${list.length} piece${list.length === 1 ? '' : 's'} to rent or own`;
+  $('#crumbs').innerHTML = `<a href="#">Home</a> / ${sh.crumb} / <span>${S.query ? 'Search' : sh.t}</span>`;
+  const g = sh.g || (S.shop === 'w' || S.shop === 'm' ? S.shop : null);
+  const chips = g ? [[g, 'All'], ...Object.entries(T).filter(([, v]) => v.g === g).map(([k, v]) => [k, v.label])] : [['all', 'All'], ['new', 'New'], ['wedding', 'Wedding'], ['party', 'Party'], ['casualcol', 'Casual'], ['traditional', 'Traditional']];
+  $('#shopChips').innerHTML = chips.map(([k, l]) => `<a class="chip" href="#shop-${k}" aria-pressed="${k === S.shop && !S.query}" style="display:inline-flex;align-items:center">${l}</a>`).join('');
+  $('#shopGrid').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">Nothing here yet. Try another filter.</p>';
+  reveal($('#shopGrid'));
+  document.title = `${S.query ? 'Search' : sh.t} · Aarani Boutique`;
 }
-$('#fG').addEventListener('click', e => { const b = e.target.closest('[data-fg]'); if (b) show({ v: 'shop', g: b.dataset.fg || null, cat: null }); });
-$('#fC').addEventListener('click', e => { const b = e.target.closest('[data-fc]'); if (!b) return; const v = b.dataset.fc; if (!v) return show({ v: 'shop', g: S.g, cat: null }); if (v.includes(':')) { const [g, c] = v.split(':'); show({ v: 'shop', g, cat: c }); } else show({ v: 'shop', g: S.g, cat: v }); });
-$('#fS').addEventListener('change', () => { S.sort = $('#fS').value; renderShop(); });
+$('#sort').addEventListener('change', renderShop);
 
-/* ---------- product ---------- */
-function renderProduct() {
-  const p = byId(S.pid); S.who = window.MODELS.find(m => m.g === p.g).id; S.userFile = null; S.mode = 'rent';
-  $('#pdCrumbC').textContent = catLabel(p.g, p.cat); $('#pdCrumbC').dataset.go = `shop-${p.g}-${p.cat}`; $('#pdCrumbN').textContent = p.name;
-  $('#pdCat').textContent = `${gName(p.g)} · ${catLabel(p.g, p.cat)}`; $('#pdName').textContent = p.name; $('#pdFab').textContent = p.fab;
-  $('#pdRent').textContent = inr(p.rent); $('#pdBuy').textContent = inr(p.buy); $('#pdDep').textContent = inr(dep(p));
-  $('#pdDesc').textContent = `${p.fab}. Available to rent for 3 days or to buy. Every piece is dry-cleaned, steamed and fitted to you at your trial.`;
-  $('#pdFav').setAttribute('aria-pressed', favs.includes(p.id));
-  pdMedia(p, 'photo'); pdSizes(p); pdMode();
-  const ms = window.MODELS.filter(m => m.g === p.g);
-  $('#aiWho').innerHTML = ms.map(m => `<button type="button" data-who="${m.id}" aria-pressed="${m.id === S.who}">${img(m.img, 300, m.label)}<span>${m.label}</span></button>`).join('') + `<label>Upload your full-length photo<input type="file" accept="image/jpeg,image/png,image/webp" id="aiFile"></label>`;
-  $('#aiNote').textContent = 'Pick a model or upload your photo. About a minute.';
-  $('#related').innerHTML = P.filter(x => x.g === p.g && x.cat === p.cat && x.id !== p.id).slice(0, 4).map(card).join(''); reveal('#related');
-}
-function pdMedia(p, mode, result) {
-  const th = [['photo', p.img, 'Outfit']];
-  if (result) th.push(['ai', result, 'AI']);
-  $('#pdThumbs').innerHTML = th.map(([k, src]) => `<button type="button" data-th="${k}" aria-pressed="${k === mode}">${src.startsWith('http') ? `<img src="${src}" alt="">` : img(src, 160, '')}${k === 'ai' ? '<i class="spark"></i>' : ''}</button>`).join('');
-  if (mode === 'ai' && result) {
-    const person = S.userFileURL || U(window.MODELS.find(m => m.id === S.who).img, 900);
-    $('#pdMain').innerHTML = `<div class="ba"><img class="ba-a" src="${person}" alt="Before"><div class="ba-b"><img src="${result}" alt="${esc(p.name)} on the person, made by AI"></div><input type="range" min="0" max="100" value="45" aria-label="Compare before and after"><span class="ba-l">Before</span><span class="ba-r">AI result</span></div>`;
-    baInit($('#pdMain .ba'));
-  } else $('#pdMain').innerHTML = img(p.img, 1100, p.name, 'loading="eager"');
-  $('#pdThumbs').onclick = e => { const b = e.target.closest('[data-th]'); if (b) pdMedia(p, b.dataset.th, result); };
-}
-function pdSizes(p) { const sz = p.g === 'w' ? ['XS', 'S', 'M', 'L', 'XL', 'XXL'] : ['S', 'M', 'L', 'XL', 'XXL', '3XL']; S.size[p.id] = S.size[p.id] || 'M'; $('#pdSz').innerHTML = sz.map(s => `<button type="button" data-s="${s}" aria-pressed="${s === S.size[p.id]}">${s}</button>`).join(''); pdWa(p); }
-function pdMode() { const p = byId(S.pid); $$('.price-sw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === S.mode)); $('#pdAdd').textContent = S.mode === 'rent' ? `Rent for ${inr(p.rent)}` : `Buy for ${inr(p.buy)}`; pdWa(p); }
-function pdWa(p) { $('#pdWa').href = `https://wa.me/${SHOP.phone}?text=${encodeURIComponent(`Hello ${SHOP.name}, is "${p.name}" available in size ${S.size[p.id] || 'M'}? I'd like to ${S.mode} it.`)}`; }
-$('#pdSz').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (!b) return; S.size[S.pid] = b.dataset.s; pdSizes(byId(S.pid)); });
-$$('.price-sw button').forEach(b => b.addEventListener('click', () => { S.mode = b.dataset.m; pdMode(); }));
-$('#pdAdd').addEventListener('click', () => addToBag(byId(S.pid), S.mode, S.size[S.pid] || 'M', $('#pdMain')));
-$('#pdFav').addEventListener('click', () => { const id = S.pid; favs = favs.includes(id) ? favs.filter(x => x !== id) : [...favs, id]; save('aarani-favs', favs); $('#pdFav').setAttribute('aria-pressed', favs.includes(id)); toast(favs.includes(id) ? 'Saved to your wishlist' : 'Removed from wishlist'); });
-$('#sizeHelp').addEventListener('click', () => { $('#sizeModal').classList.add('on'); $('#scrim').classList.add('on'); });
-$('#aiWho').addEventListener('click', e => { const b = e.target.closest('[data-who]'); if (!b) return; S.who = b.dataset.who; S.userFile = null; S.userFileURL = null; $$('#aiWho [data-who]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#aiWho label').firstChild.textContent = 'Upload your full-length photo'; });
-$('#aiWho').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (!f) return; S.userFile = f; S.userFileURL = URL.createObjectURL(f); S.who = null; $$('#aiWho [data-who]').forEach(x => x.setAttribute('aria-pressed', 'false')); const l = $('#aiWho label'); l.setAttribute('aria-pressed', 'true'); l.firstChild.textContent = 'Your photo is ready'; });
-$('#aiGo').addEventListener('click', async () => {
-  const p = byId(S.pid), btn = $('#aiGo'), note = $('#aiNote'); btn.disabled = true;
-  const person = S.userFileURL || U(window.MODELS.find(m => m.id === S.who).img, 900);
-  $('#pdMain').innerHTML = `<div class="res-load" style="position:absolute;inset:0"><div class="scan"></div><img src="${person}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35"><b>Dressing the model…</b><div class="bar"><i></i></div><small>0 s</small></div>`;
-  const bar = $('#pdMain .bar i'), sm = $('#pdMain small'); let t = 0; const iv = setInterval(() => { t++; bar.style.width = Math.min(95, t * 1.6) + '%'; sm.textContent = t + ' s'; }, 1000);
-  note.textContent = 'The AI is fitting the outfit. This takes about a minute.';
-  try {
-    const url = await aiTryOn({ file: S.userFile, personId: S.userFile ? null : window.MODELS.find(m => m.id === S.who).img, product: p });
-    hist = [{ pid: p.id, url, t: Date.now() }, ...hist].slice(0, 12); save('aarani-ai', hist);
-    pdMedia(p, 'ai', url); note.textContent = 'Drag the slider to compare. Tap Outfit to see the original photo.';
-  } catch (e) { pdMedia(p, 'photo'); note.textContent = e.message; toast('AI try-on could not finish'); }
-  finally { clearInterval(iv); btn.disabled = false; }
-});
-
-/* ---------- AI studio ---------- */
-function renderStudio() {
-  if (S.tpid && byId(S.tpid)) S.tg = byId(S.tpid).g;
-  $$('#sG button').forEach(b => b.setAttribute('aria-pressed', b.dataset.g === S.tg));
-  $('#samples').innerHTML = window.MODELS.map(m => `<button type="button" data-sm="${m.id}" aria-pressed="${S.tperson === m.id}" aria-label="${m.label}">${img(m.img, 240, m.label)}</button>`).join('');
-  $('#sPick').innerHTML = P.filter(p => p.g === S.tg).map(p => `<button type="button" data-tp="${p.id}" aria-pressed="${p.id === S.tpid}">${img(p.img, 300, p.name)}<span>${esc(p.name)}</span></button>`).join('');
-  renderHist(); studioReady();
-}
-function studioReady() { const ok = (S.userFile || S.tperson) && S.tpid; $('#sGo').disabled = !ok; $('#sMsg').textContent = ok ? `Ready: ${byId(S.tpid).name}` : !S.tpid ? 'Choose an outfit.' : 'Add your full-length photo or pick a sample model.'; }
-function renderHist() { $('#history').innerHTML = hist.length ? hist.slice(0, 8).map((h, i) => `<button type="button" data-h="${i}" aria-label="Earlier AI picture"><img src="${h.url}" alt=""></button>`).join('') : ''; }
-$('#sG').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { S.tg = b.dataset.g; S.tpid = null; renderStudio(); } });
-$('#sPick').addEventListener('click', e => { const b = e.target.closest('[data-tp]'); if (!b) return; S.tpid = b.dataset.tp; $$('#sPick button').forEach(x => x.setAttribute('aria-pressed', x === b)); studioReady(); });
-$('#samples').addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return; const m = window.MODELS.find(x => x.id === b.dataset.sm); S.tperson = m.id; S.userFile = null; $$('#samples button').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#pPrev').src = U(m.img, 700); $('#pPrev').hidden = false; $('#dropIn').hidden = true; if (!S.tpid || byId(S.tpid).g !== m.g) { S.tg = m.g; renderStudio(); } studioReady(); });
-function setUser(f) { if (!f || !/^image\//.test(f.type)) return; if (f.size > 15 * 1024 * 1024) { toast('Please use a photo under 15 MB'); return; } S.userFile = f; S.tperson = null; S.userFileURL = URL.createObjectURL(f); $('#pPrev').src = S.userFileURL; $('#pPrev').hidden = false; $('#dropIn').hidden = true; $$('#samples button').forEach(x => x.setAttribute('aria-pressed', 'false')); studioReady(); }
-$('#pFile').addEventListener('change', e => setUser(e.target.files[0]));
-const drop = $('#drop');
-['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('drag'); }));
-['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('drag'); if (t === 'drop') setUser(e.dataTransfer.files[0]); }));
-const LOAD = ['Uploading your photo…', 'Reading your pose…', 'Fitting the fabric to you…', 'Matching light and shadow…', 'Warming up the fitting room, the first try-on takes up to a minute…', 'Adding the finishing touches…'];
-$('#sGo').addEventListener('click', async () => {
-  const p = byId(S.tpid); if (!p) return;
-  const before = S.userFile ? S.userFileURL : U(window.MODELS.find(m => m.id === S.tperson).img, 900);
-  $('#resEmpty').hidden = true; $('#resBA').hidden = true; $('#resLoad').hidden = false; $('#resActs').hidden = true; $('#sGo').disabled = true; $('#sMsg').textContent = 'Working on it. Keep this page open.';
-  let t = 0; const iv = setInterval(() => { t++; $('#loadS').textContent = t + ' s'; $('#loadBar').style.width = Math.min(95, t * 1.5) + '%'; $('#loadT').textContent = LOAD[Math.min(LOAD.length - 1, Math.floor(t / 12))]; }, 1000);
-  try {
-    const url = await aiTryOn({ file: S.userFile, personId: S.userFile ? null : window.MODELS.find(m => m.id === S.tperson).img, product: p });
-    const ba = $('#resBA'); ba.querySelector('.ba-a').src = before; ba.querySelector('.ba-b img').src = url; ba.hidden = false; baInit(ba);
-    $('#resDl').href = url; $('#resActs').hidden = false; $('#sMsg').textContent = 'Drag the slider to compare.';
-    hist = [{ pid: p.id, url, t: Date.now() }, ...hist].slice(0, 12); save('aarani-ai', hist); renderHist();
-    if (G && !reduce) G.from(ba, { clipPath: 'inset(0 0 100% 0)', duration: 1.1, ease: 'power3.inOut' });
-  } catch (e) { $('#resEmpty').hidden = false; $('#sMsg').textContent = e.message; toast('AI try-on could not finish'); }
-  finally { clearInterval(iv); $('#resLoad').hidden = true; studioReady(); }
-});
-$('#resAdd').addEventListener('click', () => addToBag(byId(S.tpid), 'rent', 'M', $('#resBA')));
-$('#history').addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (!b) return; const h = hist[+b.dataset.h]; window.open(h.url, '_blank', 'noopener'); });
-
-/* ---------- bag & checkout ---------- */
+/* ---------- bag ---------- */
 function addToBag(p, mode, size, fromEl) {
-  bag.push({ id: p.id, mode, size }); saveBag(); toast(`${p.name} added to your bag`);
-  if (G && !reduce && fromEl) { const a = fromEl.getBoundingClientRect(), b = $('#bagBtn').getBoundingClientRect(); const f = document.createElement('div'); f.className = 'fly'; f.style.cssText = `left:${a.left + a.width * .3}px;top:${a.top + a.height * .2}px;width:${Math.min(160, a.width * .4)}px;height:${Math.min(210, a.height * .5)}px`; f.innerHTML = img(p.img, 300, ''); document.body.appendChild(f); G.to(f, { left: b.left, top: b.top, width: 40, height: 40, borderRadius: 20, duration: .8, ease: 'power3.inOut', onComplete: () => { f.remove(); G.fromTo('#bagBtn', { scale: 1.35 }, { scale: 1, duration: .5, ease: 'back.out(3)' }); } }); }
+  bag.push({ id: p.id, mode, size }); save('aarani-bag', bag); badge(); toast(`${p.name} added to your bag`);
+  if (G && !reduce && fromEl) {
+    const a = fromEl.getBoundingClientRect(), b = $('#bagBtn').getBoundingClientRect(), f = document.createElement('div');
+    f.className = 'fly'; f.style.cssText = `left:${a.left + a.width * .3}px;top:${a.top + a.height * .2}px;width:${Math.min(140, a.width * .4)}px;height:${Math.min(190, a.height * .5)}px`;
+    f.innerHTML = `<img src="${IMG(p.img)}" alt="">`; document.body.appendChild(f);
+    G.to(f, { left: b.left, top: b.top, width: 36, height: 36, borderRadius: 18, duration: .8, ease: 'power3.inOut', onComplete: () => { f.remove(); G.fromTo('#bagBtn', { scale: 1.3 }, { scale: 1, duration: .5, ease: 'back.out(3)' }); } });
+  }
 }
-function openBag() { renderBag(); $('#bag').classList.add('on'); $('#scrim').classList.add('on'); }
-function closeAll() { $('#bag').classList.remove('on'); $('#scrim').classList.remove('on'); $$('.modal').forEach(m => m.classList.remove('on')); }
-$('#bagBtn').addEventListener('click', openBag); $('#bagX').addEventListener('click', closeAll); $('#scrim').addEventListener('click', closeAll);
-document.addEventListener('click', e => { if (e.target.closest('[data-close]')) closeAll(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
 function renderBag() {
-  const bd = $('#bagBd');
-  if (!bag.length) { bd.innerHTML = `<div class="empty"><p>Your bag is empty.</p><div class="row" style="justify-content:center"><button class="btn" type="button" data-go="shop-w">Shop women</button><button class="btn line" type="button" data-go="shop-m">Shop men</button></div></div>`; return; }
-  const sum = m => bag.filter(b => b.mode === m).reduce((s, b) => s + byId(b.id)[m], 0), dp = bag.filter(b => b.mode === 'rent').reduce((s, b) => s + dep(byId(b.id)), 0);
-  bd.innerHTML = bag.map((b, i) => { const p = byId(b.id); return `<div class="bi"><span class="t">${img(p.img, 200, '')}</span><div><b>${esc(p.name)}</b><span>${b.mode === 'rent' ? 'Rent, 3 days' : 'Buy'} · size ${esc(b.size)}</span></div><div class="amt">${inr(p[b.mode])}<button type="button" data-rm="${i}">Remove</button></div></div>`; }).join('') +
-  `<div class="tot"><span>Rentals</span><span>${inr(sum('rent'))}</span><span>Purchases</span><span>${inr(sum('buy'))}</span><span>Refundable deposit</span><span>${inr(dp)}</span><span class="g">Due at your trial</span><span class="g">${inr(sum('rent') + sum('buy') + dp)}</span></div>
-  <form id="co"><label class="f">Your name<input id="cN" required maxlength="120" autocomplete="name"></label><label class="f">WhatsApp number<input id="cP" required inputmode="tel" maxlength="20" autocomplete="tel"></label><label class="f">Event date<input id="cD" type="date" required></label><label class="f">Trial<select id="cM"><option>At the boutique, then pick up</option><option>At the boutique, then home delivery</option></select></label><button class="btn wide" type="submit">Book my trial</button></form><div id="coOk"></div>`;
-  $('#co').addEventListener('submit', async e => {
-    e.preventDefault(); const btn = e.target.querySelector('button'); btn.disabled = true;
-    const items = bag.map(b => ({ id: b.id, name: byId(b.id).name, mode: b.mode, size: b.size }));
-    const msg = `Hello ${SHOP.name}, I'm ${$('#cN').value}. I'd like a trial for my event on ${$('#cD').value}:\n${items.map(i => `• ${i.name} (${i.mode}, size ${i.size})`).join('\n')}\nTrial: ${$('#cM').value}. WhatsApp: ${$('#cP').value}`;
-    let saved = true; try { await rest('fitting_requests', { name: $('#cN').value.trim(), phone: $('#cP').value.trim(), event_date: $('#cD').value, preference: $('#cM').value, items }); } catch (x) { saved = false; }
-    $('#coOk').innerHTML = `<div class="ok"><b>${saved ? 'Your trial request is booked.' : 'Almost done.'}</b><p class="tiny" style="margin-top:6px">${saved ? 'The boutique has your request. Send it on WhatsApp too for a faster reply.' : 'We could not save your request online. Please send it on WhatsApp.'}</p><a class="btn wide" style="margin-top:12px" target="_blank" rel="noopener" href="https://wa.me/${SHOP.phone}?text=${encodeURIComponent(msg)}">Send on WhatsApp</a></div>`;
-    btn.disabled = false;
-  });
+  $('#bagBody').innerHTML = bag.length ? bag.map((it, i) => { const p = byId(it.id); if (!p) return ''; return `<div class="line-i"><img src="${IMG(p.img)}" alt=""><div><h4>${esc(p.name)}</h4><small>${it.mode === 'rent' ? 'Rent · 3 days' : 'Buy'} · Size ${it.size}</small><small>${inr(it.mode === 'rent' ? p.rent : p.buy)}</small></div><button class="rm" data-rm="${i}">Remove</button></div>`; }).join('') : '<p class="dr-empty">Your bag is empty.<br>Find something you love, or try a look with AI first.</p>';
+  $('#bagTot').textContent = inr(bag.reduce((s, it) => { const p = byId(it.id); return s + (p ? (it.mode === 'rent' ? p.rent : p.buy) : 0); }, 0));
+  $('#checkout').hidden = !bag.length;
 }
-$('#bagBd').addEventListener('click', e => { const r = e.target.closest('[data-rm]'); if (r) { bag.splice(+r.dataset.rm, 1); saveBag(); renderBag(); } if (e.target.closest('[data-go]')) closeAll(); });
+$('#bagBody').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; bag.splice(+b.dataset.rm, 1); save('aarani-bag', bag); badge(); renderBag(); });
+$('#checkout').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, m = $('#coMsg'); m.textContent = 'Reserving…';
+  const items = bag.map(it => ({ ...it, name: byId(it.id)?.name }));
+  let saved = true; try { await rest('fitting_requests', { name: f.name.value.trim(), phone: f.phone.value.trim(), event_date: f.date.value, preference: 'Bag reservation', items }); } catch (x) { saved = false; }
+  const text = `Hello ${SHOP.name}, I'd like to reserve a fitting on ${f.date.value}:\n` + items.map(i => `• ${i.name} (${i.mode}, ${i.size})`).join('\n') + `\nName: ${f.name.value}`;
+  window.open(`https://wa.me/${SHOP.phone}?text=${encodeURIComponent(text)}`, '_blank', 'noopener');
+  m.textContent = saved ? 'Reserved. We will confirm on WhatsApp.' : 'Opening WhatsApp to confirm your fitting.';
+  bag = []; save('aarani-bag', bag); badge(); setTimeout(renderBag, 1500);
+});
 
-/* ---------- static ---------- */
-$('#vAddr').textContent = SHOP.address; $('#vPh').textContent = SHOP.phoneShow; $('#vHr').textContent = SHOP.hours;
-$('#fAddr').textContent = SHOP.address; $('#fPh').textContent = SHOP.phoneShow;
-$('#vWa').href = `https://wa.me/${SHOP.phone}?text=${encodeURIComponent(`Hello ${SHOP.name}, I'd like to book a trial.`)}`;
-const seen = new Map(); P.forEach(p => { if (!seen.has(p.by)) seen.set(p.by, p.page); });
-$('#credits').innerHTML = 'Photography from <a href="https://unsplash.com" target="_blank" rel="noopener">Unsplash</a> (' + [...seen].map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ') + '). Runway video from <a href="https://mixkit.co" target="_blank" rel="noopener">Mixkit</a>. AI try-on by IDM-VTON on Hugging Face. Sample brand, prices and contact details for this demo.';
+/* ---------- drawers & account ---------- */
+function openDrawer(sel) { closeDrawers(); const d = $(sel); d.classList.add('on'); d.setAttribute('aria-hidden', 'false'); $('#scrim').classList.add('on'); setTimeout(() => d.querySelector('[data-close]')?.focus(), 60); }
+function closeDrawers() { $$('.drawer').forEach(d => { d.classList.remove('on'); d.setAttribute('aria-hidden', 'true'); }); $('#scrim').classList.remove('on'); }
+$('#scrim').addEventListener('click', closeDrawers);
+$$('.drawer [data-close]').forEach(b => b.addEventListener('click', closeDrawers));
+$$('#menu a').forEach(a => a.addEventListener('click', closeDrawers));
+$('#bagBtn').addEventListener('click', () => { renderBag(); openDrawer('#bag'); });
+function renderAcc(focus) {
+  const w = wish.map(byId).filter(Boolean);
+  $('#accH').textContent = focus === 'wish' ? 'Your wishlist' : 'Your Aarani';
+  $('#accBody').innerHTML = `<div class="acc-sec"><h4>Wishlist · ${w.length}</h4>${w.length ? `<div class="acc-grid">${w.map(p => `<button data-qv="${p.id}" aria-label="${esc(p.name)}"><img src="${IMG(p.img)}" alt=""></button>`).join('')}</div>` : '<p class="dr-empty">Tap the heart on any piece to save it here.</p>'}</div>
+    <div class="acc-sec"><h4>Your AI looks · ${looks.length}</h4>${looks.length ? `<div class="acc-grid">${looks.map(l => `<button data-try="${l.pid}" aria-label="Open in the studio"><img src="${l.url}" alt=""></button>`).join('')}</div>` : '<p class="dr-empty">Looks you create in the AI Try-On Studio appear here.</p>'}</div>
+    <div class="acc-sec"><h4>Fittings</h4><p class="st-msg">Reserve from your bag or book a trial room. We confirm every fitting on WhatsApp.</p><button class="btn-line full" data-trial>Book a trial room</button></div>`;
+  openDrawer('#acc');
+}
+$('#wishBtn').addEventListener('click', () => renderAcc('wish'));
+$('#accBtn').addEventListener('click', () => renderAcc('acc'));
+$('#accBody').addEventListener('click', e => { if (e.target.closest('[data-qv],[data-try],[data-trial]')) closeDrawers(); });
+addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawers(); closeQV(); $$('.qv:not(#qv)').forEach(m => { m.classList.remove('on'); m.hidden = true; }); } });
 
-saveBag(); renderHome(); show(parse(location.hash.slice(1)), false);
+/* ---------- static bits ---------- */
+$('#visitAddr').textContent = `${SHOP.address}. Open ${SHOP.hours}.`;
+$('#footAddr').innerHTML = `${esc(SHOP.address)}<br>${esc(SHOP.phoneShow)}<br>${esc(SHOP.hours)}`;
+$('#visitWa').href = `https://wa.me/${SHOP.phone}?text=${encodeURIComponent('Hello Aarani Boutique, I would like to visit the fitting suite.')}`;
+$('#visitCall').href = `tel:+${SHOP.phone}`;
+$('#news').addEventListener('submit', async e => { e.preventDefault(); const m = $('#newsMsg'); try { await rest('subscribers', { email: $('#newsE').value.trim() }); m.textContent = 'Thank you. You are on the list.'; $('#newsE').value = ''; } catch (x) { m.textContent = 'Could not save right now. Please try again.'; } });
+const today = new Date().toISOString().slice(0, 10); $$('input[type="date"]').forEach(i => i.min = today);
+
+/* reveal on scroll */
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
+function reveal(scope) { $$('.rv:not(.in)', scope).forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io ? io.observe(el) : el.classList.add('in'); }); }
+
+/* ---------- boot ---------- */
+buildRunway(); initStudio(); renderEdit(); renderRail(); badge(); reveal(document);
+show(parseHash(location.hash)); navState();
 })();
