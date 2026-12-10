@@ -76,7 +76,8 @@ $('#burger').addEventListener('click', () => openDrawer('#menu'));
 $('#searchBtn').addEventListener('click', () => { nav.classList.toggle('searching'); if (nav.classList.contains('searching')) $('#q').focus(); });
 const q = $('#q'); let sIdx = -1;
 function closeSuggest() { $('#suggest').hidden = true; nav.classList.remove('searching'); sIdx = -1; }
-function findP(t) { t = t.trim().toLowerCase(); if (!t) return []; return P.filter(p => [p.name, p.fabric, p.colour, T[p.type].label, C[p.col]?.short].join(' ').toLowerCase().includes(t)).slice(0, 7); }
+const hay = p => [p.name, p.fabric, p.colour, p.weave, T[p.type].label, C[p.col]?.short].join(' ').toLowerCase();
+function findP(t) { t = t.trim().toLowerCase(); if (!t) return []; return P.filter(p => hay(p).includes(t)).slice(0, 7); }
 q.addEventListener('input', () => {
   const r = findP(q.value), box = $('#suggest'); sIdx = -1;
   if (!q.value.trim()) { box.hidden = true; return; }
@@ -95,7 +96,7 @@ $('#suggest').addEventListener('click', e => { const a = e.target.closest('a'); 
 function parseHash(h) {
   h = (h || '').replace(/^#/, '');
   if (h.startsWith('p-') && byId(h.slice(2))) return { view: null, qv: h.slice(2) };
-  if (h.startsWith('shop-')) return { view: 'shop', shop: h.slice(5) };
+  if (h.startsWith('shop-')) { const [shop, ...w] = h.slice(5).split('-'); return { view: 'shop', shop, weave: w.join('-') }; }
   if (['studio', 'collections', 'rail', 'bridal', 'motion', 'offers', 'visit'].includes(h)) return { view: 'home', scroll: h };
   return { view: 'home' };
 }
@@ -110,7 +111,7 @@ function scrollToSection(id, smooth) {
 function show(o) {
   if (o.qv) { if (!S.view || !$('#v-' + S.view) || $('#v-' + S.view).hidden) setView('home'); openQV(o.qv, false); return; }
   closeQV(false);
-  if (o.view === 'shop') { S.shop = o.shop; if (S.shop !== 'all') S.query = ''; setView('shop'); renderShop(); scrollTo({ top: 0, behavior: 'instant' }); }
+  if (o.view === 'shop') { S.shop = o.shop; S.weave = o.weave || ''; if (S.shop !== 'all') S.query = ''; setView('shop'); renderShop(); scrollTo({ top: 0, behavior: 'instant' }); }
   else { const was = S.view; setView('home'); if (o.scroll) requestAnimationFrame(() => scrollToSection(o.scroll, was === 'home')); else if (was !== 'home') scrollTo({ top: 0, behavior: 'instant' }); }
 }
 const HOME_TITLE = document.title;
@@ -362,7 +363,7 @@ function card(p) {
     <div class="ph" data-qv="${p.id}" role="button" tabindex="0" aria-label="Quick view ${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy">${tag ? `<span class="tag">${tag}</span>` : ''}
       <div class="hov"><div class="sz">${sizesFor(p).map(s => `<span>${s}</span>`).join('')}</div><button data-qv="${p.id}">${ICON.eye}Quick view</button><button class="dark" data-add="${p.id}">${ICON.bag}Add to bag</button></div></div>
     <button class="icon-btn wish" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Save ${esc(p.name)}">${ICON.heart}</button>
-    <div class="meta"><h3><a href="#p-${p.id}" data-pid="${p.id}">${esc(p.name)}</a></h3><div class="pr">${inr(p.rent)} <small>rent · 3 days</small><small>· Buy ${inr(p.buy)}</small></div>
+    <div class="meta">${p.weave ? `<p class="wv">${esc(p.weave)} weave</p>` : ''}<h3><a href="#p-${p.id}" data-pid="${p.id}">${esc(p.name)}</a></h3><div class="pr">${inr(p.rent)} <small>rent · 3 days</small><small>· Buy ${inr(p.buy)}</small></div>
       <div class="sws">${sib.map(x => `<button class="dot" style="background:${x.hex}" data-swap="${x.id}" aria-label="Show in ${esc(x.colour)}" aria-pressed="${x.id === p.id}"></button>`).join('')}</div>
       <button class="try" data-try="${p.id}">${ICON.spark}Try this outfit</button></div></article>`;
 }
@@ -386,7 +387,7 @@ const VIEWS = [['50% 20%', 1], ['50% 12%', 1.7], ['50% 78%', 1.7]];
 function openQV(id, push = true) {
   const p = byId(id); if (!p) return; S.qv = id;
   if (push && location.hash !== '#p-' + id) { S.lastHash = location.hash; history.pushState(null, '', '#p-' + id); lastShown = location.hash; }
-  $('#qvType').textContent = `${T[p.type].one} · ${C[p.col] ? C[p.col].short : ''} collection`;
+  $('#qvType').textContent = p.weave ? `${p.weave} saree, ${C[p.col].short.toLowerCase()} collection` : `${T[p.type].one}, ${C[p.col] ? C[p.col].short.toLowerCase() : ''} collection`;
   $('#qvName').textContent = p.name; $('#qvFab').textContent = p.fabric;
   $('#qvRent').textContent = inr(p.rent); $('#qvBuy').textContent = inr(p.buy); $('#qvCol').textContent = p.colour;
   const img = $('#qvImg'); img.src = IMG(p.img); img.alt = p.name; setQVView(0);
@@ -474,7 +475,7 @@ function paintRD() {
   img.src = rdView === 'hanger' ? HG(p) : IMG(p.img); img.alt = p.name + (rdView === 'hanger' ? ' on the hanger' : ' on the model');
   $('.rd-media').classList.toggle('model', rdView === 'model');
   $$('.rd-view button').forEach(b => b.setAttribute('aria-selected', b.dataset.rv === rdView));
-  $('#rdType').textContent = `${T[p.type].one}, ${C[p.col] ? C[p.col].short.toLowerCase() : ''} collection`;
+  $('#rdType').textContent = p.weave ? `${p.weave} saree, ${C[p.col].short.toLowerCase()} collection` : `${T[p.type].one}, ${C[p.col] ? C[p.col].short.toLowerCase() : ''} collection`;
   $('#rdName').textContent = p.name; $('#rdFab').textContent = p.fabric;
   $('#rdRent').textContent = inr(p.rent); $('#rdBuy').textContent = `or buy for ${inr(p.buy)}`;
   S.qvSize[p.id] = S.qvSize[p.id] || 'M';
@@ -485,7 +486,7 @@ function paintRD() {
 function closeRD() { const rd = $('#railDetail'); if (rd.hidden) return; rd.classList.remove('on'); $('#railStage').classList.remove('blur'); $('#rail').classList.remove('open'); setTimeout(() => { if (!rd.classList.contains('on')) rd.hidden = true; }, 350); const h = $(`.hg[data-id="${railList[rdI]?.id}"]`); h && h.focus({ preventScroll: true }); }
 
 /* ---------- bridal room (curved carousel) ---------- */
-const BRIDAL = ['w-lehenga-maroon', 'm-sherwani-ivory', 'w-saree-aubergine', 'w-lehenga-champagne', 'm-sherwani-champagne', 'w-saree-rani', 'w-lehenga-royal', 'm-sherwani-navy', 'w-saree-kasavu'].map(byId);
+const BRIDAL = ['w-lehenga-maroon', 'm-sherwani-ivory', 'w-saree-temple', 'w-lehenga-champagne', 'm-sherwani-emerald', 'w-saree-patola', 'w-lehenga-emerald', 'm-sherwani-champagne', 'w-saree-aubergine', 'w-lehenga-ivory', 'm-sherwani-black', 'w-saree-paithani'].map(byId);
 let cfI = 0;
 function initBridal() {
   $('#cfTrack').innerHTML = BRIDAL.map((p, i) => `<button class="cf-card" data-cf-i="${i}" aria-label="${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy" draggable="false">${p.tags.includes('bestseller') ? '<span class="cf-tag">Most booked</span>' : p.tags.includes('new') ? '<span class="cf-tag">New</span>' : ''}</button>`).join('');
@@ -545,13 +546,19 @@ const SHOPS = {
 Object.entries(T).forEach(([k, v]) => SHOPS[k] = { t: v.label, f: p => p.type === k, crumb: v.g === 'w' ? 'Women' : 'Men', g: v.g });
 function renderShop() {
   const sh = SHOPS[S.shop] || SHOPS.all; let list = P.filter(sh.f);
-  if (S.query) { const r = findP(S.query).map(p => p.id); list = P.filter(p => [p.name, p.fabric, p.colour, T[p.type].label].join(' ').toLowerCase().includes(S.query.toLowerCase())); }
+  if (S.query) list = P.filter(p => hay(p).includes(S.query.toLowerCase()));
+  const slug = w => w.toLowerCase().replace(/\s+/g, '');
+  const weaves = S.shop === 'saree' && !S.query ? [...new Set(list.map(p => p.weave).filter(Boolean))] : [];
+  if (S.weave) list = list.filter(p => slug(p.weave || '') === S.weave);
   const so = $('#sort').value; if (so === 'lo') list.sort((a, b) => a.rent - b.rent); if (so === 'hi') list.sort((a, b) => b.rent - a.rent); if (so === 'new') list.sort((a, b) => b.tags.includes('new') - a.tags.includes('new'));
   $('#shopH').textContent = S.query ? `Results for “${S.query}”` : sh.t; $('#shopN').textContent = `${list.length} piece${list.length === 1 ? '' : 's'} to rent or own`;
   $('#crumbs').innerHTML = `<a href="#">Home</a> / ${sh.crumb} / <span>${S.query ? 'Search' : sh.t}</span>`;
   const g = sh.g || (S.shop === 'w' || S.shop === 'm' ? S.shop : null);
   const chips = g ? [[g, 'All'], ...Object.entries(T).filter(([, v]) => v.g === g).map(([k, v]) => [k, v.label])] : [['all', 'All'], ['new', 'New'], ['wedding', 'Wedding'], ['party', 'Party'], ['casualcol', 'Casual'], ['traditional', 'Traditional']];
-  $('#shopChips').innerHTML = chips.map(([k, l]) => `<a class="chip" href="#shop-${k}" aria-pressed="${k === S.shop && !S.query}" style="display:inline-flex;align-items:center">${l}</a>`).join('');
+  $('#shopChips').innerHTML = chips.map(([k, l]) => `<a class="chip" href="#shop-${k}" aria-pressed="${k === S.shop && !S.query && !S.weave}" style="display:inline-flex;align-items:center">${l}</a>`).join('');
+  $('#weaveChips').hidden = !weaves.length;
+  $('#weaveChips').innerHTML = weaves.length ? `<span>Weave</span>` + [['', 'All weaves'], ...weaves.map(w => [slug(w), w])].map(([k, l]) => `<a class="chip small" href="#shop-saree${k ? '-' + k : ''}" aria-pressed="${k === S.weave}">${l} <small>${k ? P.filter(p => slug(p.weave || '') === k).length : P.filter(p => p.type === 'saree').length}</small></a>`).join('') : '';
+  if (S.weave) $('#shopH').textContent = `${weaves.find(w => slug(w) === S.weave) || ''} sarees`;
   $('#shopGrid').innerHTML = list.length ? list.map(card).join('') : '<p class="empty">Nothing here yet. Try another filter.</p>';
   reveal($('#shopGrid'));
   document.title = `${S.query ? 'Search' : sh.t} · Aarani Boutique`;

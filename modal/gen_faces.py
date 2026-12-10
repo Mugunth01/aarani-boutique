@@ -9,9 +9,9 @@ import modal
 
 app = modal.App("aarani-faces")
 image = (
-    modal.Image.debian_slim(python_version="3.10")
+    modal.Image.debian_slim(python_version="3.11")
     .apt_install("ffmpeg", "libgl1", "libglib2.0-0", "wget")
-    .pip_install("torch==2.0.1", "torchvision==0.15.2", extra_index_url="https://download.pytorch.org/whl/cu118")
+    .pip_install("torch==2.1.2", "torchvision==0.16.2", extra_index_url="https://download.pytorch.org/whl/cu121")
     .pip_install("numpy<2", "opencv-python-headless<4.11", "basicsr==1.4.2", "facexlib==0.3.0", "gfpgan==1.3.8")
     .run_commands("mkdir -p /w && wget -q -O /w/GFPGANv1.4.pth https://github.com/TencentARC/GFPGAN/releases/download/v1.3.4/GFPGANv1.4.pth")
 )
