@@ -1,5 +1,5 @@
 // Aarani Model lab: admin-only test bench for the try-on model on a Modal H100.
-// GET  ?warm=1                       -> wakes the H100 so the first test is fast {ok, cold_seconds}
+// GET  ?warm=1[&accessory=1]         -> wakes the H100 (and loads the accessories model) {ok, cold_seconds}
 // POST {person_b64 | person_url, garment_b64 | garment_url, settings} -> runs a test, stores the photos and results, returns the lab_runs row
 // POST ?register=1 {key, lab_url}     -> saves the lab's Modal URL (used by .github/workflows/deploy-lab.yml)
 // Every request except register needs a signed-in admin (app_metadata.role = 'admin').
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
 
     if (url.searchParams.get("warm")) {
       const t0 = Date.now();
-      const r = await fetch(`${c.lab_url}/warm`);
+      const r = await fetch(`${c.lab_url}/warm${url.searchParams.get("accessory") ? "?accessory=1" : ""}`);
       const j = await r.json().catch(() => ({}));
       const wall = (Date.now() - t0) / 1000;
       return json({ ok: r.ok, cold_seconds: j.cold_seconds || 0, wall_seconds: wall, cost_usd: +(wall * H100_PER_SEC).toFixed(4) });
@@ -83,6 +83,8 @@ Deno.serve(async (req) => {
       samples: Math.max(1, Math.min(4, Math.round(+s.samples || 1))),
       segmentation_free: s.segmentation_free !== false,
       skip_cfg: Math.max(0, Math.min(15, Math.round(s.skip_cfg ?? 1))),
+      accessory: !!s.accessory,
+      accessory_prompt: String(s.accessory_prompt || "").slice(0, 400),
     };
     const t0 = Date.now();
     const r = await fetch(`${c.lab_url}/run`, {
@@ -99,7 +101,8 @@ Deno.serve(async (req) => {
       ...out.images.map((im: string, i: number) => put(`${dir}/result-${i + 1}.jpg`, b64bytes(im), "image/jpeg")),
     ]);
     // billed GPU time is roughly the whole round trip to Modal (start-up, model load if cold, the run itself)
-    const row = { id, person_url, garment_url, settings, results, gpu: out.gpu, seconds: out.seconds, cold_seconds: out.cold_seconds || 0,
+    const row = { id, person_url, garment_url, settings: { ...settings, accessory_seconds: out.accessory_seconds || 0 }, results, gpu: out.gpu,
+      seconds: out.seconds, cold_seconds: out.cold_seconds || 0,
       cost_usd: +(wall * H100_PER_SEC).toFixed(4) };
     const { data, error } = await sb.from("lab_runs").insert(row).select().single();
     if (error) throw new Error(error.message);

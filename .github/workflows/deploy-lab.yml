@@ -9,7 +9,7 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     env:
       MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
       MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
@@ -23,6 +23,9 @@ jobs:
       # deploying only uploads the app; no GPU runs (and nothing is billed) until a test is sent
       - name: Deploy FASHN VTON v1.5 lab to Modal (H100, off when idle)
         run: modal deploy modal/fashn_lab.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
+      # one-time download of the accessories model into the shared volume, on a CPU machine (no GPU billed)
+      - name: Cache the accessories model (Qwen-Image-Edit)
+        run: modal run modal/fashn_lab.py::prefetch
       - name: Connect the lab to Supabase
         run: |
           URL=$(grep -oE 'https://[a-z0-9.-]+\.modal\.run' deploy.log | head -1)

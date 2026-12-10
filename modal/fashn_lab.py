@@ -9,7 +9,8 @@ Cost guard
 
 Deployed by .github/workflows/deploy-lab.yml, which registers the URL with the Supabase `lab` function.
 
-POST /run  {key, person_b64, garment_b64, category, garment_photo_type, steps, guidance, seed, samples, segmentation_free, skip_cfg}
+POST /run  {key, person_b64, garment_b64, category, garment_photo_type, steps, guidance, seed, samples, segmentation_free, skip_cfg,
+            accessory, accessory_prompt}   accessory=true adds headwear from the garment photo in a second pass
            -> {images: [png base64], seconds, cold_seconds, gpu}
 GET  /warm -> {ok, cold_seconds}
 """
@@ -26,8 +27,16 @@ image = (
         "pip install 'fastapi[standard]' requests",
         "cd /opt/fashn && python scripts/download_weights.py --weights-dir /opt/weights",
     )
-    .env({"HF_HOME": "/cache/hf"})
+    # accessories pass: Qwen-Image-Edit-2509 (Apache-2.0) adds headwear the try-on model leaves out
+    .pip_install("diffusers>=0.36", "transformers>=4.51,<5", "accelerate", "peft", "sentencepiece")
+    .env({"HF_HOME": "/cache/hf", "HF_HUB_ENABLE_HF_TRANSFER": "0"})
 )
+EDIT_MODEL = "Qwen/Qwen-Image-Edit-2509"
+LIGHTNING = ("lightx2v/Qwen-Image-Lightning", "Qwen-Image-Edit-2509/Qwen-Image-Edit-2509-Lightning-8steps-V1.0-bf16.safetensors")
+ACC_PROMPT = ("Add the headwear and head accessories that the person in image 2 wears (for example a turban or safa, cap, "
+              "dupatta over the head, or maang tikka) onto the person in image 1, matching their colour, fabric, embroidery "
+              "and wrapping style. Keep the face, skin, hairline, body, pose, clothing and background of image 1 exactly the same. "
+              "If image 2 shows no headwear, change nothing.")
 cache = modal.Volume.from_name("aarani-hf-cache", create_if_missing=True)
 GPU = "H100"
 
@@ -38,7 +47,7 @@ GPU = "H100"
     volumes={"/cache": cache},
     secrets=[modal.Secret.from_name("aarani-tryon")],
     scaledown_window=60,   # off one minute after the last test
-    timeout=300,
+    timeout=600,
     max_containers=1,      # never more than one H100
 )
 class Lab:
@@ -52,6 +61,41 @@ class Lab:
         self.cold = round(time.time() - t0, 1)   # model load time, reported once with the first result
         self.reported = False
         self.cached = False
+        self.editor = None   # loaded on first use only, so plain try-on tests start fast
+
+    def _editor(self):
+        """Qwen-Image-Edit, with the 8-step Lightning LoRA when it loads (about 8x faster); weights are cached in the volume."""
+        if self.editor is None:
+            import time
+            import torch
+            from diffusers import QwenImageEditPlusPipeline
+            t0 = time.time()
+            pipe = QwenImageEditPlusPipeline.from_pretrained(EDIT_MODEL, torch_dtype=torch.bfloat16).to("cuda")
+            self.fast = False
+            try:
+                pipe.load_lora_weights(LIGHTNING[0], weight_name=LIGHTNING[1])
+                pipe.fuse_lora()
+                self.fast = True
+            except Exception as e:
+                print("Lightning LoRA not loaded, using full steps:", e)
+            self.editor = pipe
+            cache.commit()
+            self.edit_load = round(time.time() - t0, 1)
+        return self.editor
+
+    def _accessorize(self, results, garment, prompt):
+        import torch
+        pipe = self._editor()
+        out = []
+        for im in results:
+            w, h = im.size
+            k = 1024 / max(w, h)
+            W, H = int(w * k) // 16 * 16, int(h * k) // 16 * 16
+            res = pipe(image=[im.resize((W, H)), garment], prompt=prompt, negative_prompt=" ",
+                       num_inference_steps=8 if self.fast else 40, true_cfg_scale=1.0 if self.fast else 4.0,
+                       generator=torch.Generator("cuda").manual_seed(0), height=H, width=W).images[0]
+            out.append(res.resize((w, h)))
+        return out
 
     @modal.asgi_app()
     def web(self):
@@ -75,7 +119,9 @@ class Lab:
             return self.cold
 
         @api.get("/warm")
-        def warm():
+        def warm(accessory: int = 0):
+            if accessory:
+                self._editor()
             return {"ok": True, "gpu": GPU, "cold_seconds": cold_once()}
 
         @api.post("/run")
@@ -100,14 +146,34 @@ class Lab:
                             skip_cfg_last_n_steps=min(skip, steps - 1),
                             segmentation_free=bool(b.get("segmentation_free", True)))
             secs = round(time.time() - t0, 1)
+            results, acc_secs = out.images, 0
+            if b.get("accessory"):
+                t1 = time.time()
+                prompt = str(b.get("accessory_prompt") or "").strip()[:400] or ACC_PROMPT
+                results = self._accessorize(results, garment, prompt)
+                acc_secs = round(time.time() - t1, 1)
             if not self.cached:
                 cache.commit()
                 self.cached = True
             images = []
-            for im in out.images:
+            for im in results:
                 buf = io.BytesIO()
                 im.save(buf, format="JPEG", quality=92)
                 images.append(base64.b64encode(buf.getvalue()).decode())
-            return {"images": images, "seconds": secs, "cold_seconds": cold_once(), "gpu": GPU}
+            return {"images": images, "seconds": round(secs + acc_secs, 1), "tryon_seconds": secs, "accessory_seconds": acc_secs,
+                    "cold_seconds": cold_once(), "gpu": GPU}
 
         return api
+
+
+@app.function(image=image, volumes={"/cache": cache}, timeout=3600)
+def prefetch():
+    """Downloads the accessories model into the shared volume on a CPU machine (no GPU billed), once."""
+    from huggingface_hub import hf_hub_download, snapshot_download
+    snapshot_download(EDIT_MODEL)
+    try:
+        hf_hub_download(LIGHTNING[0], LIGHTNING[1])
+    except Exception as e:
+        print("Lightning LoRA not available:", e)
+    cache.commit()
+    print("accessories model cached")

@@ -562,6 +562,9 @@ VIEWS.lab = {
           </div>
           <label class="sw"><input type="checkbox" id="sFree" checked><span></span>Keep the body shape (maskless mode)</label>
           <p class="note">Turn this off when a long saree or lehenga must fully replace a short outfit in the person photo.</p>
+          <label class="sw"><input type="checkbox" id="sAcc"><span></span>Add headwear and accessories (second pass)</label>
+          <div id="accBox" hidden><label>What to add <span class="opt">(optional)</span><input id="sAccP" maxlength="300" placeholder="e.g. the emerald green safa with a gold brooch from the garment photo"></label>
+            <p class="note">Copies a turban, safa, cap, dupatta over the head or maang tikka from the garment photo. Adds about 10 s and $0.015 per image. The very first use loads a large model (about 2 minutes); press Wake the GPU first.</p></div>
           <div class="run-row"><button class="btn solid" id="runLab" disabled>Run test</button><p class="est" id="est"></p></div>
           <p class="msg" id="labMsg" role="status"></p>
         </div>
@@ -573,7 +576,7 @@ VIEWS.lab = {
         </div>
       </div>`;
     let session = 0;
-    const est = () => { const n = +$('#sN').value, s = +$('#sSteps').value, sec = Math.round(3 + n * s * 0.17); $('#est').textContent = `About ${sec} s and ${usd(sec * H100_RATE)} once the GPU is warm${$('#gpuState').classList.contains('on') ? '' : ', plus about 30 s the first time'}.`; };
+    const est = () => { const n = +$('#sN').value, s = +$('#sSteps').value, sec = Math.round(3 + n * s * 0.17 + ($('#sAcc').checked ? n * 10 : 0)); $('#est').textContent = `About ${sec} s and ${usd(sec * H100_RATE)} once the GPU is warm${$('#gpuState').classList.contains('on') ? '' : ', plus about 30 s the first time'}.`; };
     const ready = () => { $('#runLab').disabled = LAB.busy || !LAB.person || !LAB.garment; est(); };
     const setGpu = (on, text) => { const g = $('#gpuState'); g.classList.toggle('on', on); g.lastChild.textContent = text; est(); };
     let offTimer; const gpuOn = () => { setGpu(true, 'GPU on'); clearTimeout(offTimer); offTimer = setTimeout(() => setGpu(false, 'GPU off'), 60e3); };
@@ -591,7 +594,7 @@ VIEWS.lab = {
       const pp = e.target.closest('[data-pick-person]'); if (pp) return setImg('person', pp.dataset.pickPerson, pp.title);
       const pg = e.target.closest('[data-pick-garment]'); if (pg) { $('#sCat').value = pg.dataset.cat; return setImg('garment', pg.dataset.pickGarment, pg.title); }
       const rt = e.target.closest('[data-rate]'); if (rt) { const run = LAB.runs.find(x => x.id === rt.dataset.id); const v = run.rating === rt.dataset.rate ? null : rt.dataset.rate; try { await patch('lab_runs', run.id, { rating: v }); run.rating = v; drawHist(); drawLast(); } catch (x) { toast(x.message, 1); } return; }
-      const re = e.target.closest('[data-reuse]'); if (re) { const run = LAB.runs.find(x => x.id === re.dataset.reuse); const s = run.settings; $('#sCat').value = s.category; $('#sKind').value = s.garment_photo_type; $('#sSteps').value = s.steps; $('#sGuid').value = s.guidance; $('#sN').value = s.samples; $('#sSeed').value = s.seed; $('#sFree').checked = s.segmentation_free; $('#sSkip').value = s.skip_cfg ?? 1; syncVals(); await Promise.all([setImg('person', run.person_url), setImg('garment', run.garment_url)]); scrollTo({ top: 0, behavior: 'smooth' }); toast('Loaded that test. Change a setting and run it again.'); }
+      const re = e.target.closest('[data-reuse]'); if (re) { const run = LAB.runs.find(x => x.id === re.dataset.reuse); const s = run.settings; $('#sCat').value = s.category; $('#sKind').value = s.garment_photo_type; $('#sSteps').value = s.steps; $('#sGuid').value = s.guidance; $('#sN').value = s.samples; $('#sSeed').value = s.seed; $('#sFree').checked = s.segmentation_free; $('#sSkip').value = s.skip_cfg ?? 1; $('#sAcc').checked = !!s.accessory; $('#sAccP').value = s.accessory_prompt || ''; $('#accBox').hidden = !s.accessory; syncVals(); await Promise.all([setImg('person', run.person_url), setImg('garment', run.garment_url)]); scrollTo({ top: 0, behavior: 'smooth' }); toast('Loaded that test. Change a setting and run it again.'); }
     };
     $('#view').onchange = e => { const f = e.target.closest('[data-file]'); if (f && f.files[0]) setImg(f.dataset.file, f.files[0], f.files[0].name); };
     $$('[data-drop]').forEach(d => { d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) setImg(d.dataset.drop, f, f.name); }; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.click(); } }; });
@@ -599,21 +602,22 @@ VIEWS.lab = {
     const syncVals = () => { $('#vSteps').textContent = $('#sSteps').value; $('#vGuid').textContent = (+$('#sGuid').value).toFixed(1); $('#vSkip').textContent = finishName(+$('#sSkip').value); est(); };
     ['#sSteps', '#sGuid', '#sN', '#sSkip'].forEach(s => $(s).oninput = syncVals);
     $('#rnd').onclick = () => { $('#sSeed').value = Math.floor(Math.random() * 99999); };
-    $('#wake').onclick = async () => { const b = $('#wake'); b.disabled = true; setGpu(false, 'Starting…'); const t0 = Date.now();
-      try { const j = await labCall('?warm=1'); session += j.cost_usd; $('#cSess').textContent = usd(session); gpuOn(); toast(`GPU ready in ${Math.round((Date.now() - t0) / 1000)} s`); }
+    $('#sAcc').onchange = () => { $('#accBox').hidden = !$('#sAcc').checked; est(); };
+    $('#wake').onclick = async () => { const b = $('#wake'); b.disabled = true; setGpu(false, $('#sAcc').checked ? 'Loading both models…' : 'Starting…'); const t0 = Date.now();
+      try { const j = await labCall('?warm=1' + ($('#sAcc').checked ? '&accessory=1' : '')); session += j.cost_usd; $('#cSess').textContent = usd(session); gpuOn(); toast(`GPU ready in ${Math.round((Date.now() - t0) / 1000)} s`); }
       catch (x) { setGpu(false, 'GPU off'); toast(x.message, 1); } finally { b.disabled = false; } };
     $('#runLab').onclick = async () => {
       const m = $('#labMsg'), b = $('#runLab'); LAB.busy = true; ready(); b.textContent = 'Running…'; m.className = 'msg';
       const t0 = Date.now(), tick = setInterval(() => { m.textContent = `Working on the H100… ${Math.round((Date.now() - t0) / 1000)} s`; }, 500);
       try {
-        const run = await labCall('', { person_b64: LAB.person.b64, garment_b64: LAB.garment.b64, settings: { category: $('#sCat').value, garment_photo_type: $('#sKind').value, steps: +$('#sSteps').value, guidance: +$('#sGuid').value, samples: +$('#sN').value, seed: +$('#sSeed').value, segmentation_free: $('#sFree').checked, skip_cfg: +$('#sSkip').value } });
+        const run = await labCall('', { person_b64: LAB.person.b64, garment_b64: LAB.garment.b64, settings: { category: $('#sCat').value, garment_photo_type: $('#sKind').value, steps: +$('#sSteps').value, guidance: +$('#sGuid').value, samples: +$('#sN').value, seed: +$('#sSeed').value, segmentation_free: $('#sFree').checked, skip_cfg: +$('#sSkip').value, accessory: $('#sAcc').checked, accessory_prompt: $('#sAccP').value.trim() } });
         LAB.runs.unshift(run); session += +run.cost_usd; $('#cSess').textContent = usd(session); gpuOn();
         m.textContent = `Done in ${Math.round(run.wall_seconds)} s (model ${run.seconds} s${run.cold_seconds ? `, start-up ${run.cold_seconds} s` : ''}), ${usd(run.cost_usd)}.`;
         drawLast(); drawHist(); totals();
-      } catch (x) { m.className = 'msg bad'; m.textContent = x.message; }
+      } catch (x) { m.className = 'msg bad'; m.textContent = /50[234]|timed? ?out|Failed to fetch/i.test(x.message) && $('#sAcc').checked ? 'The accessories model is still loading on the GPU. Wait a minute and press Run test again.' : x.message; }
       finally { clearInterval(tick); LAB.busy = false; b.textContent = 'Run test'; ready(); }
     };
-    const setLine = s => `${s.steps} steps · strength ${(+s.guidance).toFixed(1)} · ${finishName(s.skip_cfg ?? 1).toLowerCase()} finish · seed ${s.seed} · ${s.category === 'one-pieces' ? 'full outfit' : s.category === 'tops' ? 'top' : 'bottom'} · ${s.segmentation_free ? 'maskless' : 'masked'}`;
+    const setLine = s => `${s.steps} steps · strength ${(+s.guidance).toFixed(1)} · ${finishName(s.skip_cfg ?? 1).toLowerCase()} finish · seed ${s.seed} · ${s.category === 'one-pieces' ? 'full outfit' : s.category === 'tops' ? 'top' : 'bottom'} · ${s.segmentation_free ? 'maskless' : 'masked'}${s.accessory ? ' · + headwear' : ''}`;
     const rateBtns = r => `<span class="rate"><button data-rate="good" data-id="${r.id}" aria-pressed="${r.rating === 'good'}">Good</button><button data-rate="bad" data-id="${r.id}" aria-pressed="${r.rating === 'bad'}">Bad</button></span>`;
     function drawLast() {
       const r = LAB.runs[0]; if (!r) return;
