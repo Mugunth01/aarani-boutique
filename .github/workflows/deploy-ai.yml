@@ -1,0 +1,45 @@
+name: Deploy AI try-on GPU (Modal)
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["modal/**"]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+      TRYON_KEY: ${{ secrets.TRYON_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Check secrets
+        run: |
+          for v in MODAL_TOKEN_ID MODAL_TOKEN_SECRET TRYON_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Add the $v secret in Settings > Secrets and variables > Actions"; exit 1; fi
+          done
+      - run: pip install modal
+      - name: Store the shared key in Modal
+        run: modal secret create aarani-tryon TRYON_KEY="$TRYON_KEY" --force
+      - name: Deploy FASHN VTON v1.5 to Modal
+        run: modal deploy modal/fashn_tryon.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
+      - name: Connect the GPU to the website (Supabase)
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9-]+\.modal\.run' deploy.log | head -1)
+          if [ -z "$URL" ]; then echo "::error::No .modal.run URL found in the deploy output"; exit 1; fi
+          echo "Modal URL: $URL"
+          curl -sS --fail-with-body -X POST "https://dyebqusoqifnfdsbhrci.supabase.co/functions/v1/tryon?register=1" \
+            -H "Content-Type: application/json" \
+            -d "{\"key\":\"$TRYON_KEY\",\"modal_url\":\"$URL\"}"
+          echo
+          echo "### AI GPU deployed: $URL" >> "$GITHUB_STEP_SUMMARY"
+      - name: Wake the GPU (first start loads the model)
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9-]+\.modal\.run' deploy.log | head -1)
+          curl -sS -m 600 "$URL/warm" && echo " - GPU is awake"

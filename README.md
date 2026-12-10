@@ -22,17 +22,15 @@ Photos from Unsplash, runway video from Mixkit (free licences). Brand, prices an
 FASHN VTON v1.5 (Apache-2.0, commercial use allowed) runs on a Modal L4 GPU that switches off when idle.
 Modal's free Starter plan includes $30 of compute a month (roughly 3,000–6,000 try-ons).
 
-Run once, on your own computer (Python 3.10+):
+Deploy from GitHub (no laptop needed):
 
-```bash
-pip install modal
-modal setup                       # log in through the browser
-modal secret create aarani-tryon TRYON_KEY=<private key, stored in Supabase app_config.modal_key>
-modal deploy modal/fashn_tryon.py
-```
+1. Repo **Settings → Secrets and variables → Actions → New repository secret**, add
+   `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` (from modal.com → Settings → API Tokens) and `TRYON_KEY`
+   (the private key stored in Supabase `app_config.modal_key`).
+2. **Actions → Deploy AI try-on GPU (Modal) → Run workflow.**
 
-The first deploy builds the image and downloads about 2 GB of model weights (5–15 minutes).
-It ends by printing a URL like `https://<you>--aarani-tryon-tryon-web.modal.run`.
-Save it as `modal_url` in the Supabase `app_config` table and the website uses it within a minute.
+The first run builds the image and downloads about 2 GB of weights (10–20 minutes), then saves the
+Modal URL into Supabase automatically. Later edits under `modal/` redeploy on push.
+
 If Modal is unreachable the site falls back to the free IDM-VTON Space automatically.
 Set a spending limit in Modal's workspace settings so it can never bill past the free credit.

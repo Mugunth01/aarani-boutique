@@ -2,6 +2,7 @@
 // POST multipart {person: image file, garment_url, product_id, description}
 //   or JSON {person_url, garment_url, product_id, description}  -> {id}
 // GET ?id=<job id> -> {status, result_url, error}
+// POST ?register=1 {key, modal_url} -> saves the Modal URL (used by .github/workflows/deploy-ai.yml)
 // GET ?warm=1 -> wakes the Modal GPU so the next try-on is fast
 // Providers, in order:
 //   1. FASHN VTON v1.5 on our own Modal GPU, when app_config has modal_url + modal_key (Apache-2.0, full outfits)
@@ -167,6 +168,19 @@ Deno.serve(async (req) => {
       return data ? json(data) : json({ error: "Not found" }, 404);
     }
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
+    // called by the GitHub deploy workflow: saves the new Modal URL (authenticated with the shared TRYON_KEY)
+    if (new URL(req.url).searchParams.get("register")) {
+      const b = await req.json().catch(() => ({}));
+      cfg.at = 0;
+      const c = await config();
+      const u = String(b.modal_url || "");
+      if (!c.modal_key || b.key !== c.modal_key) return json({ error: "bad key" }, 401);
+      if (!/^https:\/\/[a-z0-9-]+\.modal\.run\/?$/.test(u)) return json({ error: "bad url" }, 400);
+      await sb.from("app_config").upsert({ key: "modal_url", value: u.replace(/\/$/, ""), updated_at: new Date().toISOString() });
+      cfg.at = 0;
+      return json({ ok: true });
+    }
 
     let person: Blob | null = null, garmentUrl = "", productId = "", desc = "", category = "", personRef: string | null = null;
     if ((req.headers.get("content-type") || "").includes("application/json")) {
