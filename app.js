@@ -38,7 +38,9 @@ async function shrink(file) {
 /* AI try-on: returns the result image URL. onTick(seconds) for progress */
 async function aiTryOn({ file, personId, product, onTick }) {
   let r;
-  const base = { garment_url: TRY(product.img), product_id: product.id, description: product.name };
+  // FASHN categories: women's outfits and men's sherwanis/kurtas cover the full body, men's shirts and suits are tops
+  const category = product.g === 'w' || product.cat === 'traditional' ? 'one-pieces' : 'tops';
+  const base = { garment_url: TRY(product.img), product_id: product.id, description: product.name, category };
   if (file) { const fd = new FormData(); fd.append('person', await shrink(file)); for (const k in base) fd.append(k, base[k]); r = await fetch(FN, { method: 'POST', body: fd }); }
   else r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...base, person_url: TRY(personId) }) });
   const j = await r.json().catch(() => ({}));
@@ -53,6 +55,9 @@ async function aiTryOn({ file, personId, product, onTick }) {
   }
   throw new Error('The AI is taking longer than usual. Please try again in a minute.');
 }
+/* wake the AI GPU when a shopper opens a try-on screen, so their first result is fast (at most once every 4 minutes) */
+let warmAt = 0;
+function warmAI() { if (Date.now() - warmAt < 240000) return; warmAt = Date.now(); fetch(`${FN}?warm=1`).catch(() => {}); }
 function baInit(el) { const r = el.querySelector('input'); const f = () => el.style.setProperty('--p', r.value + '%'); r.addEventListener('input', f); f(); }
 
 /* ---------- routing ---------- */
@@ -70,6 +75,7 @@ function show(o, push = true) {
   $('#sheet').classList.remove('on'); $('#menuBtn').setAttribute('aria-expanded', 'false');
   scrollTo(0, 0);
   if (S.view === 'shop') renderShop(); if (S.view === 'product') renderProduct(); if (S.view === 'tryon') renderStudio();
+  if (S.view === 'product' || S.view === 'tryon') warmAI();
   $$('.hnav button[data-go]').forEach(b => b.classList.toggle('cur', S.view === 'shop' && b.dataset.go === hashOf()));
   const h = hashOf(); if (push && location.hash.slice(1) !== h) history.pushState(null, '', h ? '#' + h : location.pathname);
   const vid = $('#heroV'); if (vid) { S.view === 'home' ? vid.play().catch(() => {}) : vid.pause(); }
@@ -270,7 +276,7 @@ $('#pFile').addEventListener('change', e => setUser(e.target.files[0]));
 const drop = $('#drop');
 ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('drag'); }));
 ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('drag'); if (t === 'drop') setUser(e.dataTransfer.files[0]); }));
-const LOAD = ['Uploading your photo…', 'Reading your pose…', 'Fitting the fabric to you…', 'Matching light and shadow…', 'Adding the finishing touches…'];
+const LOAD = ['Uploading your photo…', 'Reading your pose…', 'Fitting the fabric to you…', 'Matching light and shadow…', 'Warming up the fitting room, the first try-on takes up to a minute…', 'Adding the finishing touches…'];
 $('#sGo').addEventListener('click', async () => {
   const p = byId(S.tpid); if (!p) return;
   const before = S.userFile ? S.userFileURL : U(window.MODELS.find(m => m.id === S.tperson).img, 900);

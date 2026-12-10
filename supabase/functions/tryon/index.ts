@@ -2,8 +2,11 @@
 // POST multipart {person: image file, garment_url, product_id, description}
 //   or JSON {person_url, garment_url, product_id, description}  -> {id}
 // GET ?id=<job id> -> {status, result_url, error}
-// Provider: fal.ai Kling Kolors try-on when FAL_KEY is set (best for full dresses),
-// otherwise the free IDM-VTON Hugging Face Space (upper-body garments, daily GPU quota; HF_TOKEN raises it).
+// GET ?warm=1 -> wakes the Modal GPU so the next try-on is fast
+// Providers, in order:
+//   1. FASHN VTON v1.5 on our own Modal GPU, when app_config has modal_url + modal_key (Apache-2.0, full outfits)
+//   2. fal.ai Kling Kolors try-on when FAL_KEY is set
+//   3. the free IDM-VTON Hugging Face Space (daily GPU quota) - also the backup if Modal is unreachable
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { Client } from "npm:@gradio/client@1.8.0";
@@ -19,6 +22,35 @@ const sb = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const ALLOWED_HOSTS = ["images.unsplash.com", "plus.unsplash.com", new URL(SB_URL).host];
 const MAX_BYTES = 8 * 1024 * 1024;
 const PER_HOUR = 20;
+
+const CATS = ["tops", "bottoms", "one-pieces"];
+let cfg: { at: number; v: Record<string, string> } = { at: 0, v: {} };
+async function config() {
+  if (Date.now() - cfg.at < 60000) return cfg.v;
+  const { data } = await sb.from("app_config").select("key,value");
+  cfg = { at: Date.now(), v: Object.fromEntries((data || []).map((r: any) => [r.key, r.value])) };
+  return cfg.v;
+}
+function b64(bytes: Uint8Array) {
+  let s = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function viaModal(url: string, key: string, person: Blob, garmentUrl: string, category: string): Promise<Uint8Array> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 140000);
+  try {
+    const r = await fetch(`${url.replace(/\/$/, "")}/tryon`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, person_b64: b64(new Uint8Array(await person.arrayBuffer())), garment_url: garmentUrl, category }),
+      signal: ctl.signal,
+    });
+    if (!r.ok) throw new Error(`modal ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    return new Uint8Array(await r.arrayBuffer());
+  } finally { clearTimeout(timer); }
+}
 
 async function sha(s: string) {
   const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s + "aarani"));
@@ -72,17 +104,33 @@ async function viaHF(person: Blob, garmentUrl: string, desc: string): Promise<Ui
 function friendly(e: unknown) {
   const m = String((e as any)?.message || (e as any)?.title || JSON.stringify(e) || "");
   if (/quota|exceeded|ZeroGPU|429/i.test(m)) return "The free AI model has used up its GPU time for now. Please try again later, or the boutique can switch on the paid AI service.";
+  if (/^modal|abort/i.test(m)) return "The fitting-room AI is starting up. Please try again in a minute.";
   if (/queue|busy|timeout|timed out/i.test(m)) return "The AI model is busy. Please try again in a minute.";
   return m.slice(0, 240) || "Try-on failed.";
 }
 
-async function run(id: string, person: Blob, inputPath: string, garmentUrl: string, desc: string) {
+async function run(id: string, person: Blob, inputPath: string, garmentUrl: string, desc: string, category: string) {
   const fal = Deno.env.get("FAL_KEY");
-  const provider = fal ? "fal-kolors" : "hf-idm-vton";
+  const c = await config();
+  const modal = c.modal_url && c.modal_key;
+  let provider = modal ? "modal-fashn" : fal ? "fal-kolors" : "hf-idm-vton";
   await sb.from("tryon_jobs").update({ status: "processing", provider }).eq("id", id);
   try {
-    let bytes: Uint8Array;
-    if (fal) {
+    let bytes: Uint8Array | null = null;
+    if (modal) {
+      const t0 = Date.now();
+      try {
+        bytes = await viaModal(c.modal_url, c.modal_key, person, garmentUrl, category);
+      } catch (e) {
+        console.error("modal failed", id, e);
+        // fall back to the free model only if Modal failed fast (otherwise there is no time left)
+        if (Date.now() - t0 > 30000) throw e;
+        provider = "hf-idm-vton";
+        await sb.from("tryon_jobs").update({ provider }).eq("id", id);
+      }
+    }
+    if (bytes) { /* done by Modal */ }
+    else if (fal) {
       const { data, error } = await sb.storage.from("tryon-input").createSignedUrl(inputPath, 600);
       if (error) throw error;
       bytes = await viaFal(fal, data.signedUrl, garmentUrl);
@@ -109,16 +157,21 @@ Deno.serve(async (req) => {
   try {
     if (req.method === "GET") {
       const id = new URL(req.url).searchParams.get("id") || "";
+      if (new URL(req.url).searchParams.get("warm")) {
+        const c = await config();
+        if (c.modal_url) EdgeRuntime.waitUntil(fetch(`${c.modal_url.replace(/\/$/, "")}/warm`).then((r) => r.text()).catch(() => {}));
+        return json({ ok: true, provider: c.modal_url ? "modal-fashn" : "free" });
+      }
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Missing id" }, 400);
       const { data } = await sb.from("tryon_jobs").select("id,status,result_url,error,provider").eq("id", id).maybeSingle();
       return data ? json(data) : json({ error: "Not found" }, 404);
     }
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
-    let person: Blob | null = null, garmentUrl = "", productId = "", desc = "", personRef: string | null = null;
+    let person: Blob | null = null, garmentUrl = "", productId = "", desc = "", category = "", personRef: string | null = null;
     if ((req.headers.get("content-type") || "").includes("application/json")) {
       const b = await req.json();
-      garmentUrl = String(b.garment_url || ""); productId = String(b.product_id || ""); desc = String(b.description || "");
+      garmentUrl = String(b.garment_url || ""); productId = String(b.product_id || ""); desc = String(b.description || ""); category = String(b.category || "");
       const pu = String(b.person_url || "");
       if (!allowedUrl(pu)) return json({ error: "Person image host not allowed." }, 400);
       personRef = pu;
@@ -133,11 +186,11 @@ Deno.serve(async (req) => {
     } else {
       const form = await req.formData();
       const f = form.get("person");
-      garmentUrl = String(form.get("garment_url") || ""); productId = String(form.get("product_id") || ""); desc = String(form.get("description") || "");
+      garmentUrl = String(form.get("garment_url") || ""); productId = String(form.get("product_id") || ""); desc = String(form.get("description") || ""); category = String(form.get("category") || "");
       if (!(f instanceof File) || !/^image\/(jpeg|png|webp)$/.test(f.type)) return json({ error: "Please upload a JPG, PNG or WebP photo." }, 400);
       person = f;
     }
-    productId = productId.slice(0, 40); desc = desc.slice(0, 120);
+    productId = productId.slice(0, 40); desc = desc.slice(0, 120); if (!CATS.includes(category)) category = "one-pieces";
     if (person.size > MAX_BYTES) return json({ error: "Photo is larger than 8 MB." }, 400);
     if (!allowedUrl(garmentUrl)) return json({ error: "Garment image host not allowed." }, 400);
 
@@ -155,7 +208,7 @@ Deno.serve(async (req) => {
     const up = await sb.storage.from("tryon-input").upload(inputPath, person, { contentType: ext === "jpg" ? "image/jpeg" : type });
     if (up.error) throw up.error;
     await sb.from("tryon_jobs").update({ person_path: inputPath }).eq("id", job.id);
-    EdgeRuntime.waitUntil(run(job.id, person, inputPath, garmentUrl, desc));
+    EdgeRuntime.waitUntil(run(job.id, person, inputPath, garmentUrl, desc, category));
     return json({ id: job.id, status: "queued" }, 202);
   } catch (e) {
     console.error(e);
