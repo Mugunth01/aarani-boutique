@@ -38,8 +38,9 @@ async function shrink(file) {
 /* AI try-on: returns the result image URL. onTick(seconds) for progress */
 async function aiTryOn({ file, personId, product, onTick }) {
   let r;
-  // FASHN categories: women's outfits and men's sherwanis/kurtas cover the full body, men's shirts and suits are tops
-  const category = product.g === 'w' || product.cat === 'traditional' ? 'one-pieces' : 'tops';
+  // FASHN categories: a plain shirt changes only the top half; every other outfit (suits, sherwanis, kurta sets, sarees, gowns)
+  // is a full look, so the trousers or skirt change too
+  const category = product.vt || (/shirt$/i.test(product.name) ? 'tops' : 'one-pieces');
   const base = { garment_url: TRY(product.img), product_id: product.id, description: product.name, category };
   if (file) { const fd = new FormData(); fd.append('person', await shrink(file)); for (const k in base) fd.append(k, base[k]); r = await fetch(FN, { method: 'POST', body: fd }); }
   else r = await fetch(FN, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...base, person_url: TRY(personId) }) });
