@@ -190,9 +190,9 @@ class Lab:
         rows = np.where(face.any(axis=1))[0]
         fy1, fh = rows.max(), rows.max() - rows.min() + 1
         near = np.zeros((h, w), bool); near[: min(h, fy1 + fh // 2)] = True
-        # take the new hat, hair and head scarf / maang tikka from the edit, plus old hair it now covers,
+        # take the new hat, hair and head scarf / maang tikka from the edit (old hair the edit turned into background stays),
         # but keep the person's own face wherever it is still a face, so identity never changes
-        head = np.isin(le, [2, 9]) | (np.isin(le, [10, 17]) & near) | ((lo == 2) & ~(le == 2))
+        head = np.isin(le, [2, 9]) | (np.isin(le, [10, 17]) & near)
         head &= ~(fe & fo)
         k = max(3, (w // 160) | 1)
         m = cv2.dilate(head.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
