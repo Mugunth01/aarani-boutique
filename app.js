@@ -200,7 +200,8 @@ function selectGarment(id, quiet) {
   $('#gInfo').innerHTML = `<b>${esc(p.name)}</b><span class="pr">${inr(p.rent)} <small>/ 3 days</small></span><small>${esc(p.fabric)}</small><small>Buy ${inr(p.buy)}</small>
     <div class="sw">${sib.slice(0, 7).map(x => `<button class="dot" style="background:${x.hex}" aria-label="${esc(x.colour)} ${T[x.type].one.toLowerCase()}" aria-pressed="${x.id === id}" data-sw="${x.id}"></button>`).join('')}<span>${esc(p.colour)}</span></div>`;
   if (!S.busy) showMirror(IMG(p.img), `${p.name}`, 'Outfit preview');
-  if (!quiet) { const b = $(`#stGarments [data-gid="${id}"]`); b && b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); }
+  const row = $('#stGarments'), b = $(`#stGarments [data-gid="${id}"]`); // scroll only the garment row, never the page
+  if (b && (b.offsetLeft < row.scrollLeft || b.offsetLeft + b.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollTo({ left: b.offsetLeft - 8, behavior: quiet || reduce ? 'instant' : 'smooth' });
   readyCheck();
 }
 function showMirror(src, cap, tag) {

@@ -186,7 +186,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em
 .chip:hover { border-color: var(--taupe); }
 .chip[aria-selected="true"], .chip[aria-pressed="true"] { background: var(--olive); color: #fff; border-color: var(--olive); }
 .gx { position: relative; display: flex; align-items: center; gap: 6px; margin-top: 14px; }
-.gx-row { flex: 1; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 3px 1px; }
+.gx-row { position: relative; flex: 1; display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 3px 1px; }
 .gx-row::-webkit-scrollbar { display: none; }
 .gx-arrow { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line); background: var(--card); flex: none; }
 .gx-arrow svg { width: 15px; height: 15px; }
