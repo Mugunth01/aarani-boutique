@@ -586,5 +586,425 @@
   "h": 1280,
   "seed": 312,
   "prompt": "Interior of a luxury menswear tailoring dressing studio, empty with no people. Dark walnut panelled walls, a tall full-length mirror in a slim brass frame, sherwanis, bandhgalas and suits hanging on a brass rail, warm spotlights from the ceiling, a cognac leather armchair, herringbone oak floor, moody premium lighting, photorealistic interior photography, centre of the room clear"
+ },
+ {
+  "name": "w-saree-mango",
+  "w": 896,
+  "h": 1344,
+  "seed": 61,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a mango yellow Kanjivaram silk saree with a contrast magenta pallu, large gold zari mango paisley motifs and a korvai border. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-mango",
+  "w": 896,
+  "h": 1344,
+  "seed": 561,
+  "prompt": "Studio product photograph of a mango yellow Kanjivaram silk saree with a contrast magenta pallu, large gold zari mango paisley motifs and a korvai border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-temple",
+  "w": 896,
+  "h": 1344,
+  "seed": 62,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a deep red Kanjivaram bridal silk saree with a broad gold temple gopuram border and gold zari checks on the body. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-temple",
+  "w": 896,
+  "h": 1344,
+  "seed": 562,
+  "prompt": "Studio product photograph of a deep red Kanjivaram bridal silk saree with a broad gold temple gopuram border and gold zari checks on the body displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-teal",
+  "w": 896,
+  "h": 1344,
+  "seed": 63,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a teal blue Banarasi katan silk saree with a dense gold zari floral jaal and a heavy brocade pallu. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-teal",
+  "w": 896,
+  "h": 1344,
+  "seed": 563,
+  "prompt": "Studio product photograph of a teal blue Banarasi katan silk saree with a dense gold zari floral jaal and a heavy brocade pallu displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-organza",
+  "w": 896,
+  "h": 1344,
+  "seed": 64,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a blush pink sheer organza saree with hand-painted floral motifs, a scalloped embroidered border and a sequinned blouse. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-organza",
+  "w": 896,
+  "h": 1344,
+  "seed": 564,
+  "prompt": "Studio product photograph of a blush pink sheer organza saree with hand-painted floral motifs, a scalloped embroidered border and a sequinned blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-ikat",
+  "w": 896,
+  "h": 1344,
+  "seed": 65,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing an indigo and white Pochampally ikat silk saree with a geometric ikat pattern and a red border. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-ikat",
+  "w": 896,
+  "h": 1344,
+  "seed": 565,
+  "prompt": "Studio product photograph of an indigo and white Pochampally ikat silk saree with a geometric ikat pattern and a red border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-paithani",
+  "w": 896,
+  "h": 1344,
+  "seed": 66,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a purple Paithani silk saree with woven peacock and lotus motifs on a gold pallu and a green border. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-paithani",
+  "w": 896,
+  "h": 1344,
+  "seed": 566,
+  "prompt": "Studio product photograph of a purple Paithani silk saree with woven peacock and lotus motifs on a gold pallu and a green border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-bandhani",
+  "w": 896,
+  "h": 1344,
+  "seed": 67,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a red and yellow Gujarati bandhani tie-dye georgette saree with a gota lace border. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-bandhani",
+  "w": 896,
+  "h": 1344,
+  "seed": 567,
+  "prompt": "Studio product photograph of a red and yellow Gujarati bandhani tie-dye georgette saree with a gota lace border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-chikankari",
+  "w": 896,
+  "h": 1344,
+  "seed": 68,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing an ivory georgette saree with all-over Lucknowi chikankari white thread embroidery and mukaish sparkle. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-chikankari",
+  "w": 896,
+  "h": 1344,
+  "seed": 568,
+  "prompt": "Studio product photograph of an ivory georgette saree with all-over Lucknowi chikankari white thread embroidery and mukaish sparkle displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-mysore",
+  "w": 896,
+  "h": 1344,
+  "seed": 69,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a lime green pure Mysore crepe silk saree with a thin gold zari border, minimal and elegant. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-mysore",
+  "w": 896,
+  "h": 1344,
+  "seed": 569,
+  "prompt": "Studio product photograph of a lime green pure Mysore crepe silk saree with a thin gold zari border, minimal and elegant displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-sequin",
+  "w": 896,
+  "h": 1344,
+  "seed": 70,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a midnight black georgette party saree covered in shimmering sequins with a sequinned strappy blouse. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-sequin",
+  "w": 896,
+  "h": 1344,
+  "seed": 570,
+  "prompt": "Studio product photograph of a midnight black georgette party saree covered in shimmering sequins with a sequinned strappy blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-tussar",
+  "w": 896,
+  "h": 1344,
+  "seed": 71,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a natural beige Tussar silk saree with hand-painted Madhubani motifs in rust and black. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-tussar",
+  "w": 896,
+  "h": 1344,
+  "seed": 571,
+  "prompt": "Studio product photograph of a natural beige Tussar silk saree with hand-painted Madhubani motifs in rust and black displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-patola",
+  "w": 896,
+  "h": 1344,
+  "seed": 72,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a Patan double ikat Patola silk saree in red, green and black with elephant and flower motifs. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-patola",
+  "w": 896,
+  "h": 1344,
+  "seed": 572,
+  "prompt": "Studio product photograph of a Patan double ikat Patola silk saree in red, green and black with elephant and flower motifs displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-halfsaree",
+  "w": 896,
+  "h": 1344,
+  "seed": 73,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a South Indian half saree (langa voni) with a rani pink silk skirt, a mustard silk voni drape and a gold zari border. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-halfsaree",
+  "w": 896,
+  "h": 1344,
+  "seed": 573,
+  "prompt": "Studio product photograph of a South Indian half saree (langa voni) with a rani pink silk skirt, a mustard silk voni drape and a gold zari border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-saree-kota",
+  "w": 896,
+  "h": 1344,
+  "seed": 74,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a pastel mint Kota doria cotton saree with small gold zari checks and a gota border. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-saree-kota",
+  "w": 896,
+  "h": 1344,
+  "seed": 574,
+  "prompt": "Studio product photograph of a pastel mint Kota doria cotton saree with small gold zari checks and a gota border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-lehenga-ivory",
+  "w": 896,
+  "h": 1344,
+  "seed": 75,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing an ivory and gold chikankari lehenga with mirror work and a pastel pink dupatta. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-lehenga-ivory",
+  "w": 896,
+  "h": 1344,
+  "seed": 575,
+  "prompt": "Studio product photograph of an ivory and gold chikankari lehenga with mirror work and a pastel pink dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-lehenga-emerald",
+  "w": 896,
+  "h": 1344,
+  "seed": 76,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing an emerald green velvet lehenga with antique gold zardozi and a gold tissue dupatta. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-lehenga-emerald",
+  "w": 896,
+  "h": 1344,
+  "seed": 576,
+  "prompt": "Studio product photograph of an emerald green velvet lehenga with antique gold zardozi and a gold tissue dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-lehenga-peach",
+  "w": 896,
+  "h": 1344,
+  "seed": 77,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a peach organza floral lehenga with pearl embellishments and a sheer dupatta. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-lehenga-peach",
+  "w": 896,
+  "h": 1344,
+  "seed": 577,
+  "prompt": "Studio product photograph of a peach organza floral lehenga with pearl embellishments and a sheer dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-gown-ruby",
+  "w": 896,
+  "h": 1344,
+  "seed": 78,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a floor-length ruby red off-shoulder satin ball gown. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-gown-ruby",
+  "w": 896,
+  "h": 1344,
+  "seed": 578,
+  "prompt": "Studio product photograph of a floor-length ruby red off-shoulder satin ball gown displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-gown-lavender",
+  "w": 896,
+  "h": 1344,
+  "seed": 79,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a floor-length lavender chiffon cape gown with a crystal belt. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-gown-lavender",
+  "w": 896,
+  "h": 1344,
+  "seed": 579,
+  "prompt": "Studio product photograph of a floor-length lavender chiffon cape gown with a crystal belt displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-kurta-mustard",
+  "w": 896,
+  "h": 1344,
+  "seed": 80,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a mustard yellow cotton anarkali with gota patti borders and a white dupatta. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-kurta-mustard",
+  "w": 896,
+  "h": 1344,
+  "seed": 580,
+  "prompt": "Studio product photograph of a mustard yellow cotton anarkali with gota patti borders and a white dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-kurta-black",
+  "w": 896,
+  "h": 1344,
+  "seed": 81,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a black chanderi kurta with gold block print, matching palazzo and dupatta. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-kurta-black",
+  "w": 896,
+  "h": 1344,
+  "seed": 581,
+  "prompt": "Studio product photograph of a black chanderi kurta with gold block print, matching palazzo and dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "w-kurta-pink",
+  "w": 896,
+  "h": 1344,
+  "seed": 82,
+  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a pink mirror-work kurta with flared sharara pants and a net dupatta. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-w-kurta-pink",
+  "w": 896,
+  "h": 1344,
+  "seed": 582,
+  "prompt": "Studio product photograph of a pink mirror-work kurta with flared sharara pants and a net dupatta displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-sherwani-emerald",
+  "w": 896,
+  "h": 1344,
+  "seed": 83,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing an emerald green raw silk sherwani with gold zardozi, ivory churidar and a matching safa turban. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-sherwani-emerald",
+  "w": 896,
+  "h": 1344,
+  "seed": 583,
+  "prompt": "Studio product photograph of an emerald green raw silk sherwani with gold zardozi, ivory churidar and a matching safa turban displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-sherwani-black",
+  "w": 896,
+  "h": 1344,
+  "seed": 84,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing a black velvet sherwani with silver thread embroidery and ivory churidar. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-sherwani-black",
+  "w": 896,
+  "h": 1344,
+  "seed": 584,
+  "prompt": "Studio product photograph of a black velvet sherwani with silver thread embroidery and ivory churidar displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-kurta-maroon",
+  "w": 896,
+  "h": 1344,
+  "seed": 85,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing a maroon silk kurta with gold buttons and ivory dhoti pants. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-kurta-maroon",
+  "w": 896,
+  "h": 1344,
+  "seed": 585,
+  "prompt": "Studio product photograph of a maroon silk kurta with gold buttons and ivory dhoti pants displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-kurta-veshti",
+  "w": 896,
+  "h": 1344,
+  "seed": 86,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing a traditional South Indian white silk veshti with a gold zari border, a white silk shirt and an angavastram over the shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-kurta-veshti",
+  "w": 896,
+  "h": 1344,
+  "seed": 586,
+  "prompt": "Studio product photograph of a traditional South Indian white silk veshti with a gold zari border, a white silk shirt and an angavastram over the shoulder displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-suit-navy",
+  "w": 896,
+  "h": 1344,
+  "seed": 87,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing a navy blue double-breasted suit with a white shirt and navy trousers. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-suit-navy",
+  "w": 896,
+  "h": 1344,
+  "seed": 587,
+  "prompt": "Studio product photograph of a navy blue double-breasted suit with a white shirt and navy trousers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-suit-ivory",
+  "w": 896,
+  "h": 1344,
+  "seed": 88,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing an ivory tuxedo jacket with black satin lapels, black trousers and a black bow tie. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-suit-ivory",
+  "w": 896,
+  "h": 1344,
+  "seed": 588,
+  "prompt": "Studio product photograph of an ivory tuxedo jacket with black satin lapels, black trousers and a black bow tie displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-casual-denim",
+  "w": 896,
+  "h": 1344,
+  "seed": 89,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing a light blue denim shirt with white chinos and white sneakers. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-casual-denim",
+  "w": 896,
+  "h": 1344,
+  "seed": 589,
+  "prompt": "Studio product photograph of a light blue denim shirt with white chinos and white sneakers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
+ },
+ {
+  "name": "m-casual-polo",
+  "w": 896,
+  "h": 1344,
+  "seed": 90,
+  "prompt": "Full-length studio fashion photograph of a handsome Indian man fashion model with natural brown skin and neat beard standing facing the camera, wearing a navy knit polo shirt with beige trousers and brown loafers. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
+ },
+ {
+  "name": "hanger-m-casual-polo",
+  "w": 896,
+  "h": 1344,
+  "seed": 590,
+  "prompt": "Studio product photograph of a navy knit polo shirt with beige trousers and brown loafers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
  }
 ]
