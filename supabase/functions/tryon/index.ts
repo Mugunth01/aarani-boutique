@@ -21,7 +21,7 @@ const cors = {
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
 const sb = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const ALLOWED_HOSTS = ["images.unsplash.com", "plus.unsplash.com", new URL(SB_URL).host];
+const ALLOWED_HOSTS = ["images.unsplash.com", "plus.unsplash.com", "mugunth01.github.io", new URL(SB_URL).host];
 const MAX_BYTES = 8 * 1024 * 1024;
 const PER_HOUR = 20;
 

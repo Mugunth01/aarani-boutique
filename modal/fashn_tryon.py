@@ -73,7 +73,8 @@ class TryOn:
 
         api = FastAPI()
         key = os.environ["TRYON_KEY"]
-        allowed = ("https://images.unsplash.com/", "https://plus.unsplash.com/", "https://dyebqusoqifnfdsbhrci.supabase.co/")
+        allowed = ("https://images.unsplash.com/", "https://plus.unsplash.com/", "https://dyebqusoqifnfdsbhrci.supabase.co/",
+                   "https://mugunth01.github.io/")
 
         def load_img(b: bytes):
             im = Image.open(io.BytesIO(b))
