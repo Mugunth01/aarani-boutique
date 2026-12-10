@@ -69,14 +69,9 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em
 /* ===== RUNWAY HERO ===== */
 .runway { position: relative; height: 100svh; min-height: 600px; max-height: 1000px; overflow: hidden; background: #140e0b; color: #fff; isolation: isolate; }
 .stage { position: absolute; inset: 0; }
-.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; z-index: 0; }
-.scene.on { opacity: 1; visibility: visible; z-index: 2; }
-.scene.prev { opacity: 1; visibility: visible; z-index: 1; }
-.scene.prev .walk { transform: scale(1.06) !important; filter: brightness(.55); transition: transform 1.15s cubic-bezier(.7, 0, .2, 1), filter 1.15s; animation: none; }
-.scene.on.wipe { animation: sceneIn 1.15s cubic-bezier(.4, 0, .2, 1) backwards; }
-.scene.on.wipe .walk { animation: settle 1.6s cubic-bezier(.2, .7, .1, 1) backwards; }
-@keyframes sceneIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes settle { from { transform: scale(1.09); } to { transform: none; } }
+.scene { position: absolute; inset: 0; opacity: 0; visibility: hidden; z-index: 0; transition: opacity 1.2s var(--ease), visibility 0s 1.2s; }
+.scene.on { opacity: 1; visibility: visible; z-index: 2; transition: opacity 1.2s var(--ease), visibility 0s; }
+.scene.prev { opacity: 1; visibility: visible; z-index: 1; transition: none; }
 .rw-curtain { display: none; }
 .scene .walk { position: absolute; inset: 0; transform-origin: 50% 35%; will-change: transform; }
 .scene img, .scene video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 12%; }
