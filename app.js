@@ -683,7 +683,7 @@ $('#coNext').addEventListener('click', async () => {
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw Object.assign(new Error(j.message || 'We could not place the order.'), { soft: true });
     const o = { ...j, fitting: f.date.value };
-    account = { ...c }; save('aarani-account', account);
+    account = { ...c }; save('aarani-account', account); accLabel();
     orders = [o, ...orders].slice(0, 20); save('aarani-orders', orders);
     bag.forEach(it => { const p = byId(it.id); if (p && p.stock != null) p.stock = Math.max(0, p.stock - (it.qty || 1)); });
     bag = []; S.promo = null; save('aarani-bag', bag); badge(); m.textContent = '';
@@ -764,17 +764,43 @@ $('#scrim').addEventListener('click', closeDrawers);
 $$('.drawer [data-close]').forEach(b => b.addEventListener('click', closeDrawers));
 $$('#menu a').forEach(a => a.addEventListener('click', closeDrawers));
 $('#bagBtn').addEventListener('click', openBag);
+function accLabel() { const l = $('#accLbl'); if (l) l.textContent = account ? account.name.split(' ')[0] : 'Sign in'; $('#accBtn').setAttribute('aria-label', account ? `Your account, ${account.name}` : 'Sign in or create an account'); }
+const signInHTML = () => `<div class="acc-sec signin"><h4>Sign in or create an account</h4><p class="st-msg">Use your mobile number. We keep your fittings, bills and wishlist together.</p>
+  <form class="form" id="signinForm" novalidate>
+    <label>Mobile number<input name="phone" inputmode="tel" autocomplete="tel" placeholder="10-digit mobile" maxlength="15" required></label>
+    <label>Full name<input name="name" autocomplete="name" maxlength="60" required></label>
+    <label>Email (optional)<input name="email" type="email" autocomplete="email"></label>
+    <fieldset class="chips-f"><legend>Gender</legend><div class="chip-row" data-sg="gender">${['Woman', 'Man', 'Other', 'Prefer not to say'].map(v => `<button type="button" class="chip" data-v="${v}">${v}</button>`).join('')}</div></fieldset>
+    <fieldset class="chips-f"><legend>Age group</legend><div class="chip-row" data-sg="age">${[['Under 18', 'Under 18'], ['18-24', '18 to 24'], ['25-34', '25 to 34'], ['35-44', '35 to 44'], ['45-54', '45 to 54'], ['55+', '55 and over']].map(([v, l]) => `<button type="button" class="chip" data-v="${v}">${l}</button>`).join('')}</div></fieldset>
+    <button class="btn-solid full">Continue</button><p class="st-msg" id="signinMsg" role="status"></p>
+  </form></div>`;
 function renderAcc(focus) {
   const w = wish.map(byId).filter(Boolean);
-  $('#accH').textContent = focus === 'wish' ? 'Your wishlist' : 'Your Aarani';
-  $('#accBody').innerHTML = `<div class="acc-sec"><h4>Wishlist · ${w.length}</h4>${w.length ? `<div class="acc-grid">${w.map(p => `<button data-qv="${p.id}" aria-label="${esc(p.name)}"><img src="${IMG(p.img)}" alt=""></button>`).join('')}</div>` : '<p class="dr-empty">Tap the heart on any piece to save it here.</p>'}</div>
+  $('#accH').textContent = focus === 'wish' ? 'Your wishlist' : account ? `Hello, ${account.name.split(' ')[0]}` : 'Your Aarani';
+  $('#accBody').innerHTML = `${focus === 'wish' ? '' : account ? accountHTML() + '<div class="acc-sec"><button class="link" data-signout>Sign out on this device</button></div>' : signInHTML()}
+    <div class="acc-sec"><h4>Wishlist · ${w.length}</h4>${w.length ? `<div class="acc-grid">${w.map(p => `<button data-qv="${p.id}" aria-label="${esc(p.name)}"><img src="${IMG(p.img)}" alt=""></button>`).join('')}</div>` : '<p class="dr-empty">Tap the heart on any piece to save it here.</p>'}</div>
     <div class="acc-sec"><h4>Your AI looks · ${looks.length}</h4>${looks.length ? `<div class="acc-grid">${looks.map(l => `<button data-try="${l.pid}" aria-label="Open in the studio"><img src="${l.url}" alt=""></button>`).join('')}</div>` : '<p class="dr-empty">Looks you create in the AI Try-On Studio appear here.</p>'}</div>
-    ${accountHTML()}
-    <div class="acc-sec"><h4>Fittings</h4><p class="st-msg">Reserve from your bag or book a trial room. We confirm every fitting on WhatsApp.</p><button class="btn-line full" data-trial>Book a trial room</button></div>`;
+    <div class="acc-sec"><h4>Fittings</h4><p class="st-msg">Reserve from your bag or book a trial room. We confirm every fitting on WhatsApp.</p><button class="btn-line full" data-trial>Book a trial room</button></div>
+    <div class="acc-sec admin-in"><p>Run this boutique?</p><a class="btn-line full" href="admin.html">Store admin login</a></div>`;
   openDrawer('#acc');
 }
+$('#accBody').addEventListener('click', e => { const b = e.target.closest('[data-sg] .chip'); if (b) $$('.chip', b.parentElement).forEach(x => x.setAttribute('aria-pressed', x === b)); if (e.target.closest('[data-signout]')) { account = null; save('aarani-account', null); accLabel(); renderAcc('acc'); toast('Signed out on this device'); } });
+$('#accBody').addEventListener('submit', async e => {
+  if (e.target.id !== 'signinForm') return; e.preventDefault();
+  const f = e.target, m = $('#signinMsg'), pick = g => $(`[data-sg="${g}"] .chip[aria-pressed="true"]`, f)?.dataset.v || null;
+  const c = { name: f.name.value.trim(), phone: f.phone.value.replace(/[^\d]/g, ''), email: f.email.value.trim(), gender: pick('gender'), age_group: pick('age') };
+  const bad = (c.phone.length < 10 || c.phone.length > 13) ? ['phone', 'Enter a 10-digit mobile number.'] : c.name.length < 2 ? ['name', 'Enter your full name.'] : c.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(c.email) ? ['email', 'Check the email address, or leave it empty.'] : null;
+  if (bad) { m.className = 'st-msg err'; m.textContent = bad[1]; f[bad[0]].focus(); return; }
+  m.className = 'st-msg'; m.textContent = 'Signing you in…';
+  try {
+    const r = await fetch(`${B.url}/rest/v1/rpc/register_customer`, { method: 'POST', headers: { apikey: B.key, Authorization: `Bearer ${B.key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ p: c }) });
+    const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.message || 'Could not sign in right now.');
+    account = c; save('aarani-account', account); accLabel(); renderAcc('acc'); toast(j.created ? `Welcome to Aarani, ${c.name.split(' ')[0]}` : `Welcome back, ${c.name.split(' ')[0]}`);
+  } catch (x) { m.className = 'st-msg err'; m.textContent = x.message; }
+});
 $('#wishBtn').addEventListener('click', () => renderAcc('wish'));
 $('#accBtn').addEventListener('click', () => renderAcc('acc'));
+$('#menu').addEventListener('click', e => { if (e.target.closest('[data-signin]')) renderAcc('acc'); });
 $('#accBody').addEventListener('click', e => { const ob = e.target.closest('[data-bill]'); if (ob) { const o = orders.find(x => x.number === ob.dataset.bill); if (o) showBill(o); return; } if (e.target.closest('[data-qv],[data-try],[data-trial]')) closeDrawers(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') { $('#filmV').pause(); document.body.style.overflow = ''; closeDrawers(); closeQV(); $$('.qv:not(#qv)').forEach(m => { m.classList.remove('on'); m.hidden = true; }); } });
 
@@ -791,7 +817,7 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 function reveal(scope) { $$('.rv:not(.in)', scope).forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io ? io.observe(el) : el.classList.add('in'); }); }
 
 /* ---------- boot ---------- */
-buildRunway(); initStudio(); renderEdit(); initRail(); initBridal(); initMotion(); renderOffers(); renderReviews(); renderFaqs(); badge(); reveal(document);
+buildRunway(); initStudio(); renderEdit(); initRail(); initBridal(); initMotion(); renderOffers(); renderReviews(); renderFaqs(); badge(); accLabel(); reveal(document);
 lastShown = location.hash; show(parseHash(location.hash)); navState();
 /* a deep link to a section: scroll again once images have loaded and the layout is final */
 const reScroll = () => { const o = parseHash(location.hash); if (o.scroll) scrollToSection(o.scroll); };

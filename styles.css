@@ -809,3 +809,14 @@ details p { color: var(--ink-60); font-size: 14px; margin: 12px 0 0; }
 
 /* model photographs (not studio cut-outs) are often half-length: keep the face in frame */
 .card .ph img.photo, .qv-main img.photo { object-position: 50% 10%; }
+
+/* account: sign-in pill in the nav */
+.acc-btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 10px; border: 1px solid var(--line); border-radius: 99px; font: 600 12.5px/1 var(--sans); white-space: nowrap; transition: background .25s, border-color .25s; }
+.acc-btn:hover { background: var(--card); border-color: var(--taupe); }
+.acc-btn svg { width: 18px; height: 18px; }
+#accLbl { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+.signin .form { margin-top: 12px; }
+.admin-in { display: grid; gap: 10px; padding-top: 18px; border-top: 1px solid var(--line); }
+.admin-in p { margin: 0; font-size: 13px; color: var(--ink-60); }
+.mm-btn { display: block; width: 100%; text-align: left; padding: 9px 0; font: 500 22px/1.2 var(--serif); }
+@media (max-width: 820px) { .acc-btn { width: 40px; padding: 0; justify-content: center; border: 0; } #accLbl { display: none; } }
