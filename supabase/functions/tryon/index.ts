@@ -176,7 +176,7 @@ Deno.serve(async (req) => {
       const c = await config();
       const u = String(b.modal_url || "");
       if (!c.modal_key || b.key !== c.modal_key) return json({ error: "bad key" }, 401);
-      if (!/^https:\/\/[a-z0-9-]+\.modal\.run\/?$/.test(u)) return json({ error: "bad url" }, 400);
+      if (!/^https:\/\/[a-z0-9.-]+\.modal\.run\/?$/.test(u)) return json({ error: "bad url" }, 400);
       await sb.from("app_config").upsert({ key: "modal_url", value: u.replace(/\/$/, ""), updated_at: new Date().toISOString() });
       cfg.at = 0;
       return json({ ok: true });
