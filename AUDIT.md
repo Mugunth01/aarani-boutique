@@ -1,35 +1,17 @@
-# Red-team audit: Aarani Atelier v2 (3D mannequin build)
+# Aarani Boutique: red-team UI/UX audit (pass 2) and green-team fixes
 
-## Look and feel
-1. Black, gold and velvet-red palette reads theatrical and heavy, not premium retail. Muted text on black falls below comfortable contrast.
-2. Bodoni at 112px next to small grey labels: too many sizes, no consistent type scale.
-3. Gold gradients on every button, ring and rod: decoration competes with the clothes.
-4. Velvet-stripe curtain on every page change looks like a stage prop and slows browsing.
-
-## Models and product
-5. Procedural mannequins: faceless, long torso, short arms, cone-shaped garments. They read as toys.
-6. Walk cycle is robotic and repeats the same two outfits forever.
-7. Hanger thumbnails are garment-only renders that look like floating shells.
-8. No real photography anywhere. Nothing shows a real fabric, face or fit.
-
-## Layout and overlaps
-9. Room view: the product card covers the model's arm at 720 to 900px; the rail covers the model's legs and feet.
-10. "Drag the model" hint collides with the rail on short screens.
-11. Mobile room: the tabs sit over the model's head and the product card overlaps the rail.
-12. Home is a single screen. No products are visible until two clicks deep.
-13. Main navigation disappears on phones and there is no menu button.
-
-## Interaction
-14. Try-on needs manual shoulder taps and pastes a flat shell. It is not live.
-15. Checkout has no direct WhatsApp hand-off and no order summary per look.
-16. The loader renders 48 thumbnails before anything shows (slow first paint).
-17. Content lives inside a WebGL canvas, so screen readers get almost nothing.
-
-## Fixes in v3
-- Light editorial theme: ivory, ink, one maroon accent, fine gold rules. Two typefaces, five sizes.
-- Real photographs of real models (Unsplash, credited), swappable for the boutique's own shoot.
-- Home becomes a scrolling story: split Women/Men entry, marquee, pinned horizontal "new this season", reveal tiles, stacked renting steps, lookbook.
-- Dressing rooms use a fixed grid: stage, details and rail never overlap at any width.
-- Hangers carry real photos. A tapped look flies to the stage and the model photo changes with a wipe. Runway mode cycles looks with a different transition each time.
-- Live camera try-on: the body tracker finds the shoulders and hips on the model photo and on the shopper, cuts the outfit out of the model photo and fits it to the shopper in real time.
-- Mobile menu, WhatsApp checkout, readable HTML content, fast first paint.
+| # | Area | Finding (red team) | Fix (green team) |
+|---|------|--------------------|------------------|
+| 1 | Navigation | "Collections" only opens a dropdown to shop pages; nothing reaches the editorial collections section. | Clicking "Collections" scrolls to the collections section; the dropdown keeps the shop links and adds "All collections". |
+| 2 | Navigation | Sections other than the studio have no offset for the fixed bar, so headings land under it. From a shop page the scroll starts before layout settles. | One `scrollToSection()` that subtracts the bar height, runs after the view switch and re-checks once images settle. |
+| 3 | Navigation | No sign of where you are on the page. | The nav link for the section in view is highlighted. |
+| 4 | Hero | Copy is generic; the eyebrow, title and line fade in as one block; the button carries a decorative arrow. | Title lines rise from masks one by one; scenes change with a curtain wipe; "Worn on the runway" credits link to the two outfits shown; a second action opens the try-on. |
+| 5 | Hero | Runway clips are 720p, stretched to full width and visibly soft. | Clips regenerated, upscaled with Real-ESRGAN to a 1920 master at higher bitrate; stills upscaled the same way. |
+| 6 | Studio | The dressing room is always the women's ethnic room, even for suits and sherwanis. | Men's garments switch to a menswear studio (walnut panelling, spotlights) with a crossfade. |
+| 7 | Studio | "OUTFIT PREVIEW" and other all-caps pills shout. | Sentence case pills. |
+| 8 | Template tells | Tracked all-caps labels above every heading, "01 · Collection" numbering on content that is not a sequence, arrows on buttons. | Removed; headings carry the page. |
+| 9 | Missing from reference | No rail of hangers, no bridal showcase, no motion/reels section. | Added a 3D brass rail with filter counts and lift-off detail, a curved bridal carousel and a 3D runway-film arc. |
+| 10 | Product cards | Colour dots on a card jump to a different product's quick view. | Dots swap the card's photo, name and price in place. |
+| 11 | Home | The product grid repeats what the rail now shows. | The rail is the home browsing surface; full grids stay on shop pages. |
+| 12 | Ticker | Fast, loud marquee competes with the studio. | Slower, smaller, quieter. |
+| 13 | Performance | Non-active runway clips preload in full. | Only the first clip preloads; others load metadata until shown. |

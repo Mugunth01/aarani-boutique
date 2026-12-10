@@ -76,9 +76,12 @@ window.MODELS = [
 
 /* runway scenes: video when generated (assets/gen/<id>.mp4), image otherwise */
 window.RUNWAY = [
-  { id: 'wedding', img: 'hero-wedding-1', video: 'assets/gen/hero-wedding.mp4', eyebrow: 'The Wedding Collection', title: 'Wedding<br>Elegance', line: 'Timeless outfits for your most special celebrations.', cta: 'Explore Wedding Collection', thumb: 'hero-wedding-1' },
-  { id: 'casual', img: 'hero-casual-2', video: 'assets/gen/hero-casual.mp4', eyebrow: 'The Casual Collection', title: 'Everyday<br>Ease', line: 'Linen, chikankari and clean tailoring for days that move.', cta: 'Explore Casual Collection', thumb: 'hero-casual-2' },
-  { id: 'party', img: 'hero-party-1', video: 'assets/gen/hero-party.mp4', eyebrow: 'The Party Collection', title: 'After<br>Dark', line: 'Sequins, velvet and sharp lines made for the spotlight.', cta: 'Explore Party Collection', thumb: 'hero-party-1' }
+  { id: 'wedding', img: 'hero-wedding-1', video: 'assets/gen/hero-wedding.mp4', name: 'Wedding', title: ['Wedding', 'Elegance'],
+    line: 'Zardozi lehengas, Kanjivaram silks and hand-finished sherwanis, fitted to you in Mylapore.', cta: 'Explore the wedding edit', worn: ['m-sherwani-ivory', 'w-lehenga-maroon'] },
+  { id: 'casual', img: 'hero-casual-2', video: 'assets/gen/hero-casual.mp4', name: 'Casual', title: ['Everyday', 'Ease'],
+    line: 'Linen, chikankari and soft cotton sets for long Chennai days.', cta: 'Explore the casual edit', worn: ['m-casual-linen', 'w-kurta-sage'] },
+  { id: 'party', img: 'hero-party-1', video: 'assets/gen/hero-party.mp4', name: 'Party', title: ['After', 'Dark'],
+    line: 'Velvet tuxedos and sequin gowns, cut for the spotlight.', cta: 'Explore the party edit', worn: ['m-suit-tux', 'w-gown-emerald'] }
 ];
 
 window.SHOP = { name: 'Aarani Boutique', phone: '919876543210', phoneShow: '+91 98765 43210', address: '12 Temple Car Street, Mylapore, Chennai 600004', hours: '10:00 am to 8:30 pm, every day' };

@@ -69,7 +69,8 @@ function warmAI() { if (Date.now() - warmAt < 100000) return; warmAt = Date.now(
 const nav = $('#nav');
 function navState() { nav.classList.toggle('solid', S.view !== 'home' || scrollY > 40); }
 addEventListener('scroll', navState, { passive: true });
-$$('.dd > button').forEach(b => b.addEventListener('click', e => { const d = b.parentElement, o = !d.classList.contains('open'); $$('.dd').forEach(x => { x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded', 'false'); }); d.classList.toggle('open', o); b.setAttribute('aria-expanded', o); e.stopPropagation(); }));
+$$('.dd > button').forEach(b => b.addEventListener('click', e => {
+  if (b.hasAttribute('data-col-nav') && matchMedia('(hover: hover)').matches) { e.stopPropagation(); go('collections'); return; } const d = b.parentElement, o = !d.classList.contains('open'); $$('.dd').forEach(x => { x.classList.remove('open'); x.firstElementChild.setAttribute('aria-expanded', 'false'); }); d.classList.toggle('open', o); b.setAttribute('aria-expanded', o); e.stopPropagation(); }));
 document.addEventListener('click', e => { if (!e.target.closest('.dd')) $$('.dd').forEach(x => x.classList.remove('open')); if (!e.target.closest('.search, #suggest, #searchBtn')) closeSuggest(); if (!e.target.closest('.pick-model')) { $('#modelList').hidden = true; $('#modelBtn').setAttribute('aria-expanded', 'false'); } });
 $('#burger').addEventListener('click', () => openDrawer('#menu'));
 $('#searchBtn').addEventListener('click', () => { nav.classList.toggle('searching'); if (nav.classList.contains('searching')) $('#q').focus(); });
@@ -95,14 +96,22 @@ function parseHash(h) {
   h = (h || '').replace(/^#/, '');
   if (h.startsWith('p-') && byId(h.slice(2))) return { view: null, qv: h.slice(2) };
   if (h.startsWith('shop-')) return { view: 'shop', shop: h.slice(5) };
-  if (['studio', 'collections', 'products', 'offers', 'visit'].includes(h)) return { view: 'home', scroll: h };
+  if (['studio', 'collections', 'rail', 'bridal', 'motion', 'offers', 'visit'].includes(h)) return { view: 'home', scroll: h };
   return { view: 'home' };
+}
+function navH() { return nav.getBoundingClientRect().height || 72; }
+function scrollToSection(id, smooth) {
+  const el = $('#' + id); if (!el) return;
+  const y = () => Math.max(0, el.getBoundingClientRect().top + scrollY - navH() + (id === 'studio' ? 6 : 1));
+  scrollTo({ top: y(), behavior: smooth && !reduce ? 'smooth' : 'instant' });
+  // re-check once fonts and images settle so the section lands exactly under the bar
+  setTimeout(() => { if (Math.abs(el.getBoundingClientRect().top - navH()) > 8 && S.view === 'home') scrollTo({ top: y(), behavior: 'instant' }); }, smooth ? 900 : 350);
 }
 function show(o) {
   if (o.qv) { if (!S.view || !$('#v-' + S.view) || $('#v-' + S.view).hidden) setView('home'); openQV(o.qv, false); return; }
   closeQV(false);
   if (o.view === 'shop') { S.shop = o.shop; if (S.shop !== 'all') S.query = ''; setView('shop'); renderShop(); scrollTo({ top: 0, behavior: 'instant' }); }
-  else { const was = S.view; setView('home'); if (o.scroll) requestAnimationFrame(() => $('#' + o.scroll).scrollIntoView({ behavior: was === 'home' && !reduce ? 'smooth' : 'instant' })); else if (was !== 'home') scrollTo({ top: 0, behavior: 'instant' }); }
+  else { const was = S.view; setView('home'); if (o.scroll) requestAnimationFrame(() => scrollToSection(o.scroll, was === 'home')); else if (was !== 'home') scrollTo({ top: 0, behavior: 'instant' }); }
 }
 function setView(v) { S.view = v; $$('.view').forEach(x => x.hidden = x.id !== 'v-' + v); navState(); if (ST) setTimeout(() => ST.refresh(), 60); }
 function go(h) { closeDrawers(); if ('#' + h === location.hash) { show(parseHash(h)); return; } history.pushState(null, '', h ? '#' + h : location.pathname); lastShown = location.hash; show(parseHash(h)); }
@@ -121,9 +130,11 @@ document.addEventListener('click', e => {
 /* ---------- runway ---------- */
 const RW = window.RUNWAY; let rwI = 0, rwT0 = 0, rwPaused = false, rwVisible = true, rwRaf;
 const RW_MS = 9000;
+const small = () => innerWidth < 900 || (navigator.connection && navigator.connection.saveData);
+const clip = (v, light) => light || small() ? v.replace(/\.mp4$/, '-m.mp4') : v;
 function buildRunway() {
-  $('#stage').innerHTML = RW.map((s, i) => `<div class="scene" data-i="${i}"><div class="walk">${s.video ? `<video src="${s.video}" poster="${IMG(s.img)}" muted playsinline preload="${i ? 'metadata' : 'auto'}" aria-label="${esc(s.eyebrow)}: models walking the runway"></video>` : `<img src="${IMG(s.img)}" alt="${esc(s.eyebrow)}: models on the runway" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`}</div></div>`).join('');
-  $('#rwPick').innerHTML = RW.map((s, i) => `<button role="tab" aria-selected="false" data-rw="${i}"><img src="${IMG(s.thumb)}" alt=""><span>${C[s.id].short} Collection<small>${C[s.id].line.split(',')[0]}</small></span><i></i></button>`).join('');
+  $('#stage').innerHTML = RW.map((s, i) => `<div class="scene" data-i="${i}"><div class="walk">${s.video ? `<video src="${clip(s.video)}" poster="${IMG(s.img)}" muted playsinline preload="${i ? 'metadata' : 'auto'}" aria-label="${s.name} collection: models walking the runway"></video>` : `<img src="${IMG(s.img)}" alt="${s.name} collection: models on the runway" ${i ? 'loading="lazy"' : 'fetchpriority="high"'}>`}</div></div>`).join('');
+  $('#rwPick').innerHTML = RW.map((s, i) => `<button role="tab" aria-selected="false" data-rw="${i}"><img src="${IMG(s.img)}" alt=""><span>${s.name} collection<small>${C[s.id].line.split(',')[0]}</small></span><i></i></button>`).join('');
   $('#rwDots').innerHTML = RW.map(() => '<i></i>').join('');
   $('#rwPick').addEventListener('click', e => { const b = e.target.closest('[data-rw]'); if (b) rwGo(+b.dataset.rw); });
   $('#rwPrev').addEventListener('click', () => rwGo(rwI - 1));
@@ -135,24 +146,39 @@ function buildRunway() {
   rw.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 45) rwGo(rwI + (dx < 0 ? 1 : -1)); x0 = null; });
   new IntersectionObserver(([en]) => { rwVisible = en.isIntersecting; $$('#stage video').forEach(v => rwVisible && v.closest('.scene.on') ? v.play().catch(() => {}) : v.pause()); }, { threshold: .2 }).observe(rw);
   $$('#stage video').forEach(v => { v.addEventListener('ended', () => { if (!v.closest('.scene.on')) return; if (rwPaused) { v.currentTime = 0; v.play().catch(() => {}); } else rwGo(rwI + 1); }); });
+  $('#rwCopy').addEventListener('click', e => { const t = e.target.closest('[data-rwtry]'); if (t) tryInStudio(t.dataset.rwtry); });
   rwGo(0, true); tick();
 }
 const RATE = .85; // a slightly slower, more graceful runway walk
+let rwBusy = false;
 function rwGo(i, first) {
-  rwI = (i + RW.length) % RW.length; rwT0 = performance.now();
-  const s = RW[rwI];
-  $$('.scene').forEach((sc, k) => {
-    const on = k === rwI; sc.classList.toggle('on', on);
-    const w = sc.querySelector('.walk'); w.classList.remove('anim');
-    const v = sc.querySelector('video'); if (v) { if (on && !reduce) { v.currentTime = 0; v.playbackRate = RATE; v.play().catch(() => {}); } else v.pause(); }
+  const next = (i + RW.length) % RW.length;
+  if (!first && (next === rwI || rwBusy)) return;
+  const prevI = rwI; rwI = next; rwT0 = performance.now();
+  const s = RW[rwI], scenes = $$('.scene');
+  scenes.forEach((sc, k) => {
+    const on = k === rwI, was = k === prevI && !first;
+    sc.classList.toggle('on', on); sc.classList.toggle('prev', was); sc.classList.remove('wipe');
+    const w = sc.querySelector('.walk'); if (on) w.classList.remove('anim');
+    const v = sc.querySelector('video');
+    if (v) { if (on && !reduce) { v.currentTime = 0; v.playbackRate = RATE; v.play().catch(() => {}); } else if (!was) v.pause(); }
     if (on && !reduce && !v) { void w.offsetWidth; w.classList.add('anim'); }
+    if (on && !first && !reduce) { void sc.offsetWidth; sc.classList.add('wipe'); }
   });
+  if (!first) { rwBusy = true; setTimeout(() => { rwBusy = false; scenes.forEach((sc, k) => { if (k !== rwI) { sc.classList.remove('prev'); const v = sc.querySelector('video'); v && v.pause(); } }); }, reduce ? 0 : 1150); setTimeout(() => scenes[rwI].classList.remove('wipe'), reduce ? 0 : 1650); }
   $$('#rwPick button').forEach((b, k) => b.setAttribute('aria-selected', k === rwI));
   $$('#rwDots i').forEach((d, k) => d.classList.toggle('on', k === rwI));
   const c = $('#rwCopy'); c.classList.remove('in');
-  const target = s.id === 'casual' ? 'casualcol' : s.id;
-  const fill = () => { c.innerHTML = `<p class="eyebrow">${s.eyebrow}</p><h1>${s.title}</h1><p class="line">${s.line}</p><a class="btn-solid" href="#shop-${target}">${s.cta} ${ICON.arrow}</a>`; void c.offsetWidth; c.classList.add('in'); };
-  first ? fill() : setTimeout(fill, 260);
+  const target = s.id === 'casual' ? 'casualcol' : s.id, worn = s.worn.map(byId);
+  const fill = () => {
+    c.innerHTML = `<p class="rw-name">${s.name} collection</p>
+      <h1>${s.title.map(t => `<span class="ln"><span>${t}</span></span>`).join('')}</h1>
+      <p class="line">${s.line}</p>
+      <div class="rw-ctas"><a class="btn-solid" href="#shop-${target}">${s.cta}</a><button class="btn-ghost" data-rwtry="${worn[1].id}">Try it on with AI</button></div>
+      <div class="worn"><span>Worn on the runway</span>${worn.map(p => `<a href="#p-${p.id}" data-pid="${p.id}"><img src="${IMG(p.img)}" alt=""><span>${esc(p.name)}<small>Rent ${inr(p.rent)}</small></span></a>`).join('')}</div>`;
+    void c.offsetWidth; c.classList.add('in');
+  };
+  first || reduce ? fill() : setTimeout(fill, 380);
 }
 function tick() {
   if (rwPaused || !rwVisible || document.hidden) rwT0 += 16; // hold the timer while paused
@@ -199,11 +225,13 @@ function selectGarment(id, quiet) {
   const sib = siblings(p);
   $('#gInfo').innerHTML = `<b>${esc(p.name)}</b><span class="pr">${inr(p.rent)} <small>/ 3 days</small></span><small>${esc(p.fabric)}</small><small>Buy ${inr(p.buy)}</small>
     <div class="sw">${sib.slice(0, 7).map(x => `<button class="dot" style="background:${x.hex}" aria-label="${esc(x.colour)} ${T[x.type].one.toLowerCase()}" aria-pressed="${x.id === id}" data-sw="${x.id}"></button>`).join('')}<span>${esc(p.colour)}</span></div>`;
+  setRoom(p.g);
   if (!S.busy) showMirror(IMG(p.img), `${p.name}`, 'Outfit preview');
   const row = $('#stGarments'), b = $(`#stGarments [data-gid="${id}"]`); // scroll only the garment row, never the page
   if (b && (b.offsetLeft < row.scrollLeft || b.offsetLeft + b.offsetWidth > row.scrollLeft + row.clientWidth)) row.scrollTo({ left: b.offsetLeft - 8, behavior: quiet || reduce ? 'instant' : 'smooth' });
   readyCheck();
 }
+function setRoom(g) { $$('.room-bg').forEach(im => im.classList.toggle('on', im.dataset.room === g)); $('#room').classList.toggle('men', g === 'm'); }
 function showMirror(src, cap, tag) {
   const img = $('#mImg'); $('#mBA').hidden = true; img.hidden = false; $('#mirror').classList.remove('zoom');
   if (img.getAttribute('src') !== src) { img.classList.add('swap'); setTimeout(() => { img.src = src; img.onload = () => img.classList.remove('swap'); }, reduce ? 0 : 220); }
@@ -320,7 +348,7 @@ const EDITS = [
   { img: 'edit-new', n: '06', t: 'New Arrivals', d: 'Fresh from the atelier this month.', go: 'shop-new' }
 ];
 function renderEdit() {
-  $('#editGrid').innerHTML = EDITS.map(e => `<a class="ed rv" href="#${e.go}"><img src="${IMG(e.img)}" alt="" loading="lazy"><div class="ed-c"><span class="ed-n">${e.n} · Collection</span><h3>${e.t}</h3><p>${e.d}</p></div><span class="arr">${ICON.arrow}</span></a>`).join('');
+  $('#editGrid').innerHTML = EDITS.map(e => `<a class="ed rv" href="#${e.go}"><img src="${IMG(e.img)}" alt="" loading="lazy"><div class="ed-c"><h3>${e.t}</h3><p>${e.d}</p></div></a>`).join('');
   if (G && ST && !reduce) $$('.ed img').forEach(img => G.fromTo(img, { yPercent: -4 }, { yPercent: 4, ease: 'none', scrollTrigger: { trigger: img.parentElement, start: 'top bottom', end: 'bottom top', scrub: true } }));
   $('#ticker').innerHTML = Array(2).fill(['Wedding Edit', 'AI Try-On Studio', 'Kanjivaram Silks', 'Bridal Lehengas', 'Sherwanis & Bandhgalas', 'Party Gowns', 'Rent or Own', 'Free Alterations']).flat().map(t => `<span>${t}</span>`).join('');
 }
@@ -334,10 +362,11 @@ function card(p) {
       <div class="hov"><div class="sz">${sizesFor(p).map(s => `<span>${s}</span>`).join('')}</div><button data-qv="${p.id}">${ICON.eye}Quick view</button><button class="dark" data-add="${p.id}">${ICON.bag}Add to bag</button></div></div>
     <button class="icon-btn wish" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Save ${esc(p.name)}">${ICON.heart}</button>
     <div class="meta"><h3><a href="#p-${p.id}" data-pid="${p.id}">${esc(p.name)}</a></h3><div class="pr">${inr(p.rent)} <small>rent · 3 days</small><small>· Buy ${inr(p.buy)}</small></div>
-      <div class="sws">${sib.map(x => `<button class="dot" style="background:${x.hex}" data-qv="${x.id}" aria-label="${esc(x.colour)}" aria-pressed="${x.id === p.id}"></button>`).join('')}</div>
+      <div class="sws">${sib.map(x => `<button class="dot" style="background:${x.hex}" data-swap="${x.id}" aria-label="Show in ${esc(x.colour)}" aria-pressed="${x.id === p.id}"></button>`).join('')}</div>
       <button class="try" data-try="${p.id}">${ICON.spark}Try this outfit</button></div></article>`;
 }
 document.addEventListener('click', e => {
+  const sw = e.target.closest('[data-swap]'); if (sw) { const c = sw.closest('.card'), n = byId(sw.dataset.swap); c.outerHTML = card(n).replace('class="card rv"', 'class="card rv in"'); return; }
   const w = e.target.closest('[data-wish]'); if (w) { e.preventDefault(); e.stopPropagation(); toggleWish(w.dataset.wish); return; }
   const a = e.target.closest('[data-add]:not(.retry)'); if (a && a.closest('.card')) { e.stopPropagation(); const p = byId(a.dataset.add); addToBag(p, 'rent', 'M', a.closest('.card').querySelector('.ph')); return; }
   const t = e.target.closest('[data-try]'); if (t) { tryInStudio(t.dataset.try); return; }
@@ -351,18 +380,6 @@ function toggleWish(id) {
   if (S.qv === id) $('#qvWish').setAttribute('aria-pressed', wish.includes(id));
   toast(wish.includes(id) ? 'Saved to your wishlist' : 'Removed from your wishlist');
 }
-const PF = [['all', 'All'], ['w', 'Women'], ['m', 'Men'], ['wedding', 'Wedding'], ['party', 'Party'], ['casual', 'Casual']];
-let pf = 'all';
-function renderRail() {
-  $('#pFilters').innerHTML = PF.map(([k, l]) => `<button class="chip" role="tab" aria-selected="${k === pf}" data-pf="${k}">${l}</button>`).join('');
-  const list = P.filter(p => pf === 'all' ? true : pf === 'w' || pf === 'm' ? p.g === pf : p.col === pf);
-  const FEATURED = ['w-lehenga-maroon', 'm-sherwani-ivory', 'w-saree-aubergine', 'w-gown-emerald', 'm-suit-tux', 'w-kurta-chikan', 'm-sherwani-champagne', 'w-saree-emerald'];
-  const pick = pf === 'all' ? FEATURED.map(byId) : list;
-  $('#pRail').innerHTML = pick.slice(0, 8).map(card).join('');
-  reveal($('#pRail'));
-}
-$('#pFilters').addEventListener('click', e => { const b = e.target.closest('[data-pf]'); if (!b) return; pf = b.dataset.pf; renderRail(); });
-
 /* ---------- quick view / product detail ---------- */
 const VIEWS = [['50% 20%', 1], ['50% 12%', 1.7], ['50% 78%', 1.7]];
 function openQV(id, push = true) {
@@ -397,6 +414,125 @@ $('#qvWish').addEventListener('click', () => toggleWish(S.qv));
 $('#qvTry').addEventListener('click', () => tryInStudio(S.qv));
 $('#sizeGuide').addEventListener('click', () => { const s = $('#sg'); s.hidden = false; requestAnimationFrame(() => s.classList.add('on')); });
 $$('.qv').forEach(m => m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) { if (m.id === 'qv') closeQV(); else { m.classList.remove('on'); setTimeout(() => m.hidden = true, 300); } } }));
+
+/* ---------- the rail (3D hangers) ---------- */
+const RAIL_F = [['all', 'All pieces', () => true], ...Object.entries(T).map(([k, v]) => [k, v.label, p => p.type === k])];
+let railF = 'all', railList = [], rdI = 0, rdView = 'hanger';
+const HG = p => IMG('hanger-cut-' + p.id);
+function initRail() {
+  $('#railChips').innerHTML = RAIL_F.map(([k, l, f]) => `<button class="chip" role="tab" aria-selected="${k === railF}" data-rf="${k}">${l} <small>${P.filter(f).length}</small></button>`).join('');
+  $('#railChips').addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if (!b) return; railF = b.dataset.rf; $$('#railChips .chip').forEach(x => x.setAttribute('aria-selected', x === b)); renderRail(true); });
+  renderRail(false);
+  const tr = $('#railTrack');
+  tr.addEventListener('mouseover', e => { const h = e.target.closest('.hg'); if (h) railNow(byId(h.dataset.id)); });
+  tr.addEventListener('focusin', e => { const h = e.target.closest('.hg'); if (h) railNow(byId(h.dataset.id)); });
+  tr.addEventListener('click', e => { const h = e.target.closest('.hg'); if (h) openRD(railList.findIndex(p => p.id === h.dataset.id)); });
+  $$('.rail-arrow').forEach(b => b.addEventListener('click', () => tr.scrollBy({ left: +b.dataset.rail * tr.clientWidth * .7, behavior: 'smooth' })));
+  // drag to scroll, and a gentle 3D lean that follows the cursor
+  let dx = null, sl = 0, moved = false;
+  tr.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; dx = e.clientX; sl = tr.scrollLeft; moved = false; });
+  addEventListener('pointerup', () => { dx = null; setTimeout(() => moved = false, 0); });
+  tr.addEventListener('pointermove', e => {
+    if (dx != null) { const d = e.clientX - dx; if (Math.abs(d) > 4) moved = true; tr.scrollLeft = sl - d; }
+    if (!reduce) { const r = tr.getBoundingClientRect(); tr.style.setProperty('--lean', (((e.clientX - r.left) / r.width) - .5) * 8 + 'deg'); }
+  });
+  tr.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+  tr.addEventListener('mouseleave', () => tr.style.setProperty('--lean', '0deg'));
+  const rd = $('#railDetail');
+  rd.addEventListener('click', e => {
+    const b = e.target.closest('[data-rd]'); if (b) { b.dataset.rd === 'close' ? closeRD() : openRD(rdI + +b.dataset.rd); return; }
+    const v = e.target.closest('[data-rv]'); if (v) { rdView = v.dataset.rv; paintRD(); }
+    const z = e.target.closest('[data-s]'); if (z) { S.qvSize[railList[rdI].id] = z.dataset.s; $$('#rdSz button').forEach(x => x.setAttribute('aria-pressed', x === z)); }
+    if (e.target === rd) closeRD();
+  });
+  $('#rdAdd').addEventListener('click', () => { const p = railList[rdI]; addToBag(p, 'rent', S.qvSize[p.id] || 'M', $('.rd-media')); });
+  $('#rdWish').addEventListener('click', () => { toggleWish(railList[rdI].id); $('#rdWish').setAttribute('aria-pressed', wish.includes(railList[rdI].id)); });
+  $('#rdTry').addEventListener('click', () => { const id = railList[rdI].id; closeRD(); tryInStudio(id); });
+  $('#rdMore').addEventListener('click', () => { const id = railList[rdI].id; closeRD(); openQV(id); });
+  addEventListener('keydown', e => { if (rd.hidden) return; if (e.key === 'Escape') closeRD(); if (e.key === 'ArrowRight') openRD(rdI + 1); if (e.key === 'ArrowLeft') openRD(rdI - 1); });
+}
+function renderRail(animate) {
+  const f = RAIL_F.find(x => x[0] === railF)[2], tr = $('#railTrack');
+  const draw = () => {
+    railList = P.filter(f);
+    tr.innerHTML = railList.map((p, i) => `<button class="hg" role="listitem" data-id="${p.id}" style="--i:${i};--sw:${(i % 5 - 2) * .6}deg" aria-label="${esc(p.name)}, rent ${inr(p.rent)}"><span class="hg-in"><img src="${HG(p)}" alt="" loading="lazy" draggable="false"></span></button>`).join('');
+    tr.scrollLeft = 0; railNow(null);
+    if (animate && !reduce) requestAnimationFrame(() => tr.classList.add('enter'));
+  };
+  if (animate && !reduce) { tr.classList.add('leave'); tr.classList.remove('enter'); setTimeout(() => { tr.classList.remove('leave'); draw(); }, 380); } else draw();
+}
+function railNow(p) { $('#railNow').innerHTML = p ? `<b>${esc(p.name)}</b> ${T[p.type].one} · rent ${inr(p.rent)} · buy ${inr(p.buy)}` : `${railList.length} pieces on the rail. Hover to read a tag, click to take one down.`; }
+function openRD(i) {
+  if (!railList.length) return; rdI = (i + railList.length) % railList.length; rdView = 'hanger';
+  const rd = $('#railDetail'), first = rd.hidden; rd.hidden = false; $('#railStage').classList.add('blur'); $('#rail').classList.add('open'); paintRD();
+  if (first) { requestAnimationFrame(() => rd.classList.add('on')); setTimeout(() => $('.rd-x').focus(), 60); }
+}
+function paintRD() {
+  const p = railList[rdI], img = $('#rdImg');
+  img.classList.remove('drop'); void img.offsetWidth; img.classList.add('drop');
+  img.src = rdView === 'hanger' ? HG(p) : IMG(p.img); img.alt = p.name + (rdView === 'hanger' ? ' on the hanger' : ' on the model');
+  $('.rd-media').classList.toggle('model', rdView === 'model');
+  $$('.rd-view button').forEach(b => b.setAttribute('aria-selected', b.dataset.rv === rdView));
+  $('#rdType').textContent = `${T[p.type].one}, ${C[p.col] ? C[p.col].short.toLowerCase() : ''} collection`;
+  $('#rdName').textContent = p.name; $('#rdFab').textContent = p.fabric;
+  $('#rdRent').textContent = inr(p.rent); $('#rdBuy').textContent = `or buy for ${inr(p.buy)}`;
+  S.qvSize[p.id] = S.qvSize[p.id] || 'M';
+  $('#rdSz').innerHTML = sizesFor(p).map(z => `<button data-s="${z}" aria-pressed="${z === S.qvSize[p.id]}">${z}</button>`).join('');
+  $('#rdWish').setAttribute('aria-pressed', wish.includes(p.id));
+  railNow(p);
+}
+function closeRD() { const rd = $('#railDetail'); if (rd.hidden) return; rd.classList.remove('on'); $('#railStage').classList.remove('blur'); $('#rail').classList.remove('open'); setTimeout(() => { if (!rd.classList.contains('on')) rd.hidden = true; }, 350); const h = $(`.hg[data-id="${railList[rdI]?.id}"]`); h && h.focus({ preventScroll: true }); }
+
+/* ---------- bridal room (curved carousel) ---------- */
+const BRIDAL = ['w-lehenga-maroon', 'm-sherwani-ivory', 'w-saree-aubergine', 'w-lehenga-champagne', 'm-sherwani-champagne', 'w-saree-rani', 'w-lehenga-royal', 'm-sherwani-navy', 'w-saree-kasavu'].map(byId);
+let cfI = 0;
+function initBridal() {
+  $('#cfTrack').innerHTML = BRIDAL.map((p, i) => `<button class="cf-card" data-cf-i="${i}" aria-label="${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy" draggable="false">${p.tags.includes('bestseller') ? '<span class="cf-tag">Most booked</span>' : p.tags.includes('new') ? '<span class="cf-tag">New</span>' : ''}</button>`).join('');
+  $('#cfTrack').addEventListener('click', e => { const c = e.target.closest('[data-cf-i]'); if (!c) return; const i = +c.dataset.cfI; i === cfI ? openQV(BRIDAL[i].id) : cfGo(i); });
+  $$('[data-cf]').forEach(b => b.addEventListener('click', () => cfGo(cfI + +b.dataset.cf)));
+  $('#cfInfo').addEventListener('click', e => { const a = e.target.closest('[data-cfa]'); if (!a) return; const p = BRIDAL[cfI]; if (a.dataset.cfa === 'add') addToBag(p, 'rent', 'M', $('.cf-card.c')); if (a.dataset.cfa === 'try') tryInStudio(p.id); });
+  let x0 = null; const cf = $('#cf');
+  cf.addEventListener('pointerdown', e => x0 = e.clientX); addEventListener('pointerup', e => { if (x0 == null) return; const d = e.clientX - x0; if (Math.abs(d) > 50) cfGo(cfI + (d < 0 ? 1 : -1)); x0 = null; });
+  cf.addEventListener('keydown', e => { if (e.key === 'ArrowRight') cfGo(cfI + 1); if (e.key === 'ArrowLeft') cfGo(cfI - 1); });
+  cfGo(0);
+}
+function cfGo(i) {
+  const n = BRIDAL.length; cfI = (i + n) % n;
+  const wide = innerWidth > 820, step = wide ? 240 : 150;
+  $$('.cf-card').forEach((c, k) => {
+    let d = k - cfI; if (d > n / 2) d -= n; if (d < -n / 2) d += n; const a = Math.abs(d);
+    c.classList.toggle('c', d === 0);
+    c.style.transform = `translateX(${d * step - Math.sign(d) * Math.max(0, a - 1) * (step * .28)}px) translateZ(${-a * 160}px) rotateY(${-Math.sign(d) * Math.min(a, 2) * 24}deg)`;
+    c.style.opacity = a > 3 ? 0 : 1 - a * .2; c.style.zIndex = 20 - a; c.style.filter = a ? `saturate(${1 - a * .18}) brightness(${1 - a * .1})` : '';
+    c.tabIndex = d === 0 ? 0 : -1; c.setAttribute('aria-current', d === 0);
+  });
+  const p = BRIDAL[cfI];
+  $('#cfInfo').innerHTML = `<h3>${esc(p.name)}</h3><p>${esc(p.fabric)}</p><p class="cf-pr"><b>${inr(p.rent)}</b> to rent · ${inr(p.buy)} to own</p><div class="cf-act"><button class="btn-solid" data-cfa="add">Add to bag</button><button class="btn-line" data-cfa="try">Try it on with AI</button><button class="icon-btn wish" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Save ${esc(p.name)}">${ICON.heart}</button></div>`;
+}
+addEventListener('resize', () => { if ($('.cf-card')) cfGo(cfI); });
+
+/* ---------- motion (3D arc of runway films) ---------- */
+let moI = 1, moPlaying = !reduce;
+function initMotion() {
+  const films = [...RW.slice(1), RW[0]].filter(s => s.video), titles = { wedding: 'The wedding runway', casual: 'The daylight runway', party: 'The evening runway' };
+  $('#arc').innerHTML = films.map((s, i) => `<figure class="reel" data-mo-i="${i}"><video src="${clip(s.video, true)}" data-full="${s.video}" poster="${IMG(s.img)}" muted playsinline loop preload="none"></video><figcaption><b>${titles[s.id]}</b><span>${s.line}</span></figcaption><button class="reel-play" aria-label="Watch ${titles[s.id]} full screen"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></button></figure>`).join('');
+  $('#arc').addEventListener('click', e => { const r = e.target.closest('[data-mo-i]'); if (!r) return; const i = +r.dataset.moI; if (i === moI) openFilm(clip(r.querySelector('video').dataset.full)); else moGo(i); });
+  $$('[data-mo]').forEach(b => b.addEventListener('click', () => moGo(moI + +b.dataset.mo)));
+  $('#moPlay').addEventListener('click', () => { moPlaying = !moPlaying; moGo(moI); $('#moPlay').innerHTML = moPlaying ? '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>'; $('#moPlay').setAttribute('aria-label', moPlaying ? 'Pause films' : 'Play films'); });
+  new IntersectionObserver(([en]) => { $$('.reel video').forEach(v => { if (!en.isIntersecting) v.pause(); }); if (en.isIntersecting) moGo(moI); }, { threshold: .25 }).observe($('#motion'));
+  moGo(moI);
+}
+function moGo(i) {
+  const n = $$('.reel').length; moI = (i + n) % n;
+  $$('.reel').forEach((r, k) => {
+    let d = k - moI; if (d > n / 2) d -= n; if (d < -n / 2) d += n;
+    r.classList.toggle('c', d === 0);
+    r.style.transform = `translateX(${d * 64}%) translateZ(${-Math.abs(d) * 220}px) rotateY(${-d * 32}deg)`; r.style.zIndex = 10 - Math.abs(d);
+    const v = r.querySelector('video'); if (d === 0 && moPlaying) { v.preload = 'auto'; v.play().catch(() => {}); } else v.pause();
+  });
+}
+function openFilm(src) { const f = $('#film'), v = $('#filmV'); v.src = src; v.muted = false; f.hidden = false; requestAnimationFrame(() => f.classList.add('on')); v.play().catch(() => {}); document.body.style.overflow = 'hidden'; }
+$('#film').addEventListener('click', e => { if (e.target.id === 'film' || e.target.closest('[data-close]')) { const f = $('#film'); $('#filmV').pause(); f.classList.remove('on'); document.body.style.overflow = ''; setTimeout(() => f.hidden = true, 300); } });
 
 /* ---------- shop ---------- */
 const SHOPS = {
@@ -465,7 +601,7 @@ function renderAcc(focus) {
 $('#wishBtn').addEventListener('click', () => renderAcc('wish'));
 $('#accBtn').addEventListener('click', () => renderAcc('acc'));
 $('#accBody').addEventListener('click', e => { if (e.target.closest('[data-qv],[data-try],[data-trial]')) closeDrawers(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { closeDrawers(); closeQV(); $$('.qv:not(#qv)').forEach(m => { m.classList.remove('on'); m.hidden = true; }); } });
+addEventListener('keydown', e => { if (e.key === 'Escape') { $('#filmV').pause(); document.body.style.overflow = ''; closeDrawers(); closeQV(); $$('.qv:not(#qv)').forEach(m => { m.classList.remove('on'); m.hidden = true; }); } });
 
 /* ---------- static bits ---------- */
 $('#visitAddr').textContent = `${SHOP.address}. Open ${SHOP.hours}.`;
@@ -480,8 +616,14 @@ const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.
 function reveal(scope) { $$('.rv:not(.in)', scope).forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io ? io.observe(el) : el.classList.add('in'); }); }
 
 /* ---------- boot ---------- */
-buildRunway(); initStudio(); renderEdit(); renderRail(); badge(); reveal(document);
+buildRunway(); initStudio(); renderEdit(); initRail(); initBridal(); initMotion(); badge(); reveal(document);
 lastShown = location.hash; show(parseHash(location.hash)); navState();
 /* a deep link to a section: scroll again once images have loaded and the layout is final */
-addEventListener('load', () => { const o = parseHash(location.hash); if (o.scroll) $('#' + o.scroll).scrollIntoView({ behavior: 'instant' }); });
+addEventListener('load', () => { const o = parseHash(location.hash); if (o.scroll) scrollToSection(o.scroll); });
+/* highlight the nav link of the section in view */
+const spy = $$('[data-spy]');
+if ('IntersectionObserver' in window) {
+  const spyIO = new IntersectionObserver(es => es.forEach(en => spy.forEach(a => { if (a.dataset.spy === en.target.id) a.classList.toggle('here', en.isIntersecting); })), { rootMargin: '-45% 0px -50% 0px' });
+  ['studio', 'collections', 'offers'].forEach(id => { const el = $('#' + id); el && spyIO.observe(el); });
+}
 })();
