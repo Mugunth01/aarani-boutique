@@ -1,5 +1,5 @@
 """
-Turns each runway still (assets/gen/hero-<scene>-1.webp) into a 5-second walking clip with Wan 2.2 TI2V-5B
+Turns each chosen runway still (SOURCE below) into a 5-second walking clip with Wan 2.2 TI2V-5B
 (Apache-2.0) on a Modal GPU. Run by .github/workflows/generate-assets.yml (script = gen_videos.py).
 
     modal run modal/gen_videos.py                    # wedding, casual and party
@@ -26,6 +26,7 @@ SCENES = {
     "hero-party": "The two fashion models walk confidently toward the camera on a dark glossy runway under spotlights, natural stride, "
                   "the sequin gown shimmers and sways with each step, reflections on the floor, static camera, cinematic, realistic motion",
 }
+SOURCE = {"hero-wedding": "hero-wedding-1", "hero-casual": "hero-casual-2", "hero-party": "hero-party-1"}  # the chosen stills
 NEG = ("static, frozen, blurry, distorted face, deformed hands, extra limbs, morphing, flicker, low quality, text, watermark, "
        "camera shake, fast motion, people appearing, cartoon")
 
@@ -59,7 +60,7 @@ def make(jobs: list) -> list:
 @app.local_entrypoint()
 def main(only: str = "", seed: int = 0):
     names = only.split(",") if only else list(SCENES)
-    jobs = [(n, open(f"assets/gen/{n}-1.webp", "rb").read()) for n in names]
+    jobs = [(n, open(f"assets/gen/{SOURCE[n]}.webp", "rb").read()) for n in names]
     os.makedirs("assets/gen", exist_ok=True)
     for name, data in make.remote(jobs):
         with open(f"assets/gen/{name}.mp4", "wb") as f:
