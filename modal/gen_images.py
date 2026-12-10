@@ -13,7 +13,7 @@ import modal
 app = modal.App("aarani-gen")
 image = (
     modal.Image.debian_slim(python_version="3.11")
-    .pip_install("torch==2.5.1", "diffusers>=0.32", "transformers>=4.46", "accelerate", "sentencepiece",
+    .pip_install("torch==2.7.1", "diffusers>=0.32", "transformers>=4.46", "accelerate", "sentencepiece",
                  "protobuf", "pillow", "hf_transfer")
     .env({"HF_HUB_ENABLE_HF_TRANSFER": "1"})
 )
