@@ -113,7 +113,8 @@ function show(o) {
   if (o.view === 'shop') { S.shop = o.shop; if (S.shop !== 'all') S.query = ''; setView('shop'); renderShop(); scrollTo({ top: 0, behavior: 'instant' }); }
   else { const was = S.view; setView('home'); if (o.scroll) requestAnimationFrame(() => scrollToSection(o.scroll, was === 'home')); else if (was !== 'home') scrollTo({ top: 0, behavior: 'instant' }); }
 }
-function setView(v) { S.view = v; $$('.view').forEach(x => x.hidden = x.id !== 'v-' + v); navState(); if (ST) setTimeout(() => ST.refresh(), 60); }
+const HOME_TITLE = document.title;
+function setView(v) { S.view = v; if (v === 'home') document.title = HOME_TITLE; $$('.view').forEach(x => x.hidden = x.id !== 'v-' + v); navState(); if (ST) setTimeout(() => ST.refresh(), 60); }
 function go(h) { closeDrawers(); if ('#' + h === location.hash) { show(parseHash(h)); return; } history.pushState(null, '', h ? '#' + h : location.pathname); lastShown = location.hash; show(parseHash(h)); }
 let lastShown = null;
 const route = () => { if (lastShown === location.hash) return; lastShown = location.hash; show(parseHash(location.hash)); };

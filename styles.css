@@ -85,7 +85,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em
 }
 .scene::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18, 12, 9, .82) 0%, rgba(18, 12, 9, .42) 34%, rgba(18, 12, 9, 0) 56%), linear-gradient(0deg, rgba(18, 12, 9, .6), transparent 34%); }
 .rw-grain { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: .08; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E"); }
-.wipe { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: var(--espresso); transform: scaleX(0); transform-origin: left; }
+
 .rw-copy { position: absolute; z-index: 4; left: max(6vw, 40px); bottom: 9%; width: min(460px, 40vw); }
 .rw-name { margin: 0 0 18px; font: 500 15px/1 var(--sans); letter-spacing: .02em; color: var(--champagne); display: flex; align-items: center; gap: 12px; }
 .rw-name::before { content: ''; width: 34px; height: 1px; background: currentColor; }
