@@ -35,7 +35,7 @@ EDIT_MODEL = "Qwen/Qwen-Image-Edit-2509"
 LIGHTNING = ("lightx2v/Qwen-Image-Lightning", "Qwen-Image-Edit-2509/Qwen-Image-Edit-2509-Lightning-8steps-V1.0-bf16.safetensors")
 ACC_PROMPT = ("Add the headwear and head accessories that the person in image 2 wears (for example a turban or safa, cap, "
               "dupatta over the head, or maang tikka) onto the person in image 1, matching their colour, fabric, embroidery "
-              "and wrapping style. Keep the face, skin, hairline, body, pose, clothing and background of image 1 exactly the same. "
+              "and wrapping style. Keep the face, skin, hairline, body, pose, clothing, lighting and background of image 1 exactly the same. "
               "If image 2 shows no headwear, change nothing.")
 cache = modal.Volume.from_name("aarani-hf-cache", create_if_missing=True)
 GPU = "H100"
@@ -94,8 +94,31 @@ class Lab:
             res = pipe(image=[im.resize((W, H)), garment], prompt=prompt, negative_prompt=" ",
                        num_inference_steps=8 if self.fast else 40, true_cfg_scale=1.0 if self.fast else 4.0,
                        generator=torch.Generator("cuda").manual_seed(0), height=H, width=W).images[0]
-            out.append(res.resize((w, h)))
+            out.append(self._head_only(im, res.resize((w, h))))
         return out
+
+    @staticmethod
+    def _head_only(orig, edited):
+        """Keeps the edit only around the head (feathered), so the try-on's body, garment and background stay untouched."""
+        import cv2
+        import numpy as np
+        from PIL import Image
+        a, b = np.asarray(orig).astype(np.float32), np.asarray(edited).astype(np.float32)
+        h, w = a.shape[:2]
+        gray = cv2.cvtColor(a.astype(np.uint8), cv2.COLOR_RGB2GRAY)
+        det = cv2.CascadeClassifier(cv2.data.haarcascades + "haarcascade_frontalface_default.xml")
+        faces = det.detectMultiScale(gray, 1.1, 5, minSize=(w // 20, w // 20))
+        m = np.zeros((h, w), np.float32)
+        if len(faces):
+            x, y, fw, fh = max(faces, key=lambda f: f[2] * f[3])
+            x0, x1 = int(x - 0.9 * fw), int(x + 1.9 * fw)          # room for a turban's width and tail
+            y0, y1 = int(y - 1.6 * fh), int(y + 1.25 * fh)          # above the hair to the chin / maang tikka
+            m[max(0, y0):min(h, y1), max(0, x0):min(w, x1)] = 1
+        else:
+            m[: int(h * 0.28)] = 1                                 # no face found: allow the top of the frame
+        k = max(15, (w // 25) | 1)
+        m = cv2.GaussianBlur(m, (k, k), 0)[..., None]
+        return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
     @modal.asgi_app()
     def web(self):
