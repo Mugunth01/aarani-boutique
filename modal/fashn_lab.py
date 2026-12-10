@@ -83,18 +83,52 @@ class Lab:
             self.edit_load = round(time.time() - t0, 1)
         return self.editor
 
+    def _box(self, im, labels, grow_w, grow_up, grow_down):
+        """Box around the labelled region (face, or face + headwear), widened, clamped to the image."""
+        import numpy as np
+        lab = np.asarray(self.pipe.hp_model.predict(im))
+        h, w = lab.shape
+        m = np.isin(lab, labels)
+        if not m.any():
+            return None
+        ys, xs = np.where(m)
+        x0, x1, y0, y1 = xs.min(), xs.max(), ys.min(), ys.max()
+        fw, fh = x1 - x0 + 1, y1 - y0 + 1
+        size = max(fw, fh)
+        cx = (x0 + x1) / 2
+        bx0, bx1 = cx - size * grow_w, cx + size * grow_w
+        by0, by1 = y0 - size * grow_up, y1 + size * grow_down
+        sx, sy = im.size[0] / w, im.size[1] / h
+        W, H = im.size
+        return (int(max(0, bx0 * sx)), int(max(0, by0 * sy)), int(min(W, bx1 * sx)), int(min(H, by1 * sy)))
+
     def _accessorize(self, results, garment, prompt):
+        """Edits only a close-up crop around each head, so the head is big and stays in place, then pastes it back.
+        The reference is a close-up of the headwear in the garment photo, so the model copies the turban, not the face."""
         import torch
         pipe = self._editor()
-        out = []
-        for im in results:
-            w, h = im.size
-            k = 1024 / max(w, h)
-            W, H = int(w * k) // 16 * 16, int(h * k) // 16 * 16
-            res = pipe(image=[im.resize((W, H)), garment], prompt=prompt, negative_prompt=" ",
+        ref_box = self._box(garment, [9, 1], 1.4, 0.9, 0.5)          # hat + face of the garment model
+        ref = garment.crop(ref_box) if ref_box else garment
+        out, errors = [], []
+        for n, im in enumerate(results):
+            box = self._box(im, [1], 1.6, 1.8, 1.0)                    # room above the head for a turban
+            if not box:
+                out.append(im); errors.append(f"result {n + 1}: no face found"); continue
+            crop = im.crop(box)
+            cw, ch = crop.size
+            k = 1024 / max(cw, ch)
+            W, H = max(256, int(cw * k) // 16 * 16), max(256, int(ch * k) // 16 * 16)
+            res = pipe(image=[crop.resize((W, H)), ref], prompt=prompt, negative_prompt=" ",
                        num_inference_steps=8 if self.fast else 40, true_cfg_scale=1.0 if self.fast else 4.0,
-                       generator=torch.Generator("cuda").manual_seed(0), height=H, width=W).images[0]
-            out.append(self._head_only(im, res.resize((w, h))))
+                       generator=torch.Generator("cuda").manual_seed(n), height=H, width=W).images[0]
+            try:
+                fixed = self._head_only(crop, res.resize((cw, ch)))
+            except Exception as e:
+                out.append(im); errors.append(f"result {n + 1}: {e}"); continue
+            whole = im.copy()
+            whole.paste(fixed, box[:2])
+            out.append(whole)
+        self.acc_errors = errors
         return out
 
     @staticmethod
@@ -146,17 +180,24 @@ class Lab:
             le = cv2.resize(le.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST)
         if lo.shape != (h, w):
             lo = cv2.resize(lo.astype(np.uint8), (w, h), interpolation=cv2.INTER_NEAREST)
-        face = (le == 1) | (lo == 1)
-        if not face.any():
-            raise RuntimeError("no face found to place the headwear")
+        fe, fo = le == 1, lo == 1
+        if not fo.any() or not fe.any():
+            raise RuntimeError("the face was lost in the edit, so the headwear was skipped")
+        iou = (fe & fo).sum() / max(1, (fe | fo).sum())
+        if iou < 0.5:
+            raise RuntimeError("the head moved in the edit, so the headwear was skipped (try another seed)")
+        face = fe | fo
         rows = np.where(face.any(axis=1))[0]
         fy1, fh = rows.max(), rows.max() - rows.min() + 1
-        head = np.isin(le, [1, 2, 9]) | np.isin(lo, [1, 2])               # face, hair, hat
         near = np.zeros((h, w), bool); near[: min(h, fy1 + fh // 2)] = True
-        head |= np.isin(le, [10, 17]) & near                              # head scarf / maang tikka, not a body dupatta
+        # take the new hat, hair and head scarf / maang tikka from the edit, plus old hair it now covers,
+        # but keep the person's own face wherever it is still a face, so identity never changes
+        head = np.isin(le, [2, 9]) | (np.isin(le, [10, 17]) & near) | ((lo == 2) & ~(le == 2))
+        head &= ~(fe & fo)
         k = max(3, (w // 160) | 1)
         m = cv2.dilate(head.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
         m &= ~((le == 0) & (lo == 0))            # never take the edit's background (it can drift in colour)
+        m &= ~cv2.erode((fe & fo).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)   # face core stays the person's
         m = cv2.GaussianBlur(m.astype(np.float32), (k, k), 0)[..., None]
         return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
@@ -215,6 +256,8 @@ class Lab:
                 prompt = str(b.get("accessory_prompt") or "").strip()[:400] or ACC_PROMPT
                 try:
                     results = self._accessorize(results, garment, prompt)
+                    if self.acc_errors:
+                        acc_error = "; ".join(self.acc_errors)[:300]
                 except Exception as e:
                     import traceback
                     traceback.print_exc()
