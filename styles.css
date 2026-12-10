@@ -353,6 +353,10 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em
 .hg { flex: none; width: 230px; margin-right: -52px; padding: 0; transform-origin: 50% 24px; transform: rotateY(var(--lean)) rotateZ(var(--sw, 0deg)); transition: transform .9s cubic-bezier(.3, 1.6, .4, 1), filter .3s; outline-offset: -4px; }
 .hg-in { display: block; transform-origin: 50% 22px; transition: transform .6s cubic-bezier(.3, 1.4, .4, 1); }
 .hg img { width: 100%; height: auto; pointer-events: none; user-select: none; -webkit-user-drag: none; filter: drop-shadow(0 16px 14px rgba(48, 36, 31, .22)); }
+.hg.framed .hg-in { position: relative; aspect-ratio: 2 / 3; }
+.hg.framed .hook { position: absolute; left: 50%; top: 0; width: 26px; height: 30px; margin-left: -13px; border: 3px solid #a9844a; border-bottom: 0; border-radius: 14px 14px 0 0; }
+.hg.framed .hook::after { content: ''; position: absolute; left: 50%; top: 26px; width: 120px; height: 34px; margin-left: -60px; border-top: 3px solid #a9844a; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.hg.framed img { position: absolute; left: 13%; right: 13%; top: 52px; width: auto; height: calc(100% - 64px); object-fit: cover; object-position: 50% 18%; border: 7px solid #fbf8f3; border-radius: 3px; box-shadow: 0 1px 0 rgba(48, 36, 31, .08); }
 .hg:hover .hg-in, .hg:focus-visible .hg-in { transform: translateY(-14px) translateZ(60px) scale(1.06); }
 .hg:hover { animation: swing 1.6s ease-in-out; z-index: 2; }
 @keyframes swing { 0% { rotate: 0deg; } 20% { rotate: 3deg; } 45% { rotate: -2deg; } 70% { rotate: 1deg; } 100% { rotate: 0deg; } }

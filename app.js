@@ -420,7 +420,7 @@ $$('.qv').forEach(m => m.addEventListener('click', e => { if (e.target === m || 
 /* ---------- the rail (3D hangers) ---------- */
 const RAIL_F = [['all', 'All pieces', () => true], ...Object.entries(T).map(([k, v]) => [k, v.label, p => p.type === k])];
 let railF = 'all', railList = [], rdI = 0, rdView = 'hanger';
-const HG = p => IMG('hanger-cut-' + p.id);
+const HG = p => p.photo ? IMG(p.img) : IMG('hanger-cut-' + p.id);
 function initRail() {
   $('#railChips').innerHTML = RAIL_F.map(([k, l, f]) => `<button class="chip" role="tab" aria-selected="${k === railF}" data-rf="${k}">${l} <small>${P.filter(f).length}</small></button>`).join('');
   $('#railChips').addEventListener('click', e => { const b = e.target.closest('[data-rf]'); if (!b) return; railF = b.dataset.rf; $$('#railChips .chip').forEach(x => x.setAttribute('aria-selected', x === b)); renderRail(true); });
@@ -457,7 +457,7 @@ function renderRail(animate) {
   const f = RAIL_F.find(x => x[0] === railF)[2], tr = $('#railTrack');
   const draw = () => {
     railList = P.filter(f);
-    tr.innerHTML = railList.map((p, i) => `<button class="hg" role="listitem" data-id="${p.id}" style="--i:${i};--sw:${(i % 5 - 2) * .6}deg" aria-label="${esc(p.name)}, rent ${inr(p.rent)}"><span class="hg-in"><img src="${HG(p)}" alt="" loading="lazy" draggable="false"></span></button>`).join('');
+    tr.innerHTML = railList.map((p, i) => `<button class="hg${p.photo ? ' framed' : ''}" role="listitem" data-id="${p.id}" style="--i:${i};--sw:${(i % 5 - 2) * .6}deg" aria-label="${esc(p.name)}, rent ${inr(p.rent)}"><span class="hg-in">${p.photo ? '<i class="hook" aria-hidden="true"></i>' : ''}<img src="${HG(p)}" alt="" loading="lazy" draggable="false"></span></button>`).join('');
     tr.scrollLeft = 0; railNow(null);
     if (animate && !reduce) requestAnimationFrame(() => tr.classList.add('enter'));
   };
@@ -471,6 +471,7 @@ function openRD(i) {
 }
 function paintRD() {
   const p = railList[rdI], img = $('#rdImg');
+  if (p.photo) rdView = 'model'; $('.rd-view').hidden = !!p.photo;
   img.classList.remove('drop'); void img.offsetWidth; img.classList.add('drop');
   img.src = rdView === 'hanger' ? HG(p) : IMG(p.img); img.alt = p.name + (rdView === 'hanger' ? ' on the hanger' : ' on the model');
   $('.rd-media').classList.toggle('model', rdView === 'model');
@@ -486,7 +487,7 @@ function paintRD() {
 function closeRD() { const rd = $('#railDetail'); if (rd.hidden) return; rd.classList.remove('on'); $('#railStage').classList.remove('blur'); $('#rail').classList.remove('open'); setTimeout(() => { if (!rd.classList.contains('on')) rd.hidden = true; }, 350); const h = $(`.hg[data-id="${railList[rdI]?.id}"]`); h && h.focus({ preventScroll: true }); }
 
 /* ---------- bridal room (curved carousel) ---------- */
-const BRIDAL = ['w-lehenga-maroon', 'm-sherwani-ivory', 'w-saree-temple', 'w-lehenga-champagne', 'm-sherwani-emerald', 'w-saree-patola', 'w-lehenga-emerald', 'm-sherwani-champagne', 'w-saree-aubergine', 'w-lehenga-ivory', 'm-sherwani-black', 'w-saree-paithani'].map(byId);
+const BRIDAL = ['w-lehenga-maroon', 'm-sherwani-ivory', 'w-saree-temple', 'w-lehenga-champagne', 'm-sherwani-emerald', 'w-saree-patola', 'w-lehenga-emerald', 'm-sherwani-champagne', 'w-saree-aubergine', 'w-lehenga-ivory', 'm-sherwani-black', 'w-saree-teal'].map(byId);
 let cfI = 0;
 function initBridal() {
   $('#cfTrack').innerHTML = BRIDAL.map((p, i) => `<button class="cf-card" data-cf-i="${i}" aria-label="${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy" draggable="false">${p.tags.includes('bestseller') ? '<span class="cf-tag">Most booked</span>' : p.tags.includes('new') ? '<span class="cf-tag">New</span>' : ''}</button>`).join('');

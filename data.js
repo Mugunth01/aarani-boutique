@@ -1,9 +1,11 @@
 /* Aarani Boutique catalogue and site content.
-   Photography: AI-generated studio imagery (FLUX.1-schnell, Apache-2.0) in assets/gen/, made by modal/gen_images.py. */
+   Photography: AI-generated studio imagery in assets/gen/, plus free-licence saree photographs from Unsplash
+   (credited per product in `credit`, and in the footer). Admin uploads arrive as full URLs. */
 window.SITE = 'https://mugunth01.github.io/aarani-boutique/';
-window.IMG = (name) => `assets/gen/${name}.webp`;
+const ABS = /^(https?:|data:|blob:)/;
+window.IMG = (name) => ABS.test(name) ? name : `assets/gen/${name}.webp`;
 /* absolute, stable URL the AI backend downloads (also the cache key for sample models) */
-window.TRY = (name) => `${window.SITE}assets/gen/${name}.webp`;
+window.TRY = (name) => ABS.test(name) ? name : `${window.SITE}assets/gen/${name}.webp`;
 
 window.BACKEND = {
   url: 'https://dyebqusoqifnfdsbhrci.supabase.co',
@@ -31,10 +33,11 @@ window.COLLECTIONS = {
 };
 
 const P = (id, type, col, name, fabric, colour, hex, rent, buy, tags = [], weave = '') => ({ id, type, g: window.TYPES[type].g, col, name, fabric, colour, hex, rent, buy, img: id, tags, weave });
+/* a saree photographed on a model (free Unsplash licence): no hanger cut-out, so the rail frames the photo */
+const U = (id, col, name, fabric, colour, hex, rent, buy, tags, weave, url, who, photo) => ({ ...P(id, 'saree', col, name, fabric, colour, hex, rent, buy, tags, weave), img: url, photo: true, credit: { who, url: `https://unsplash.com/photos/${photo}` } });
 window.PRODUCTS = [
   P('w-saree-aubergine', 'saree', 'wedding', 'Aubergine Kanjivaram Silk Saree', 'Pure mulberry silk, gold zari temple border', 'Aubergine', '#4b2440', 2999, 24500, ['bestseller'], 'Kanjivaram'),
   P('w-saree-emerald', 'saree', 'traditional', 'Emerald Peacock Kanjivaram', 'Pure silk, peacock zari border, mustard blouse', 'Emerald', '#1f5a3d', 2799, 22800, ['new'], 'Kanjivaram'),
-  P('w-saree-rani', 'saree', 'wedding', 'Rani Pink Banarasi Saree', 'Katan silk, silver zari buttis', 'Rani pink', '#c1386b', 2499, 19500, [], 'Banarasi'),
   P('w-saree-navy', 'saree', 'traditional', 'Midnight Navy Silk Saree', 'Soft silk, antique gold border', 'Navy', '#1d2747', 2199, 16900, [], 'Soft silk'),
   P('w-saree-mustard', 'saree', 'traditional', 'Mustard Chanderi Silk Saree', 'Chanderi silk, copper zari border', 'Mustard', '#c99a2e', 1699, 11900, ['new'], 'Chanderi'),
   P('w-saree-kasavu', 'saree', 'traditional', 'Ivory Kasavu Saree', 'Kerala cotton silk, gold kasavu, red blouse', 'Ivory', '#efe6d2', 1499, 9800, [], 'Kasavu'),
@@ -64,20 +67,27 @@ window.PRODUCTS = [
   P('m-casual-linen', 'casual', 'casual', 'Linen Shirt & Chinos', 'Linen shirt, cotton chinos', 'White', '#f2efe7', 699, 3900, ['new']),
   P('m-casual-oxford', 'casual', 'casual', 'Sky Oxford & Navy Trousers', 'Oxford cotton, wool-blend trousers', 'Sky', '#9cc0de', 599, 3400),
   P('m-casual-overshirt', 'casual', 'casual', 'Olive Overshirt Set', 'Cotton twill overshirt, ecru trousers', 'Olive', '#5f6343', 799, 4400),
-  P('w-saree-mango', 'saree', 'wedding', 'Mango Korvai Kanjivaram', 'Pure silk, gold mango motifs, magenta korvai pallu', 'Mango yellow', '#e0a526', 3199, 26500, ['new'], 'Kanjivaram'),
   P('w-saree-temple', 'saree', 'wedding', 'Red Temple Border Kanjivaram', 'Bridal pure silk, gopuram border, zari checks', 'Kumkum red', '#a3171e', 3999, 34000, ['bridal', 'bestseller'], 'Kanjivaram'),
   P('w-saree-teal', 'saree', 'wedding', 'Teal Banarasi Brocade', 'Katan silk, gold floral jaal, brocade pallu', 'Teal', '#1f6f78', 2899, 23500, [], 'Banarasi'),
   P('w-saree-organza', 'saree', 'party', 'Blush Hand-Painted Organza', 'Organza, painted florals, scalloped border', 'Blush', '#eebcbf', 1999, 13900, ['new'], 'Organza'),
-  P('w-saree-ikat', 'saree', 'traditional', 'Indigo Pochampally Ikat', 'Silk, geometric double weave, red border', 'Indigo', '#283a6e', 1799, 12800, [], 'Ikat'),
-  P('w-saree-paithani', 'saree', 'traditional', 'Purple Peacock Paithani', 'Silk, woven peacock and lotus pallu', 'Purple', '#5b2a6e', 3299, 27900, ['bestseller'], 'Paithani'),
   P('w-saree-bandhani', 'saree', 'casual', 'Red Gujarati Bandhani', 'Georgette tie-dye, gota lace border', 'Red', '#c3262c', 1299, 7900, [], 'Bandhani'),
-  P('w-saree-chikankari', 'saree', 'casual', 'Ivory Chikankari Georgette', 'Georgette, Lucknowi thread work, mukaish', 'Ivory', '#f2ece0', 1699, 11500, ['new'], 'Chikankari'),
-  P('w-saree-mysore', 'saree', 'traditional', 'Parrot Green Mysore Silk', 'Pure crepe silk, fine zari border', 'Parrot green', '#3f8f3a', 1499, 9900, [], 'Mysore silk'),
   P('w-saree-sequin', 'saree', 'party', 'Noir Sequin Party Saree', 'Georgette, all-over sequins, strappy blouse', 'Noir', '#1a1a20', 2299, 15900, ['new'], 'Sequin'),
-  P('w-saree-tussar', 'saree', 'traditional', 'Madhubani Tussar Silk', 'Tussar silk, hand-painted Madhubani', 'Natural beige', '#d2b98f', 1899, 13500, [], 'Tussar'),
+  U('w-saree-seagreen', 'wedding', 'Sea-Green Temple Kanjivaram', 'Pure silk, gold zari body, matching elbow-sleeve blouse', 'Sea green', '#5f8f82', 3299, 27500, ['new', 'bridal'], 'Kanjivaram', 'https://images.unsplash.com/photo-1679006831648-7c9ea12e5807?w=1000&q=80&fm=jpg', 'Sabesh Photography', 'njVir8eVq1M'),
+  U('w-saree-royalblue', 'traditional', 'Royal Blue Banarasi Katan', 'Katan silk, silver jaal, yellow and pink border', 'Royal blue', '#2f3a8f', 2499, 19500, [], 'Banarasi', 'https://images.unsplash.com/photo-1610189013429-a703f4b245cf?w=1000&q=80&fm=jpg', 'Bulbul Ahmed', 'v9nCfAKxxx4'),
+  U('w-saree-ivoryrose', 'party', 'Ivory Rose Tissue Saree', 'Tissue silk, rose zari buttis, sleeved blouse', 'Ivory rose', '#ecd9c8', 1899, 13500, ['new'], 'Tissue', 'https://images.unsplash.com/photo-1609748340878-c690e3e4706b?w=1000&q=80&fm=jpg', 'Bulbul Ahmed', 'Z528f1BWM00'),
+  U('w-saree-scarlet', 'party', 'Scarlet Georgette Saree', 'Georgette, woven border, black full-sleeve blouse', 'Scarlet', '#d0262b', 1499, 9900, [], 'Georgette', 'https://images.unsplash.com/photo-1646979200020-941e1deb2670?w=1000&q=80&fm=jpg', 'Anil Sharma', 'KFE22Lb6xHE'),
+  U('w-saree-mono', 'casual', 'Monochrome Block-Print Saree', 'Mul cotton, hand block print, black blouse', 'Black and white', '#3a3838', 899, 5400, [], 'Cotton', 'https://images.unsplash.com/photo-1654764746106-452788e6aea7?w=1000&q=80&fm=jpg', 'Harsh Gupta', 'xJFEy6S0wV8'),
+  U('w-saree-coral', 'wedding', 'Coral Silk with Magenta Blouse', 'Soft silk, gold butta, puff-sleeve magenta blouse', 'Coral', '#e0503c', 2999, 24000, ['bestseller'], 'Kanjivaram', 'https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1000&q=80&fm=jpg', 'Sabesh Photography', 'Xqa_NWl4xEY'),
+  U('w-saree-plum', 'traditional', 'Plum Tussar Zari Saree', 'Tussar silk, broad gold border, black blouse', 'Plum', '#4a2e5c', 1999, 14500, [], 'Tussar', 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=1000&q=80&fm=jpg', 'Bulbul Ahmed', 'xTrp1WOq2Do'),
+  U('w-saree-noirpink', 'party', 'Noir Silk with Rani Pink Pallu', 'Handloom silk, temple border, rani pink pallu', 'Black and pink', '#2a1e24', 2199, 15900, ['new'], 'Handloom silk', 'https://images.unsplash.com/photo-1610030469839-f909584b43f1?w=1000&q=80&fm=jpg', 'Bulbul Ahmed', '1n74YwCkcKU'),
+  U('w-saree-lime', 'casual', 'Lime Ombre Jamdani', 'Cotton jamdani, ombre lime to yellow', 'Lime', '#cfe08a', 1199, 7400, [], 'Jamdani', 'https://images.unsplash.com/photo-1609748341932-f0206c09412b?w=1000&q=80&fm=jpg', 'Bulbul Ahmed', '9rPam0CAYgM'),
+  U('w-saree-violet', 'traditional', 'Violet Paisley Silk Saree', 'Soft silk, all-over paisley, pink border', 'Violet', '#4b2c86', 1899, 13900, [], 'Soft silk', 'https://images.unsplash.com/photo-1610189025857-f42fe6e8dd91?w=1000&q=80&fm=jpg', 'Bulbul Ahmed', 'AZz_MHYNzFA'),
+  U('w-saree-ranipink', 'wedding', 'Rani Pink Bridal Silk', 'Pure silk, gold zari checks, magenta blouse', 'Rani pink', '#d6336c', 3499, 29500, ['bridal'], 'Kanjivaram', 'https://images.unsplash.com/photo-1619516388835-2b60acc4049e?w=1000&q=80&fm=jpg', 'Sabesh Photography', 'rjgFxE3eARQ'),
+  U('w-saree-antique', 'wedding', 'Antique Gold Tissue Silk', 'Tissue silk, embroidered red blouse', 'Antique gold', '#b38a3c', 2799, 21500, [], 'Tissue', 'https://images.unsplash.com/photo-1716504628105-bd76d91e85f2?w=1000&q=80&fm=jpg', 'Ricky Shirke', 'UwgRBZQjs3U'),
+  U('w-saree-dove', 'traditional', 'Dove Grey Mysore Silk', 'Mysore crepe silk, mustard zari border', 'Dove grey', '#a9a8a2', 1799, 12900, ['new'], 'Mysore silk', 'https://images.unsplash.com/photo-1615555896813-401d84a0d737?w=1000&q=80&fm=jpg', 'Sabesh Photography', 'TPwHjQy21O4'),
+  U('w-saree-redgold', 'wedding', 'Red and Gold Banarasi', 'Katan silk, gold brocade, red blouse', 'Red', '#b3181f', 3199, 26500, ['bridal'], 'Banarasi', 'https://images.unsplash.com/photo-1705164454907-a04fe248f675?w=1000&q=80&fm=jpg', 'Debojyoti Dutta', 'eh_f52tFs5k'),
+  U('w-saree-navyred', 'traditional', 'Navy Banarasi, Red Border', 'Banarasi silk, red and gold border', 'Navy', '#232a5c', 2299, 17500, [], 'Banarasi', 'https://images.unsplash.com/photo-1609748513078-9ff6232781c5?w=1000&q=80&fm=jpg', 'Bulbul Ahmed', '8yawVKD8xf4'),
   P('w-saree-patola', 'saree', 'wedding', 'Patan Double Ikat Patola', 'Silk double ikat, elephant and flower motifs', 'Red and green', '#9e2328', 4499, 42000, ['bridal'], 'Patola'),
-  P('w-saree-halfsaree', 'saree', 'traditional', 'Rani Pink Half Saree', 'Silk langa, mustard voni, zari border', 'Rani pink', '#c92c72', 2499, 17800, ['new'], 'Half saree'),
-  P('w-saree-kota', 'saree', 'casual', 'Mint Kota Doria', 'Cotton Kota, zari checks, gota border', 'Mint', '#bfe0cc', 999, 5900, [], 'Kota'),
   P('w-lehenga-ivory', 'lehenga', 'wedding', 'Ivory Chikankari Lehenga', 'Georgette chikankari, mirror work, pastel dupatta', 'Ivory', '#efe7d6', 5999, 44000, ['new']),
   P('w-lehenga-emerald', 'lehenga', 'wedding', 'Emerald Velvet Zardozi Lehenga', 'Velvet, antique zardozi, tissue dupatta', 'Emerald', '#155a43', 6999, 52000, ['bridal']),
   P('w-lehenga-peach', 'lehenga', 'party', 'Peach Pearl Organza Lehenga', 'Organza florals, pearl embellishment', 'Peach', '#f3c1a6', 4499, 31000),

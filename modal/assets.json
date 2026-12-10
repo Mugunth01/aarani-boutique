@@ -14,13 +14,6 @@
   "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing an emerald green Kanjivaram silk saree with gold peacock zari border, mustard blouse. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
  },
  {
-  "name": "w-saree-rani",
-  "w": 896,
-  "h": 1344,
-  "seed": 913,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a rani pink Banarasi silk saree with silver zari buttis and border, draped pallu over the shoulder. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
   "name": "w-saree-navy",
   "w": 896,
   "h": 1344,
@@ -364,13 +357,6 @@
   "prompt": "Studio product photograph of a emerald green Kanjivaram silk saree with gold peacock zari border, mustard blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
  },
  {
-  "name": "hanger-w-saree-rani",
-  "w": 896,
-  "h": 1344,
-  "seed": 513,
-  "prompt": "Studio product photograph of a rani pink Banarasi silk saree with silver zari buttis and border, draped pallu over the shoulder displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
   "name": "hanger-w-saree-navy",
   "w": 896,
   "h": 1344,
@@ -588,20 +574,6 @@
   "prompt": "Interior of a luxury menswear tailoring dressing studio, empty with no people. Dark walnut panelled walls, a tall full-length mirror in a slim brass frame, sherwanis, bandhgalas and suits hanging on a brass rail, warm spotlights from the ceiling, a cognac leather armchair, herringbone oak floor, moody premium lighting, photorealistic interior photography, centre of the room clear"
  },
  {
-  "name": "w-saree-mango",
-  "w": 896,
-  "h": 1344,
-  "seed": 961,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a mango yellow Kanjivaram silk saree with a contrast magenta pallu, large gold zari mango paisley motifs and a korvai border. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-mango",
-  "w": 896,
-  "h": 1344,
-  "seed": 561,
-  "prompt": "Studio product photograph of a mango yellow Kanjivaram silk saree with a contrast magenta pallu, large gold zari mango paisley motifs and a korvai border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
   "name": "w-saree-temple",
   "w": 896,
   "h": 1344,
@@ -644,34 +616,6 @@
   "prompt": "Studio product photograph of a blush pink sheer organza saree with hand-painted floral motifs, a scalloped embroidered border and a sequinned blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
  },
  {
-  "name": "w-saree-ikat",
-  "w": 896,
-  "h": 1344,
-  "seed": 965,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing an indigo and white Pochampally ikat silk saree with a geometric ikat pattern and a red border. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-ikat",
-  "w": 896,
-  "h": 1344,
-  "seed": 565,
-  "prompt": "Studio product photograph of an indigo and white Pochampally ikat silk saree with a geometric ikat pattern and a red border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-paithani",
-  "w": 896,
-  "h": 1344,
-  "seed": 966,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a purple Paithani silk saree with woven peacock and lotus motifs on a gold pallu and a green border. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-paithani",
-  "w": 896,
-  "h": 1344,
-  "seed": 566,
-  "prompt": "Studio product photograph of a purple Paithani silk saree with woven peacock and lotus motifs on a gold pallu and a green border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
   "name": "w-saree-bandhani",
   "w": 896,
   "h": 1344,
@@ -684,34 +628,6 @@
   "h": 1344,
   "seed": 567,
   "prompt": "Studio product photograph of a red and yellow Gujarati bandhani tie-dye georgette saree with a gota lace border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-chikankari",
-  "w": 896,
-  "h": 1344,
-  "seed": 968,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing an ivory georgette saree with all-over Lucknowi chikankari white thread embroidery and mukaish sparkle. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-chikankari",
-  "w": 896,
-  "h": 1344,
-  "seed": 568,
-  "prompt": "Studio product photograph of an ivory georgette saree with all-over Lucknowi chikankari white thread embroidery and mukaish sparkle displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-mysore",
-  "w": 896,
-  "h": 1344,
-  "seed": 969,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a lime green pure Mysore crepe silk saree with a thin gold zari border, minimal and elegant. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-mysore",
-  "w": 896,
-  "h": 1344,
-  "seed": 569,
-  "prompt": "Studio product photograph of a lime green pure Mysore crepe silk saree with a thin gold zari border, minimal and elegant displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
  },
  {
   "name": "w-saree-sequin",
@@ -728,20 +644,6 @@
   "prompt": "Studio product photograph of a midnight black georgette party saree covered in shimmering sequins with a sequinned strappy blouse displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
  },
  {
-  "name": "w-saree-tussar",
-  "w": 896,
-  "h": 1344,
-  "seed": 971,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a natural beige Tussar silk saree with hand-painted Madhubani motifs in rust and black. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-tussar",
-  "w": 896,
-  "h": 1344,
-  "seed": 571,
-  "prompt": "Studio product photograph of a natural beige Tussar silk saree with hand-painted Madhubani motifs in rust and black displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
   "name": "w-saree-patola",
   "w": 896,
   "h": 1344,
@@ -754,34 +656,6 @@
   "h": 1344,
   "seed": 572,
   "prompt": "Studio product photograph of a Patan double ikat Patola silk saree in red, green and black with elephant and flower motifs displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-halfsaree",
-  "w": 896,
-  "h": 1344,
-  "seed": 973,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a South Indian half saree (langa voni) with a rani pink silk skirt, a mustard silk voni drape and a gold zari border. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-halfsaree",
-  "w": 896,
-  "h": 1344,
-  "seed": 573,
-  "prompt": "Studio product photograph of a South Indian half saree (langa voni) with a rani pink silk skirt, a mustard silk voni drape and a gold zari border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-kota",
-  "w": 896,
-  "h": 1344,
-  "seed": 974,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a pastel mint Kota doria cotton saree with small gold zari checks and a gota border. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens"
- },
- {
-  "name": "hanger-w-saree-kota",
-  "w": 896,
-  "h": 1344,
-  "seed": 574,
-  "prompt": "Studio product photograph of a pastel mint Kota doria cotton saree with small gold zari checks and a gota border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
  },
  {
   "name": "w-lehenga-ivory",
@@ -992,89 +866,5 @@
   "h": 1344,
   "seed": 590,
   "prompt": "Studio product photograph of a navy knit polo shirt with beige trousers and brown loafers displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-arani",
-  "w": 896,
-  "h": 1344,
-  "seed": 161,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a magenta Arani silk wedding saree with a broad mustard gold zari border and small gold buttas. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens, bridal gold temple jewellery"
- },
- {
-  "name": "hanger-w-saree-arani",
-  "w": 896,
-  "h": 1344,
-  "seed": 661,
-  "prompt": "Studio product photograph of a magenta Arani silk wedding saree with a broad mustard gold zari border and small gold buttas displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-korvai",
-  "w": 896,
-  "h": 1344,
-  "seed": 162,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a parrot green Kanjivaram wedding silk saree with a contrast rani pink korvai border, rettai pettu double border and gold zari annam swan motifs. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens, bridal gold temple jewellery"
- },
- {
-  "name": "hanger-w-saree-korvai",
-  "w": 896,
-  "h": 1344,
-  "seed": 662,
-  "prompt": "Studio product photograph of a parrot green Kanjivaram wedding silk saree with a contrast rani pink korvai border, rettai pettu double border and gold zari annam swan motifs displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-tissue",
-  "w": 896,
-  "h": 1344,
-  "seed": 163,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a gold tissue Kanjivaram muhurtham saree with a maroon border and shimmering gold body. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens, bridal gold temple jewellery"
- },
- {
-  "name": "hanger-w-saree-tissue",
-  "w": 896,
-  "h": 1344,
-  "seed": 663,
-  "prompt": "Studio product photograph of a gold tissue Kanjivaram muhurtham saree with a maroon border and shimmering gold body displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-softsilk",
-  "w": 896,
-  "h": 1344,
-  "seed": 164,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a pastel lavender soft silk wedding saree with a silver zari border and small silver motifs. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens, bridal gold temple jewellery"
- },
- {
-  "name": "hanger-w-saree-softsilk",
-  "w": 896,
-  "h": 1344,
-  "seed": 664,
-  "prompt": "Studio product photograph of a pastel lavender soft silk wedding saree with a silver zari border and small silver motifs displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-kora",
-  "w": 896,
-  "h": 1344,
-  "seed": 165,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a peach Kora organza bridal saree with gold zari floral vines and a heavy embroidered border. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens, bridal gold temple jewellery"
- },
- {
-  "name": "hanger-w-saree-kora",
-  "w": 896,
-  "h": 1344,
-  "seed": 665,
-  "prompt": "Studio product photograph of a peach Kora organza bridal saree with gold zari floral vines and a heavy embroidered border displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
- },
- {
-  "name": "w-saree-banarasired",
-  "w": 896,
-  "h": 1344,
-  "seed": 166,
-  "prompt": "Full-length studio fashion photograph of a beautiful Indian woman fashion model with natural brown skin standing facing the camera, wearing a deep red Banarasi bridal tissue silk saree with dense gold zari shikargah motifs and a heavy gold pallu. She wears a matching elbow-length sleeve silk blouse that fully covers the shoulders, saree draped traditionally and modestly with the pallu over the left shoulder. Entire body visible from head to feet with space above the head, relaxed natural pose, arms slightly away from the body, warm ivory seamless studio backdrop, soft diffused lighting, crisp fabric texture and embroidery detail, high-end Indian designer catalogue photography, photorealistic, 85mm lens, bridal gold temple jewellery"
- },
- {
-  "name": "hanger-w-saree-banarasired",
-  "w": 896,
-  "h": 1344,
-  "seed": 666,
-  "prompt": "Studio product photograph of a deep red Banarasi bridal tissue silk saree with dense gold zari shikargah motifs and a heavy gold pallu displayed on a dark walnut wooden hanger with a curved brass hook, the complete garment hanging naturally and fully visible from hook to hem, no person, no mannequin, no body, plain warm ivory seamless background, soft even light, subtle shadow, high-end Indian boutique catalogue photography, photorealistic, crisp fabric and embroidery detail"
  }
 ]
