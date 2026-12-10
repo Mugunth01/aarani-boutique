@@ -554,7 +554,8 @@ VIEWS.lab = {
             <label>Garment photo is<select id="sKind"><option value="model">Worn by a model</option><option value="flat-lay">Laid flat or on a hanger</option></select></label>
           </div>
           <label class="rng">Quality steps <b id="vSteps">30</b><input type="range" id="sSteps" min="10" max="60" step="5" value="30"><small>20 fast · 30 balanced · 50 best detail</small></label>
-          <label class="rng">Garment strength <b id="vGuid">1.5</b><input type="range" id="sGuid" min="1" max="3" step="0.1" value="1.5"><small>How closely it copies the garment. 1.5 is the maker's default.</small></label>
+          <label class="rng">Garment strength <b id="vGuid">1.5</b><input type="range" id="sGuid" min="1" max="3" step="0.1" value="1.5"><small>How closely it copies the garment. 1.5 is the maker's default; higher looks shinier.</small></label>
+          <label class="rng">Finish <b id="vSkip">Balanced</b><input type="range" id="sSkip" min="0" max="10" step="1" value="1"><small>Slide right for a more natural, less glossy fabric look.</small></label>
           <div class="frow">
             <label>Variations at once<select id="sN"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
             <label>Seed<span class="seed"><input id="sSeed" type="number" value="42"><button class="btn line small" id="rnd" type="button">Random</button></span></label>
@@ -590,12 +591,13 @@ VIEWS.lab = {
       const pp = e.target.closest('[data-pick-person]'); if (pp) return setImg('person', pp.dataset.pickPerson, pp.title);
       const pg = e.target.closest('[data-pick-garment]'); if (pg) { $('#sCat').value = pg.dataset.cat; return setImg('garment', pg.dataset.pickGarment, pg.title); }
       const rt = e.target.closest('[data-rate]'); if (rt) { const run = LAB.runs.find(x => x.id === rt.dataset.id); const v = run.rating === rt.dataset.rate ? null : rt.dataset.rate; try { await patch('lab_runs', run.id, { rating: v }); run.rating = v; drawHist(); drawLast(); } catch (x) { toast(x.message, 1); } return; }
-      const re = e.target.closest('[data-reuse]'); if (re) { const run = LAB.runs.find(x => x.id === re.dataset.reuse); const s = run.settings; $('#sCat').value = s.category; $('#sKind').value = s.garment_photo_type; $('#sSteps').value = s.steps; $('#sGuid').value = s.guidance; $('#sN').value = s.samples; $('#sSeed').value = s.seed; $('#sFree').checked = s.segmentation_free; syncVals(); await Promise.all([setImg('person', run.person_url), setImg('garment', run.garment_url)]); scrollTo({ top: 0, behavior: 'smooth' }); toast('Loaded that test. Change a setting and run it again.'); }
+      const re = e.target.closest('[data-reuse]'); if (re) { const run = LAB.runs.find(x => x.id === re.dataset.reuse); const s = run.settings; $('#sCat').value = s.category; $('#sKind').value = s.garment_photo_type; $('#sSteps').value = s.steps; $('#sGuid').value = s.guidance; $('#sN').value = s.samples; $('#sSeed').value = s.seed; $('#sFree').checked = s.segmentation_free; $('#sSkip').value = s.skip_cfg ?? 1; syncVals(); await Promise.all([setImg('person', run.person_url), setImg('garment', run.garment_url)]); scrollTo({ top: 0, behavior: 'smooth' }); toast('Loaded that test. Change a setting and run it again.'); }
     };
     $('#view').onchange = e => { const f = e.target.closest('[data-file]'); if (f && f.files[0]) setImg(f.dataset.file, f.files[0], f.files[0].name); };
     $$('[data-drop]').forEach(d => { d.ondragover = e => { e.preventDefault(); d.classList.add('over'); }; d.ondragleave = () => d.classList.remove('over'); d.ondrop = e => { e.preventDefault(); d.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) setImg(d.dataset.drop, f, f.name); }; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); d.click(); } }; });
-    const syncVals = () => { $('#vSteps').textContent = $('#sSteps').value; $('#vGuid').textContent = (+$('#sGuid').value).toFixed(1); est(); };
-    ['#sSteps', '#sGuid', '#sN'].forEach(s => $(s).oninput = syncVals);
+    const finishName = v => v <= 0 ? 'Glossy' : v <= 2 ? 'Balanced' : v <= 5 ? 'Natural' : 'Matte';
+    const syncVals = () => { $('#vSteps').textContent = $('#sSteps').value; $('#vGuid').textContent = (+$('#sGuid').value).toFixed(1); $('#vSkip').textContent = finishName(+$('#sSkip').value); est(); };
+    ['#sSteps', '#sGuid', '#sN', '#sSkip'].forEach(s => $(s).oninput = syncVals);
     $('#rnd').onclick = () => { $('#sSeed').value = Math.floor(Math.random() * 99999); };
     $('#wake').onclick = async () => { const b = $('#wake'); b.disabled = true; setGpu(false, 'Starting…'); const t0 = Date.now();
       try { const j = await labCall('?warm=1'); session += j.cost_usd; $('#cSess').textContent = usd(session); gpuOn(); toast(`GPU ready in ${Math.round((Date.now() - t0) / 1000)} s`); }
@@ -604,14 +606,14 @@ VIEWS.lab = {
       const m = $('#labMsg'), b = $('#runLab'); LAB.busy = true; ready(); b.textContent = 'Running…'; m.className = 'msg';
       const t0 = Date.now(), tick = setInterval(() => { m.textContent = `Working on the H100… ${Math.round((Date.now() - t0) / 1000)} s`; }, 500);
       try {
-        const run = await labCall('', { person_b64: LAB.person.b64, garment_b64: LAB.garment.b64, settings: { category: $('#sCat').value, garment_photo_type: $('#sKind').value, steps: +$('#sSteps').value, guidance: +$('#sGuid').value, samples: +$('#sN').value, seed: +$('#sSeed').value, segmentation_free: $('#sFree').checked } });
+        const run = await labCall('', { person_b64: LAB.person.b64, garment_b64: LAB.garment.b64, settings: { category: $('#sCat').value, garment_photo_type: $('#sKind').value, steps: +$('#sSteps').value, guidance: +$('#sGuid').value, samples: +$('#sN').value, seed: +$('#sSeed').value, segmentation_free: $('#sFree').checked, skip_cfg: +$('#sSkip').value } });
         LAB.runs.unshift(run); session += +run.cost_usd; $('#cSess').textContent = usd(session); gpuOn();
         m.textContent = `Done in ${Math.round(run.wall_seconds)} s (model ${run.seconds} s${run.cold_seconds ? `, start-up ${run.cold_seconds} s` : ''}), ${usd(run.cost_usd)}.`;
         drawLast(); drawHist(); totals();
       } catch (x) { m.className = 'msg bad'; m.textContent = x.message; }
       finally { clearInterval(tick); LAB.busy = false; b.textContent = 'Run test'; ready(); }
     };
-    const setLine = s => `${s.steps} steps · strength ${(+s.guidance).toFixed(1)} · seed ${s.seed} · ${s.category === 'one-pieces' ? 'full outfit' : s.category === 'tops' ? 'top' : 'bottom'} · ${s.segmentation_free ? 'maskless' : 'masked'}`;
+    const setLine = s => `${s.steps} steps · strength ${(+s.guidance).toFixed(1)} · ${finishName(s.skip_cfg ?? 1).toLowerCase()} finish · seed ${s.seed} · ${s.category === 'one-pieces' ? 'full outfit' : s.category === 'tops' ? 'top' : 'bottom'} · ${s.segmentation_free ? 'maskless' : 'masked'}`;
     const rateBtns = r => `<span class="rate"><button data-rate="good" data-id="${r.id}" aria-pressed="${r.rating === 'good'}">Good</button><button data-rate="bad" data-id="${r.id}" aria-pressed="${r.rating === 'bad'}">Bad</button></span>`;
     function drawLast() {
       const r = LAB.runs[0]; if (!r) return;

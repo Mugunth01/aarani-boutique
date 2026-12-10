@@ -9,7 +9,7 @@ Cost guard
 
 Deployed by .github/workflows/deploy-lab.yml, which registers the URL with the Supabase `lab` function.
 
-POST /run  {key, person_b64, garment_b64, category, garment_photo_type, steps, guidance, seed, samples, segmentation_free}
+POST /run  {key, person_b64, garment_b64, category, garment_photo_type, steps, guidance, seed, samples, segmentation_free, skip_cfg}
            -> {images: [png base64], seconds, cold_seconds, gpu}
 GET  /warm -> {ok, cold_seconds}
 """
@@ -88,6 +88,8 @@ class Lab:
             guidance = max(1.0, min(3.0, float(b.get("guidance") or 1.5)))
             samples = max(1, min(4, int(b.get("samples") or 1)))
             seed = int(b.get("seed") or 42)
+            # skipping guidance on the last N steps tones down over-saturated, glossy-looking fabric
+            skip = max(0, min(15, int(b.get("skip_cfg") if b.get("skip_cfg") is not None else 1)))
             try:
                 person, garment = img(b["person_b64"]), img(b["garment_b64"])
             except Exception as e:
@@ -95,6 +97,7 @@ class Lab:
             t0 = time.time()
             out = self.pipe(person_image=person, garment_image=garment, category=cat, garment_photo_type=kind,
                             num_samples=samples, num_timesteps=steps, guidance_scale=guidance, seed=seed,
+                            skip_cfg_last_n_steps=min(skip, steps - 1),
                             segmentation_free=bool(b.get("segmentation_free", True)))
             secs = round(time.time() - t0, 1)
             if not self.cached:

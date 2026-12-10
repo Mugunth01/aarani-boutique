@@ -82,6 +82,7 @@ Deno.serve(async (req) => {
       seed: Math.round(+s.seed || 42),
       samples: Math.max(1, Math.min(4, Math.round(+s.samples || 1))),
       segmentation_free: s.segmentation_free !== false,
+      skip_cfg: Math.max(0, Math.min(15, Math.round(s.skip_cfg ?? 1))),
     };
     const t0 = Date.now();
     const r = await fetch(`${c.lab_url}/run`, {
