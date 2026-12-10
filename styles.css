@@ -559,7 +559,7 @@ details p { color: var(--ink-60); font-size: 14px; margin: 12px 0 0; }
   .brand .b1 { font-size: 26px; } .brand .b2 { font-size: 17px; }
   .runway { height: 92svh; min-height: 560px; }
   .scene::after { background: linear-gradient(0deg, rgba(18, 12, 9, .9) 0%, rgba(18, 12, 9, .45) 42%, rgba(18, 12, 9, 0) 65%); }
-  .scene img, .scene video { object-position: 50% 30%; }
+  .scene img, .scene video { object-position: var(--fx, 50%) 30%; }
   .rw-copy { left: 20px; right: 20px; bottom: 132px; }
   .rw-copy h1 { font-size: 54px; }
   .rw-copy p.line { font-size: 15px; margin: 12px 0 18px; }

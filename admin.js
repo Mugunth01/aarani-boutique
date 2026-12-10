@@ -89,13 +89,12 @@ const HINTS = {
   product: 'Product photo: portrait 2:3, at least 1200 × 1800 px. JPG or WebP, under 5 MB. Full outfit visible, plain background.',
   productVideo: 'Product video (optional): vertical 9:16, 1080 × 1920 px. MP4 (H.264), 6 to 20 seconds, under 40 MB.',
   bannerImg: 'Banner poster: landscape 16:9, 1920 × 1080 px. JPG or WebP, under 5 MB. Shown before the video plays.',
-  bannerVideo: 'Runway video (desktop): landscape 16:9, 1920 × 1080 px. MP4 (H.264), 8 to 15 seconds, no sound needed, under 40 MB.',
-  bannerVideoM: 'Runway video (phones, optional): 16:9, 1280 × 720 px. MP4, under 15 MB. Leave empty to use the desktop video.',
+  bannerVideo: 'One walking video for every screen: landscape 16:9, 1920 × 1080 px, MP4 (H.264), 8 to 15 seconds, no sound, under 40 MB. Phones show a tall slice of it, chosen with the focus slider below, so keep the models walking through the centre third of the frame.',
   reelVideo: 'Reel video: vertical 9:16, 1080 × 1920 px. MP4 (H.264), up to 60 seconds, under 50 MB.',
   reelPoster: 'Reel cover: vertical 9:16, 1080 × 1920 px. JPG or WebP, under 3 MB.',
   offerImg: 'Offer image (optional): portrait 4:5, 1200 × 1500 px. JPG or WebP, under 3 MB.',
 };
-const RATIO = { product: [2, 3], productVideo: [9, 16], bannerImg: [16, 9], bannerVideo: [16, 9], bannerVideoM: [16, 9], reelVideo: [9, 16], reelPoster: [9, 16], offerImg: [4, 5] };
+const RATIO = { product: [2, 3], productVideo: [9, 16], bannerImg: [16, 9], bannerVideo: [16, 9], reelVideo: [9, 16], reelPoster: [9, 16], offerImg: [4, 5] };
 const MAXMB = { image: 5, video: 50 };
 function openModal(title, html, foot) {
   $('#mTitle').textContent = title; $('#mBody').innerHTML = html; $('#mFoot').innerHTML = foot || '';
@@ -112,6 +111,9 @@ function fieldHTML(f, v) {
   if (f.t === 'bool') return `<label class="sw"><input type="checkbox" name="${f.k}" ${v ?? f.def ? 'checked' : ''}><span></span>${esc(f.l)}</label>`;
   if (f.t === 'textarea') return `<label for="${id}">${esc(f.l)}${note}<textarea id="${id}" name="${f.k}" rows="${f.rows || 3}" ${req} maxlength="${f.max || 800}">${esc(v ?? '')}</textarea></label>`;
   if (f.t === 'select') return `<label for="${id}">${esc(f.l)}${note}<select id="${id}" name="${f.k}" ${req}>${(f.k === 'product_id' ? [['', 'None'], ...PRODS.map(p => [p.id, p.name])] : f.opts).map(([a, b]) => `<option value="${esc(a)}" ${String(v ?? f.def ?? '') === String(a) ? 'selected' : ''}>${esc(b)}</option>`).join('')}</select></label>`;
+  if (f.t === 'focus') return `<div class="focus-f"><span class="lbl">${esc(f.l)}</span><p class="ratio-hint">Phones are tall, so they show only a slice of the video. Drag the slider until the models sit inside the bright box.</p>
+    <div class="focus-prev" id="focusPrev" style="--fx:${v ?? 50}"><div class="fp-media"></div><i class="fp-win"></i></div>
+    <input type="range" name="${f.k}" min="0" max="100" value="${v ?? 50}" aria-label="Phone focus, left to right"><div class="fp-ends"><span>Left</span><span>Centre</span><span>Right</span></div></div>`;
   if (f.t === 'products') return `<fieldset class="pick"><legend>${esc(f.l)}</legend>${note}<div class="pick-list">${PRODS.map(p => `<label title="${esc(p.name)}"><input type="checkbox" name="${f.k}" value="${esc(p.id)}" ${(v || []).includes(p.id) ? 'checked' : ''}><img src="${esc(IMGU(p.img))}" alt=""><span>${esc(p.name)}</span></label>`).join('')}</div></fieldset>`;
   if (f.t === 'media') {
     const isV = f.kind === 'video';
@@ -132,6 +134,7 @@ function readForm(fields) {
   const f = $('#mform'), out = {};
   for (const x of flat(fields)) {
     if (x.t === 'bool') out[x.k] = f.elements[x.k].checked;
+    else if (x.t === 'focus') out[x.k] = Math.round(+f.elements[x.k].value);
     else if (x.t === 'products') out[x.k] = $$(`input[name="${x.k}"]:checked`, f).map(i => i.value);
     else if (x.t === 'tags') out[x.k] = f.elements[x.k].value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
     else {
@@ -147,7 +150,7 @@ document.addEventListener('change', async e => {
   const inp = e.target; if (!(inp.type === 'file' && inp.closest('.media-f'))) return;
   const box = inp.closest('.media-f'), file = inp.files[0]; if (!file) return;
   const kind = box.dataset.kind, hint = box.dataset.hint, [rw, rh] = RATIO[hint], chk = $('.media-check', box), prev = $('.media-prev', box);
-  const mb = file.size / 1048576, max = kind === 'video' ? (hint === 'bannerVideoM' ? 15 : hint === 'reelVideo' ? 50 : 40) : MAXMB.image;
+  const mb = file.size / 1048576, max = kind === 'video' ? (hint === 'reelVideo' ? 50 : 40) : MAXMB.image;
   if (mb > max) { chk.className = 'media-check bad'; chk.textContent = `This file is ${mb.toFixed(1)} MB. Keep it under ${max} MB.`; inp.value = ''; return; }
   const url = URL.createObjectURL(file);
   const dims = await new Promise(res => {
@@ -163,6 +166,18 @@ document.addEventListener('change', async e => {
   catch (x) { chk.className = 'media-check bad'; chk.textContent = x.message; }
   finally { box.classList.remove('busy'); }
 });
+
+/* the phone-crop preview follows the slider and whichever video or poster is in the form */
+function syncFocus() {
+  const fp = $('#focusPrev'); if (!fp) return;
+  const f = $('#mform'), vid = f.elements.video?.value, img = f.elements.img?.value, box = $('.fp-media', fp);
+  const want = vid ? `<video src="${esc(IMGU(vid))}" muted playsinline autoplay loop></video>` : img ? `<img src="${esc(IMGU(img))}" alt="">` : '';
+  if (box.dataset.src !== (vid || img || '')) { box.innerHTML = want; box.dataset.src = vid || img || ''; }
+  fp.style.setProperty('--fx', f.elements.focus_x.value);
+}
+document.addEventListener('input', e => { if (e.target.closest('#mform')) syncFocus(); });
+new MutationObserver(() => syncFocus()).observe(document.getElementById('mBody'), { childList: true });
+setInterval(syncFocus, 1500);   // picks up a finished upload, whose URL is set by script
 
 /* ---------- data caches ---------- */
 let PRODS = [], ORDERS = null, CUSTS = null;
@@ -446,10 +461,13 @@ VIEWS.banners = {
   render: crud({ table: 'banners', title: 'banner', addLabel: 'Post a banner', filters: ['active', 'q'],
     fields: [{ row: [{ k: 'collection', l: 'Collection', t: 'select', opts: Object.entries(COLS).map(([k, v]) => [k, v.short || k]), req: 1 }, { k: 'name', l: 'Short name', req: 1, max: 30, ph: 'Wedding' }] },
       { k: 'title', l: 'Headline (two lines, comma separated)', t: 'tags', note: 'For example: Wedding, Elegance' }, { k: 'line', l: 'Sentence under the headline', t: 'textarea', rows: 2, nullable: false }, { k: 'cta', l: 'Button text', nullable: false, def: 'Explore the edit' },
-      { k: 'img', l: 'Poster image', t: 'media', kind: 'image', hint: 'bannerImg' }, { k: 'video', l: 'Walking video, desktop', t: 'media', kind: 'video', hint: 'bannerVideo' }, { k: 'video_m', l: 'Walking video, phones', t: 'media', kind: 'video', hint: 'bannerVideoM' },
+      { k: 'img', l: 'Poster image', t: 'media', kind: 'image', hint: 'bannerImg' }, { k: 'video', l: 'Walking video (one file for desktop and phones)', t: 'media', kind: 'video', hint: 'bannerVideo' },
+      { k: 'focus_x', l: 'What phones show', t: 'focus' },
       { k: 'worn', l: 'Pieces worn in the video (shown as links)', t: 'products' }, { k: 'active', l: 'Live on the shop', t: 'bool', def: true }],
     defaults: { collection: 'wedding', active: true, cta: 'Explore the edit' },
-    beforeSave: row => { row.title = (row.title || []).map(s => s.replace(/^./, c => c.toUpperCase())).slice(0, 2); if (!row.img && !row.video) throw new Error('Add a poster image or a video.'); return row; },
+    beforeSave: (row, r) => { row.title = (row.title || []).map(s => s.replace(/^./, c => c.toUpperCase())).slice(0, 2); if (!row.img && !row.video) throw new Error('Add a poster image or a video.');
+      if (!r || row.video !== r.video) row.video_m = null;   // a new video replaces any old phone-only copy: phones crop the same file
+      return row; },
     filter: b => (!F.active || String(+b.active) === F.active) && matchQ(`${b.name} ${b.line}`),
     card: b => `<article class="card wide ${b.active ? '' : 'off'}"><div class="ph wide">${b.video ? `<video src="${esc(b.video)}" poster="${esc(IMGU(b.img))}" muted playsinline loop preload="none" onmouseenter="this.play()" onmouseleave="this.pause()"></video>` : `<img src="${esc(IMGU(b.img))}" alt="">`}</div><div class="cb"><p class="meta">${esc(COLS[b.collection]?.short || b.collection)} collection</p><h3>${esc((b.title || []).join(' '))}</h3><p class="desc">${esc(b.line || '')}</p><div class="cf">${moveBtns(b)}${liveBtn(b)}<button class="btn line small" data-edit="${b.id}">Edit</button></div></div></article>` })
 };

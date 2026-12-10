@@ -29,7 +29,7 @@
     }));
     if (prods.length) window.PRODUCTS = prods;
     const scenes = banners.filter(b => C[b.collection] && (b.img || b.video)).map(b => ({
-      id: b.collection, img: b.img || (window.RUNWAY.find(r => r.id === b.collection) || window.RUNWAY[0]).img, video: b.video, videoM: b.video_m,
+      id: b.collection, img: b.img || (window.RUNWAY.find(r => r.id === b.collection) || window.RUNWAY[0]).img, video: b.video, videoM: b.video_m, focusX: b.focus_x ?? 50,
       name: b.name, title: b.title && b.title.length ? b.title : [b.name, ''], line: b.line || '', cta: b.cta || 'Explore the edit',
       worn: (b.worn || []).filter(id => prods.some(p => p.id === id))
     }));
