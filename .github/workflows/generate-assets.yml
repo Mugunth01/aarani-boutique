@@ -1,0 +1,41 @@
+name: Generate site imagery (Modal)
+
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "gen_images.py or gen_videos.py"
+        default: "gen_images.py"
+      only:
+        description: "Comma-separated asset names (empty = all)"
+        default: ""
+      seed:
+        description: "Override seed (0 = keep)"
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install modal
+      - name: Generate on Modal
+        run: modal run "modal/${{ inputs.script }}" --only "${{ inputs.only }}" --seed "${{ inputs.seed }}"
+      - name: Commit generated assets
+        run: |
+          git config user.name "aarani-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add assets/gen
+          git commit -m "Generated imagery: ${{ inputs.script }} ${{ inputs.only }}" || echo "nothing new"
+          git pull --rebase -q origin main
+          git push origin HEAD:main
