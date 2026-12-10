@@ -119,7 +119,7 @@ window.RUNWAY = [
     line: 'Zardozi lehengas, Kanjivaram silks and hand-finished sherwanis, fitted to you in Mylapore.', cta: 'Explore the wedding edit', worn: ['m-sherwani-ivory', 'w-lehenga-maroon'] },
   { id: 'casual', img: 'hero-casual-2', video: 'assets/gen/hero-casual.mp4', name: 'Casual', title: ['Everyday', 'Ease'],
     line: 'Linen, chikankari and soft cotton sets for long Chennai days.', cta: 'Explore the casual edit', worn: ['m-casual-linen', 'w-kurta-sage'] },
-  { id: 'party', img: 'hero-party-1', video: 'assets/gen/hero-party.mp4', name: 'Party', title: ['After', 'Dark'],
+  { id: 'party', img: 'hero-party-2', video: 'assets/gen/hero-party-2.mp4', videoM: 'assets/gen/hero-party-2.mp4', name: 'Party', title: ['After', 'Dark'],
     line: 'Velvet tuxedos and sequin gowns, cut for the spotlight.', cta: 'Explore the party edit', worn: ['m-suit-tux', 'w-gown-emerald'] }
 ];
 
