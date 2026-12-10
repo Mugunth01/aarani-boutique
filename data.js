@@ -89,7 +89,6 @@ window.PRODUCTS = [
   P('m-sherwani-emerald', 'sherwani', 'wedding', 'Emerald Zardozi Sherwani', 'Raw silk, gold zardozi, safa included', 'Emerald', '#17583f', 5999, 41000, ['new']),
   P('m-sherwani-black', 'sherwani', 'wedding', 'Black Velvet Silver Sherwani', 'Velvet, silver thread embroidery', 'Black', '#16151a', 5499, 37500),
   P('m-kurta-maroon', 'kurta', 'traditional', 'Maroon Silk Kurta & Dhoti', 'Silk kurta, ivory dhoti pants', 'Maroon', '#6a1a28', 1499, 7900),
-  P('m-kurta-veshti', 'kurta', 'traditional', 'Silk Veshti & Angavastram Set', 'Silk veshti, zari border, silk shirt', 'White and gold', '#f3eee2', 1299, 6900, ['new']),
   P('m-suit-navy', 'suit', 'party', 'Navy Double-Breasted Suit', 'Wool blend, peak lapels', 'Navy', '#1d2a4a', 2999, 22000),
   P('m-suit-ivory', 'suit', 'party', 'Ivory Dinner Jacket', 'Ivory jacket, satin lapels, black trousers', 'Ivory', '#efe8da', 3299, 24500, ['new']),
   P('m-casual-denim', 'casual', 'casual', 'Denim Shirt & White Chinos', 'Chambray denim, cotton chinos', 'Denim blue', '#7aa0c8', 599, 3300),
