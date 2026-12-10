@@ -363,7 +363,7 @@ function card(p) {
   const st = stockNote(p), tag = st ? '' : p.tags.includes('new') ? 'New' : p.tags.includes('bestseller') ? 'Bestseller' : '';
   const sib = siblings(p).slice(0, 5);
   return `<article class="card rv" data-id="${p.id}">
-    <div class="ph" data-qv="${p.id}" role="button" tabindex="0" aria-label="Quick view ${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy">${tag ? `<span class="tag">${tag}</span>` : ''}${st ? `<span class="tag ${p.stock ? 'low' : 'out'}">${st}</span>` : ''}
+    <div class="ph" data-qv="${p.id}" role="button" tabindex="0" aria-label="Quick view ${esc(p.name)}"><img src="${IMG(p.img)}" alt="${esc(p.name)}" loading="lazy"${p.photo ? ' class="photo"' : ''}>${tag ? `<span class="tag">${tag}</span>` : ''}${st ? `<span class="tag ${p.stock ? 'low' : 'out'}">${st}</span>` : ''}
       <div class="hov"><div class="sz">${sizesFor(p).map(s => `<span>${s}</span>`).join('')}</div><button data-qv="${p.id}">${ICON.eye}Quick view</button><button class="dark" data-add="${p.id}">${ICON.bag}Add to bag</button></div></div>
     <button class="icon-btn wish" data-wish="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Save ${esc(p.name)}">${ICON.heart}</button>
     <div class="meta">${p.weave ? `<p class="wv">${esc(p.weave)} weave</p>` : ''}<h3><a href="#p-${p.id}" data-pid="${p.id}">${esc(p.name)}</a></h3><div class="pr">${inr(p.rent)} <small>rent · 3 days</small><small>· Buy ${inr(p.buy)}</small></div>
