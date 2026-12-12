@@ -13,6 +13,7 @@ POST /run  {key, person_b64, garment_b64, category, garment_photo_type, steps, g
             accessory, accessory_prompt}   accessory=true adds headwear from the garment photo in a second pass
            -> {images: [png base64], seconds, cold_seconds, gpu}
 GET  /warm -> {ok, cold_seconds}
+POST /tryon {key, person_b64, garment_url, category, accessory} -> PNG   (the shop's AI Studio, tuned settings)
 """
 import modal
 
@@ -48,7 +49,7 @@ GPU = "H100"
     secrets=[modal.Secret.from_name("aarani-tryon")],
     scaledown_window=60,   # off one minute after the last test
     timeout=600,
-    max_containers=1,      # never more than one H100
+    max_containers=1,      # never more than one H100 (lab and shop share it; requests queue)
 )
 class Lab:
     @modal.enter()
@@ -62,6 +63,8 @@ class Lab:
         self.reported = False
         self.cached = False
         self.editor = None   # loaded on first use only, so plain try-on tests start fast
+        import threading
+        self.lock = threading.Lock()
 
     def _editor(self):
         """Qwen-Image-Edit, with the 8-step Lightning LoRA when it loads (about 8x faster); weights are cached in the volume."""
@@ -224,14 +227,13 @@ class Lab:
 
         @api.get("/warm")
         def warm(accessory: int = 0):
+            # GET /warm from the shop wakes only the try-on model
             if accessory:
                 self._editor()
             return {"ok": True, "gpu": GPU, "cold_seconds": cold_once()}
 
-        @api.post("/run")
-        def run(b: dict):
-            if b.get("key") != key:
-                raise HTTPException(401, "bad key")
+        def generate(person, garment, b):
+            """One try-on (plus the optional headwear pass) with the lab's settings; one request at a time on the GPU."""
             cat = b.get("category") if b.get("category") in ("tops", "bottoms", "one-pieces") else "one-pieces"
             kind = b.get("garment_photo_type") if b.get("garment_photo_type") in ("model", "flat-lay") else "model"
             steps = max(10, min(60, int(b.get("steps") or 30)))
@@ -240,32 +242,40 @@ class Lab:
             seed = int(b.get("seed") or 42)
             # skipping guidance on the last N steps tones down over-saturated, glossy-looking fabric
             skip = max(0, min(15, int(b.get("skip_cfg") if b.get("skip_cfg") is not None else 1)))
+            with self.lock:
+                t0 = time.time()
+                out = self.pipe(person_image=person, garment_image=garment, category=cat, garment_photo_type=kind,
+                                num_samples=samples, num_timesteps=steps, guidance_scale=guidance, seed=seed,
+                                skip_cfg_last_n_steps=min(skip, steps - 1),
+                                segmentation_free=bool(b.get("segmentation_free", True)))
+                secs = round(time.time() - t0, 1)
+                results, acc_secs, acc_error = out.images, 0, None
+                if b.get("accessory"):
+                    t1 = time.time()
+                    prompt = str(b.get("accessory_prompt") or "").strip()[:400] or ACC_PROMPT
+                    try:
+                        results = self._accessorize(results, garment, prompt)
+                        if self.acc_errors:
+                            acc_error = "; ".join(self.acc_errors)[:300]
+                    except Exception as e:
+                        import traceback
+                        traceback.print_exc()
+                        acc_error = f"{type(e).__name__}: {e}"[:300]
+                    acc_secs = round(time.time() - t1, 1)
+                if not self.cached:
+                    cache.commit()
+                    self.cached = True
+            return results, secs, acc_secs, acc_error
+
+        @api.post("/run")
+        def run(b: dict):
+            if b.get("key") != key:
+                raise HTTPException(401, "bad key")
             try:
                 person, garment = img(b["person_b64"]), img(b["garment_b64"])
             except Exception as e:
                 raise HTTPException(400, f"could not read images: {e}")
-            t0 = time.time()
-            out = self.pipe(person_image=person, garment_image=garment, category=cat, garment_photo_type=kind,
-                            num_samples=samples, num_timesteps=steps, guidance_scale=guidance, seed=seed,
-                            skip_cfg_last_n_steps=min(skip, steps - 1),
-                            segmentation_free=bool(b.get("segmentation_free", True)))
-            secs = round(time.time() - t0, 1)
-            results, acc_secs, acc_error = out.images, 0, None
-            if b.get("accessory"):
-                t1 = time.time()
-                prompt = str(b.get("accessory_prompt") or "").strip()[:400] or ACC_PROMPT
-                try:
-                    results = self._accessorize(results, garment, prompt)
-                    if self.acc_errors:
-                        acc_error = "; ".join(self.acc_errors)[:300]
-                except Exception as e:
-                    import traceback
-                    traceback.print_exc()
-                    acc_error = f"{type(e).__name__}: {e}"[:300]
-                acc_secs = round(time.time() - t1, 1)
-            if not self.cached:
-                cache.commit()
-                self.cached = True
+            results, secs, acc_secs, acc_error = generate(person, garment, b)
             images = []
             for im in results:
                 buf = io.BytesIO()
@@ -273,6 +283,35 @@ class Lab:
                 images.append(base64.b64encode(buf.getvalue()).decode())
             return {"images": images, "seconds": round(secs + acc_secs, 1), "tryon_seconds": secs, "accessory_seconds": acc_secs, "accessory_error": acc_error,
                     "cold_seconds": cold_once(), "gpu": GPU}
+
+        # the shop's AI Studio: same interface as the old L4 app, with the settings tested in the lab
+        SHOP = {"steps": 30, "guidance": 1.5, "skip_cfg": 3, "seed": 42, "samples": 1, "segmentation_free": True, "garment_photo_type": "model"}
+        allowed = ("https://images.unsplash.com/", "https://plus.unsplash.com/", "https://dyebqusoqifnfdsbhrci.supabase.co/",
+                   "https://mugunth01.github.io/")
+
+        @api.post("/tryon")
+        def tryon(b: dict):
+            import requests
+            from fastapi import Response
+            if b.get("key") != key:
+                raise HTTPException(401, "bad key")
+            gurl = str(b.get("garment_url", ""))
+            if not gurl.startswith(allowed):
+                raise HTTPException(400, "garment host not allowed")
+            try:
+                person = img(b["person_b64"])
+                r = requests.get(gurl, timeout=30)
+                r.raise_for_status()
+                garment = Image.open(io.BytesIO(r.content)).convert("RGB")
+                garment.thumbnail((1024, 1536))
+            except Exception as e:
+                raise HTTPException(400, f"could not read images: {e}")
+            settings = {**SHOP, "category": b.get("category"), "accessory": bool(b.get("accessory"))}
+            results, secs, acc_secs, acc_error = generate(person, garment, settings)
+            buf = io.BytesIO()
+            results[0].save(buf, format="PNG")
+            return Response(buf.getvalue(), media_type="image/png",
+                            headers={"X-Seconds": f"{secs + acc_secs:.1f}", "X-Accessory": "skipped" if acc_error else ("added" if settings["accessory"] else "off")})
 
         return api
 
