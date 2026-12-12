@@ -5,7 +5,8 @@
 // POST ?register=1 {key, modal_url} -> saves the Modal URL (used by .github/workflows/deploy-ai.yml)
 // GET ?warm=1 -> wakes the Modal GPU so the next try-on is fast
 // Providers, in order:
-//   1. FASHN VTON v1.5 on our own Modal GPU, when app_config has modal_url + modal_key (Apache-2.0, full outfits)
+//   0. FASHN VTON v1.5 on the Modal H100 lab app (app_config.lab_url): tuned settings, safa pass for sherwanis
+//   1. FASHN VTON v1.5 on our own Modal L4 GPU, when app_config has modal_url + modal_key (Apache-2.0, full outfits)
 //   2. fal.ai Kling Kolors try-on when FAL_KEY is set
 //   3. the free IDM-VTON Hugging Face Space (daily GPU quota) - also the backup if Modal is unreachable
 // app_config: steps (AI steps, fewer = faster), backdrop (studio | original)
@@ -51,6 +52,29 @@ async function viaModal(url: string, key: string, person: Blob, garmentUrl: stri
     });
     if (!r.ok) throw new Error(`modal ${r.status}: ${(await r.text()).slice(0, 200)}`);
     return { bytes: new Uint8Array(await r.arrayBuffer()), gpu: Number(r.headers.get("x-seconds")) || 0 };
+  } finally { clearTimeout(timer); }
+}
+
+// The H100 model lab app (modal/fashn_lab.py): same FASHN VTON v1.5, tuned settings, optional headwear pass.
+// Used for shoppers too once registered (app_config.lab_url); the older L4 app stays as the fallback.
+async function viaLab(url: string, key: string, person: Blob, garmentUrl: string, category: string, headwear: boolean): Promise<{ bytes: Uint8Array; gpu: number }> {
+  const ctl = new AbortController();
+  const timer = setTimeout(() => ctl.abort(), 170000);
+  try {
+    const g = await fetch(garmentUrl, { signal: ctl.signal });
+    if (!g.ok) throw new Error(`garment ${g.status}`);
+    const r = await fetch(`${url.replace(/\/$/, "")}/run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, person_b64: b64(new Uint8Array(await person.arrayBuffer())), garment_b64: b64(new Uint8Array(await g.arrayBuffer())),
+        category, garment_photo_type: "model", steps: 30, guidance: 1.5, skip_cfg: 3, samples: 1, seed: Math.floor(Math.random() * 1e6),
+        segmentation_free: true, accessory: headwear }),
+      signal: ctl.signal,
+    });
+    if (!r.ok) throw new Error(`modal ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    const j = await r.json();
+    const bin = atob(j.images[0]);
+    return { bytes: Uint8Array.from(bin, (ch) => ch.charCodeAt(0)), gpu: Number(j.seconds) || 0 };
   } finally { clearTimeout(timer); }
 }
 
@@ -111,17 +135,29 @@ function friendly(e: unknown) {
   return m.slice(0, 240) || "Try-on failed.";
 }
 
-async function run(id: string, person: Blob, inputPath: string, garmentUrl: string, desc: string, category: string, backdrop: string) {
+async function run(id: string, person: Blob, inputPath: string, garmentUrl: string, desc: string, category: string, backdrop: string, headwear = false) {
   const started = Date.now();
   let gpu: number | null = null;
   const fal = Deno.env.get("FAL_KEY");
   const c = await config();
+  const lab = c.lab_url && c.modal_key;
   const modal = c.modal_url && c.modal_key;
-  let provider = modal ? "modal-fashn" : fal ? "fal-kolors" : "hf-idm-vton";
+  let provider = lab ? "modal-h100" : modal ? "modal-fashn" : fal ? "fal-kolors" : "hf-idm-vton";
+  let mime = "image/png";
   await sb.from("tryon_jobs").update({ status: "processing", provider }).eq("id", id);
   try {
     let bytes: Uint8Array | null = null;
-    if (modal) {
+    if (lab) {
+      try {
+        const m = await viaLab(c.lab_url, c.modal_key, person, garmentUrl, category, headwear);
+        bytes = m.bytes; gpu = m.gpu; mime = "image/jpeg";
+      } catch (e) {
+        console.error("h100 failed", id, e);
+        provider = "modal-fashn";
+        await sb.from("tryon_jobs").update({ provider }).eq("id", id);
+      }
+    }
+    if (!bytes && modal) {
       const t0 = Date.now();
       try {
         const m = await viaModal(c.modal_url, c.modal_key, person, garmentUrl, category, Number(c.steps) || 30, backdrop || c.backdrop || "studio");
@@ -142,8 +178,8 @@ async function run(id: string, person: Blob, inputPath: string, garmentUrl: stri
     } else {
       bytes = await viaHF(person, garmentUrl, desc);
     }
-    const outPath = `${id}.png`;
-    const up = await sb.storage.from("tryon-output").upload(outPath, bytes, { contentType: "image/png", upsert: true });
+    const outPath = `${id}.${mime === "image/jpeg" ? "jpg" : "png"}`;
+    const up = await sb.storage.from("tryon-output").upload(outPath, bytes, { contentType: mime, upsert: true });
     if (up.error) throw up.error;
     const { data } = sb.storage.from("tryon-output").getPublicUrl(outPath);
     await sb.from("tryon_jobs").update({ status: "done", result_url: data.publicUrl, gpu_seconds: gpu, total_seconds: (Date.now() - started) / 1000 }).eq("id", id);
@@ -164,8 +200,9 @@ Deno.serve(async (req) => {
       const id = new URL(req.url).searchParams.get("id") || "";
       if (new URL(req.url).searchParams.get("warm")) {
         const c = await config();
-        if (c.modal_url) EdgeRuntime.waitUntil(fetch(`${c.modal_url.replace(/\/$/, "")}/warm`).then((r) => r.text()).catch(() => {}));
-        return json({ ok: true, provider: c.modal_url ? "modal-fashn" : "free" });
+        const w = c.lab_url || c.modal_url;
+        if (w) EdgeRuntime.waitUntil(fetch(`${w.replace(/\/$/, "")}/warm`).then((r) => r.text()).catch(() => {}));
+        return json({ ok: true, provider: c.lab_url ? "modal-h100" : c.modal_url ? "modal-fashn" : "free" });
       }
       if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Missing id" }, 400);
       const { data } = await sb.from("tryon_jobs").select("id,status,result_url,error,provider").eq("id", id).maybeSingle();
@@ -226,7 +263,8 @@ Deno.serve(async (req) => {
     const up = await sb.storage.from("tryon-input").upload(inputPath, person, { contentType: ext === "jpg" ? "image/jpeg" : type });
     if (up.error) throw up.error;
     await sb.from("tryon_jobs").update({ person_path: inputPath }).eq("id", job.id);
-    EdgeRuntime.waitUntil(run(job.id, person, inputPath, garmentUrl, desc, category, backdrop));
+    // sherwanis are photographed with a safa: add it in a second pass so the look is complete
+    EdgeRuntime.waitUntil(run(job.id, person, inputPath, garmentUrl, desc, category, backdrop, /^m-sherwani/.test(productId)));
     return json({ id: job.id, status: "queued" }, 202);
   } catch (e) {
     console.error(e);

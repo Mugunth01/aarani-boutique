@@ -123,4 +123,4 @@ window.RUNWAY = [
     line: 'Velvet tuxedos and sequin gowns, cut for the spotlight.', cta: 'Explore the party edit', worn: ['m-suit-tux', 'w-gown-emerald'] }
 ];
 
-window.SHOP = { name: 'Aarani Boutique', phone: '919876543210', phoneShow: '+91 98765 43210', address: '12 Temple Car Street, Mylapore, Chennai 600004', hours: '10:00 am to 8:30 pm, every day' };
+window.SHOP = { name: 'Aarani Boutique', phone: '919360471562', phoneShow: '+91 93604 71562', email: 'contact@tefnotech.com', address: '12 Temple Car Street, Mylapore, Chennai 600004', hours: '10:00 am to 8:30 pm, every day' };

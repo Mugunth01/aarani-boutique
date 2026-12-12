@@ -110,6 +110,10 @@ class Lab:
         The reference is a close-up of the headwear in the garment photo, so the model copies the turban, not the face."""
         import torch
         pipe = self._editor()
+        import numpy as np
+        if not (np.asarray(self.pipe.hp_model.predict(garment)) == 9).any():
+            self.acc_errors = []                                      # the garment photo shows no headwear: nothing to add
+            return results
         ref_box = self._box(garment, [9, 1], 1.4, 0.9, 0.5)          # hat + face of the garment model
         ref = garment.crop(ref_box) if ref_box else garment
         out, errors = [], []

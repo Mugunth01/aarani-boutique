@@ -24,7 +24,7 @@
     const T = window.TYPES, C = window.COLLECTIONS;
     const prods = products.filter(p => T[p.type]).map(p => ({
       id: p.id, type: p.type, g: T[p.type].g, col: C[p.col] ? p.col : 'traditional', name: p.name, fabric: p.fabric || '', colour: p.colour || '',
-      hex: p.hex || '#c8b9a8', rent: p.rent, buy: p.buy, img: p.img, tags: p.tags || [], weave: p.weave || '', stock: p.stock,
+      hex: p.hex || '#c8b9a8', rent: p.rent, buy: p.buy, img: p.img, tags: p.tags || [], weave: p.weave || '', stock: p.stock, tryon: p.tryon !== false,
       photo: p.photo || /^https?:/.test(p.img), credit: p.credit, video: p.video
     }));
     if (prods.length) window.PRODUCTS = prods;
