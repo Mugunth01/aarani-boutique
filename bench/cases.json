@@ -1,6 +1,6 @@
 {
   "note": "Side-by-side test of every try-on approach. Edit this file (or run the workflow) to rerun.",
-  "run": 1,
+  "run": 2,
   "people": {
     "w1": {"src": "model-w1"}, "w2": {"src": "model-w2"}, "m2": {"src": "model-m2"},
     "w1_half": {"src": "model-w1", "crop": 0.52}, "w2_selfie": {"src": "model-w2", "crop": 0.27}, "m1_half": {"src": "model-m1", "crop": 0.5}
