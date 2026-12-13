@@ -210,7 +210,7 @@ const STUDIO_COLS = [
   { k: 'suit', label: 'Suits', sub: 'Tuxedos & bandhgalas', f: p => p.type === 'suit' },
   { k: 'kurti', label: 'Kurtis', sub: 'Sets & anarkalis', f: p => p.type === 'kurti' }
 ];
-const canTry = p => p.tryon !== false;
+const canTry = p => p.tryon !== false || p.type === 'saree';   // sarees with half-length photos are completed by the edit model
 const colPool = () => P.filter(p => canTry(p) && STUDIO_COLS.find(c => c.k === S.col).f(p));
 function renderStudioCols() {
   $('#stCols').innerHTML = STUDIO_COLS.map(c => { const p = P.find(x => canTry(x) && c.f(x)); return `<button class="col-btn" role="option" aria-selected="${c.k === S.col}" data-col="${c.k}"><img src="${IMG(p.img)}" alt="" loading="lazy"><span>${c.label}<small>${c.sub}</small></span></button>`; }).join('');
@@ -313,9 +313,10 @@ async function checkPhoto(f) {
     else {
       const L = people[0], vis = i => (L[i].visibility ?? 1) > .5 && L[i].y > -.02 && L[i].y < 1.02 && L[i].x > -.02 && L[i].x < 1.02;
       const head = vis(0) || vis(7) || vis(8), feet = (vis(27) || vis(28)) && (vis(29) || vis(30) || vis(31) || vis(32));
-      if (!head && !feet) bad.unshift(['Your head and feet are cut off', 'Step back so the photo shows you from head to feet.']);
+      S.fullBody = head && feet;
+      if (!head && !feet) bad.unshift(['Your head is cut off', 'Step back so the photo shows your whole head, ideally down to your feet.']);
       else if (!head) bad.unshift(['Your head is cut off', 'Step back or tilt the phone so your whole head is in the photo.']);
-      else if (!feet) bad.unshift(['This is not a full-length photo', 'Step back so your feet are in the photo too. The try-on needs you from head to feet.']);
+      else if (!feet) warn.unshift(['Your feet are not in the photo', 'We will complete the rest of your body with AI, so height and shape are estimated. A head-to-feet photo gives the truest fit.']);
       else {
         const ys = [0, 27, 28, 29, 30].map(i => L[i].y), tall = Math.max(...ys) - Math.min(...ys);
         if (tall < .42) warn.unshift(['You are quite far away', 'Move closer so you fill most of the photo height.']);
@@ -355,6 +356,7 @@ function acceptFile(f) {
   if (!S.busy) showMirror(S.fileURL, 'Your photo', 'Your photo'); renderModels(); readyCheck(); warmAI();
 }
 document.addEventListener('click', e => { if (e.target.closest('[data-pc-new]')) $('#file').click(); });
+
 const STEPS = ['Uploading your photo…', 'Reading your pose…', 'Draping the fabric to fit you…', 'Matching light and shadow…', 'Adding the finishing touches…'];
 async function runTryOn() {
   const p = byId(S.gid); if (!p || (!S.file && !S.person) || S.busy) return;

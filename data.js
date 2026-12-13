@@ -21,7 +21,7 @@ window.TYPES = {
   sherwani: { label: 'Sherwanis', one: 'Sherwani', g: 'm', vt: 'one-pieces' },
   kurta: { label: 'Kurtas', one: 'Kurta', g: 'm', vt: 'one-pieces' },
   suit: { label: 'Suits', one: 'Suit', g: 'm', vt: 'one-pieces' },
-  casual: { label: 'Shirts & Casual', one: 'Casual', g: 'm', vt: 'one-pieces' }
+  casual: { label: 'Shirts & Casual', one: 'Casual', g: 'm', vt: 'tops' }
 };
 
 /* collections used by the runway, the studio and the editorial */
