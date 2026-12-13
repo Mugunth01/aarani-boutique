@@ -15,11 +15,11 @@ cache = modal.Volume.from_name("aarani-hf-cache", create_if_missing=True)
 SITE = "https://mugunth01.github.io/aarani-boutique/assets/gen/"
 
 ait_image = (
-    modal.Image.from_registry("nvidia/cuda:12.8.1-cudnn-devel-ubuntu22.04", add_python="3.11")
+    modal.Image.from_registry("nvidia/cuda:13.0.1-cudnn-devel-ubuntu22.04", add_python="3.11")
     .apt_install("git", "libgl1", "libglib2.0-0", "ffmpeg")
     .run_commands(
         f"git clone https://github.com/ostris/ai-toolkit.git /opt/ait && cd /opt/ait && git checkout {AIT_COMMIT}",
-        "pip install torch==2.8.0 torchvision==0.23.0 --index-url https://download.pytorch.org/whl/cu128",
+        "pip install torch==2.13.0 torchvision==0.28.0 torchaudio==2.11.0 --index-url https://download.pytorch.org/whl/cu130",
         "cd /opt/ait && pip install -r requirements.txt",
     )
     .env({"HF_HOME": "/cache/hf", "HF_HUB_ENABLE_HF_TRANSFER": "0", "PYTHONUNBUFFERED": "1"})
