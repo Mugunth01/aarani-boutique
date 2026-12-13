@@ -1,0 +1,37 @@
+[
+ {
+  "case": "Saree on a sample model",
+  "status": "done",
+  "provider": "modal-h100",
+  "seconds": 74.8,
+  "error": null
+ },
+ {
+  "case": "Lehenga on a sample model",
+  "status": "done",
+  "provider": "modal-h100",
+  "seconds": 19.0,
+  "error": null
+ },
+ {
+  "case": "Sherwani on a sample model",
+  "status": "done",
+  "provider": "modal-h100",
+  "seconds": 15.7,
+  "error": null
+ },
+ {
+  "case": "Saree from an uploaded half photo",
+  "status": "done",
+  "provider": "modal-h100",
+  "seconds": 21.4,
+  "error": null
+ },
+ {
+  "case": "Half-length catalogue saree",
+  "status": "done",
+  "provider": "modal-h100",
+  "seconds": 17.9,
+  "error": null
+ }
+]
