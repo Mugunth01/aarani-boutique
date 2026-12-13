@@ -7,5 +7,5 @@
                      "w-kurta-black", "w-kurta-indigo", "w-kurta-mustard", "w-kurta-olive", "w-kurta-pink", "w-kurta-sage", "w-kurta-terracotta",
                      "w-gown-black", "w-gown-champagne", "w-gown-emerald", "w-gown-lavender", "w-gown-rose", "w-gown-ruby"],
   "train": {"name": "aarani_pilot1", "rank": 32, "steps": 1500, "lr": 0.0001, "save_every": 500, "resolution": [768, 1024]},
-  "stage": "pairs"
+  "stage": "train"
 }
