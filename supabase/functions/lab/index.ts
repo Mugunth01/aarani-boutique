@@ -74,7 +74,9 @@ Deno.serve(async (req) => {
     if (!p || !g) return json({ error: "Add a person photo and a garment photo." }, 400);
     if (p.length > MAX_B64 || g.length > MAX_B64) return json({ error: "Photos must be under about 6 MB each." }, 413);
     const s = b.settings || {};
+    const MODES = ["tryon", "edit", "catalogue", "extend", "extend_tryon", "extend_edit"];
     const settings = {
+      mode: MODES.includes(s.mode) ? s.mode : "tryon",
       category: ["tops", "bottoms", "one-pieces"].includes(s.category) ? s.category : "one-pieces",
       garment_photo_type: s.garment_photo_type === "flat-lay" ? "flat-lay" : "model",
       steps: Math.max(10, Math.min(60, Math.round(+s.steps || 30))),
