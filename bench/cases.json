@@ -1,23 +1,103 @@
 {
-  "note": "Side-by-side test of every try-on approach. Edit this file (or run the workflow) to rerun.",
-  "run": 2,
-  "people": {
-    "w1": {"src": "model-w1"}, "w2": {"src": "model-w2"}, "m2": {"src": "model-m2"},
-    "w1_half": {"src": "model-w1", "crop": 0.52}, "w2_selfie": {"src": "model-w2", "crop": 0.27}, "m1_half": {"src": "model-m1", "crop": 0.5}
+ "note": "Side-by-side test of every try-on approach. Edit this file (or run the workflow) to rerun.",
+ "run": 3,
+ "people": {
+  "w1": {
+   "src": "model-w1"
   },
-  "garments": {
-    "temple": "w-saree-temple", "kasavu": "w-saree-kasavu", "patola": "w-saree-patola", "organza": "w-saree-organza",
-    "coral_half": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1000&q=80&fm=jpg",
-    "scarlet_half": "https://images.unsplash.com/photo-1646979200020-941e1deb2670?w=1000&q=80&fm=jpg",
-    "lehenga": "w-lehenga-maroon", "kurti": "w-kurta-chikan", "sherwani": "m-sherwani-ivory", "kurta": "m-kurta-jacket"
+  "w2": {
+   "src": "model-w2"
   },
-  "groups": [
-    {"name": "Sarees on full-length photos", "people": ["w1", "w2"], "garments": ["temple", "kasavu", "patola", "organza"], "modes": ["tryon", "edit", "catalogue"]},
-    {"name": "Half photos and selfies", "people": ["w1_half", "w2_selfie"], "garments": ["temple", "patola"], "modes": ["catalogue", "extend_tryon", "extend_edit"]},
-    {"name": "Half photo extended to full length", "people": ["w1_half", "w2_selfie", "m1_half"], "garments": ["temple"], "modes": ["extend"]},
-    {"name": "Half-length catalogue sarees", "people": ["w1"], "garments": ["coral_half", "scarlet_half"], "modes": ["tryon", "edit", "catalogue"]},
-    {"name": "Lehenga and kurti", "people": ["w2"], "garments": ["lehenga", "kurti"], "modes": ["tryon", "edit"]},
-    {"name": "Menswear", "people": ["m2"], "garments": ["sherwani", "kurta"], "modes": ["tryon", "edit", "catalogue"]},
-    {"name": "Menswear from a half photo", "people": ["m1_half"], "garments": ["sherwani"], "modes": ["extend_tryon", "catalogue"]}
-  ]
+  "m2": {
+   "src": "model-m2"
+  },
+  "w1_half": {
+   "src": "model-w1",
+   "crop": 0.52
+  },
+  "w2_selfie": {
+   "src": "model-w2",
+   "crop": 0.27
+  },
+  "m1_half": {
+   "src": "model-m1",
+   "crop": 0.5
+  }
+ },
+ "garments": {
+  "temple": "w-saree-temple",
+  "kasavu": "w-saree-kasavu",
+  "patola": "w-saree-patola",
+  "organza": "w-saree-organza",
+  "coral_half": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1000&q=80&fm=jpg",
+  "scarlet_half": "https://images.unsplash.com/photo-1646979200020-941e1deb2670?w=1000&q=80&fm=jpg",
+  "lehenga": "w-lehenga-maroon",
+  "kurti": "w-kurta-chikan",
+  "sherwani": "m-sherwani-ivory",
+  "kurta": "m-kurta-jacket"
+ },
+ "groups": [
+  {
+   "name": "Catalogue look v3 (sarees)",
+   "people": [
+    "w1",
+    "w2",
+    "w2_selfie"
+   ],
+   "garments": [
+    "temple",
+    "kasavu",
+    "patola"
+   ],
+   "modes": [
+    "catalogue",
+    "edit"
+   ]
+  },
+  {
+   "name": "Catalogue look v3 (men and half-length sarees)",
+   "people": [
+    "m2",
+    "w1"
+   ],
+   "garments": [
+    "sherwani",
+    "coral_half"
+   ],
+   "modes": [
+    "catalogue",
+    "edit"
+   ]
+  },
+  {
+   "name": "Edit style with background kept",
+   "people": [
+    "w2"
+   ],
+   "garments": [
+    "lehenga",
+    "kurti",
+    "organza"
+   ],
+   "modes": [
+    "edit",
+    "tryon"
+   ]
+  },
+  {
+   "name": "Half photo: extend then edit",
+   "people": [
+    "w1_half",
+    "w2_selfie"
+   ],
+   "garments": [
+    "temple",
+    "patola"
+   ],
+   "modes": [
+    "extend_edit",
+    "extend_tryon"
+   ]
+  }
+ ]
 }
