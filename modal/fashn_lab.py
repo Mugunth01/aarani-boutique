@@ -44,9 +44,9 @@ EDIT_PROMPT = ("Image 2 shows a garment on a plain white background. Dress the p
                "colours, zari border, woven motifs, pallu, pleats, blouse colour and sleeve length, draped naturally on their body. Keep the "
                "person's face, hair, skin tone, body shape, pose, hands, camera framing and the background of image 1 exactly the same. "
                "Photorealistic photograph.")
-CAT_PROMPT = ("Replace the face of the person in image 1 with the face of the person in image 2, so it is clearly the person from image 2: "
-              "the same face shape, eyes, eyebrows, nose, lips, skin tone and hairstyle. Keep the head angle, lighting, earrings, jewellery, "
-              "clothing over the shoulders and the background of image 1 exactly the same. Photorealistic.")
+CAT_PROMPT = ("Show the person from image 1 as the model in image 2: the same face, facial features, skin tone, hairstyle and body "
+              "build as image 1, wearing exactly the outfit and jewellery from image 2, in exactly the same pose, camera angle, framing, "
+              "lighting and background as image 2. Photorealistic fashion catalogue photograph.")
 EXT_PROMPT = ("This photo is cut off at the bottom. Complete it as a full-length photograph of the same person standing upright, head to feet, "
               "feet on the floor, natural body proportions for their build, arms relaxed. Continue the same clothes, lighting and background "
               "into the empty area. Do not change, move or resize anything that is already visible.")
@@ -258,7 +258,8 @@ class Lab:
         return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
     def _keep_face(self, orig, edited):
-        """After a full edit of the shopper's photo, puts the shopper's own face back (aligned, feathered) so identity never drifts."""
+        """After a full edit of the shopper's photo, puts back the shopper's own face and their own background (aligned,
+        feathered), so identity and setting never drift. Only the clothes and the skin around them come from the edit."""
         import cv2
         import numpy as np
         al = self._align(edited, orig)
@@ -268,7 +269,8 @@ class Lab:
             return edited, "the edit moved the person, so their face was not restored"
         k = max(5, (orig.size[0] // 120) | 1)
         core = cv2.erode((fo & fe).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        return self._blend(al, orig, core, k), None
+        bg = cv2.erode(((lo == 0) & (le == 0)).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
+        return self._blend(al, orig, core | bg, k), None
 
     def _garment_only(self, garment):
         """The garment alone on white (no model, no face, no background), so the editor can only copy the clothes."""
@@ -290,34 +292,20 @@ class Lab:
         return person.crop(box) if box else person
 
     def _catalogue(self, person, garment, seed):
-        """The shopper's face on the boutique's own photo. Only a close-up of the head is edited (big face = better likeness);
-        every garment pixel stays original, and arm / neck skin is shifted to the shopper's skin tone."""
+        """The shopper in the boutique's own photo: the editor redraws the catalogue photo with the shopper as the model
+        (same pose, framing, light and background), then every garment pixel the two images share goes back to the original
+        photo, so zari, borders and colours are the boutique's real saree."""
         import cv2
         import numpy as np
-        from PIL import Image
-        box = self._box(garment, [1, 2], 1.25, 0.6, 0.55)
-        if not box:
-            raise RuntimeError("no face found in the garment photo")
-        crop = garment.crop(box)
-        res = self._align(self._qedit([crop, self._face_crop(person)], CAT_PROMPT, crop.size, seed), crop)
-        lc, lr = self._labels(crop), self._labels(res)
-        head = np.isin(lc, [1, 2, 11]) | np.isin(lr, [1, 2, 11])
-        k = max(5, (crop.size[0] // 60) | 1)
-        head = cv2.dilate(head.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        head &= ~np.isin(lc, [3, 4, 5, 6, 10, 17])               # never over the saree, blouse, dupatta or jewellery
-        new_crop = self._blend(crop, res, head, k)
-        out = garment.copy()
-        fo, fn = lc == 1, self._labels(new_crop) == 1
-        if fo.any() and fn.any():                                 # skin tone: shift arm, hand and neck skin like the face (LAB)
-            lab_old = cv2.cvtColor(np.asarray(crop), cv2.COLOR_RGB2LAB).astype(np.float32)
-            lab_new = cv2.cvtColor(np.asarray(new_crop), cv2.COLOR_RGB2LAB).astype(np.float32)
-            d = lab_new[fn].mean(0) - lab_old[fo].mean(0)
-            full = cv2.cvtColor(np.asarray(out), cv2.COLOR_RGB2LAB).astype(np.float32)
-            K = max(9, (garment.size[0] // 80) | 1)
-            skin = cv2.GaussianBlur(np.isin(self._labels(garment), [12, 13, 14, 15, 16]).astype(np.float32), (K, K), 0)[..., None]
-            out = Image.fromarray(cv2.cvtColor((full + skin * d * 0.85).clip(0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB))
-        out.paste(self._blend(out.crop(box), new_crop, head, k), box[:2])
-        return out
+        res = self._align(self._qedit([self._face_crop(person), garment], CAT_PROMPT, garment.size, seed), garment)
+        lg, lr = self._labels(garment), self._labels(res)
+        cloth = [3, 4, 5, 6, 7, 10]
+        both = np.isin(lg, cloth) & np.isin(lr, cloth)
+        k = max(5, (garment.size[0] // 120) | 1)
+        both = cv2.erode(both.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
+        if both.sum() < 0.5 * np.isin(lg, cloth).sum():          # the editor changed the pose: keep its picture as it is
+            return res
+        return self._blend(res, garment, both, k)
 
     def _extend(self, person, seed):
         """Half photo to full length. The face size sets how tall a standing body would be (about 8.6 face heights from the top
