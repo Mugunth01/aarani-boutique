@@ -1,0 +1,26 @@
+name: Live shop try-on check
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+    paths: ["bench/shop_check.py"]
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install pillow requests
+      - run: python bench/shop_check.py
+      - name: Save the result on the bench-results branch
+        run: |
+          git config user.name "lab-bench"; git config user.email "lab-bench@users.noreply.github.com"
+          cp bench/out/shop_check.* /tmp/
+          git fetch origin bench-results && git checkout -B bench-results origin/bench-results
+          mkdir -p out && cp /tmp/shop_check.* out/
+          git add out; git commit -qm "live shop check $(date -u +%F_%H%M)"; git push origin bench-results
