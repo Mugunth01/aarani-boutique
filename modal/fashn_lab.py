@@ -50,14 +50,20 @@ CAT_PROMPT = ("Show the person from image 1 as the model in image 2: the same fa
 EXT_PROMPT = ("This photo is cut off at the bottom. Complete it as a full-length photograph of the same person standing upright, head to feet, "
               "feet on the floor, natural body proportions for their build, arms relaxed. Continue the same clothes, lighting and background "
               "into the empty area. Do not change, move or resize anything that is already visible.")
+PLAIN_PROMPT = ("Change only the clothes: dress the person in {outfit}. Remove the saree, lehenga, dupatta, kurta or gown completely. "
+                "Keep the face, hair, skin tone, body shape, pose, hands, feet, camera framing, lighting and background exactly the same. "
+                "Photorealistic photograph.")
+PLAIN_OUTFITS = ["a plain white crew-neck t-shirt and blue jeans", "a plain black fitted tank top and black trousers",
+                 "a plain grey short-sleeve t-shirt and beige trousers"]
 cache = modal.Volume.from_name("aarani-hf-cache", create_if_missing=True)
+train_vol = modal.Volume.from_name("aarani-train", create_if_missing=True)   # training pairs and our own LoRAs
 GPU = "H100"
 
 
 @app.cls(
     image=image,
     gpu=GPU,
-    volumes={"/cache": cache},
+    volumes={"/cache": cache, "/train": train_vol},
     secrets=[modal.Secret.from_name("aarani-tryon")],
     scaledown_window=60,   # off one minute after the last test
     timeout=600,
@@ -233,6 +239,7 @@ class Lab:
         """One edit at about 1 megapixel in the aspect ratio of `size`; returns an image resized back to `size`."""
         import torch
         pipe = self._editor()
+        self._use_lora(getattr(self, "want_lora", None))
         w, h = size
         k = (1024 * 1024 / (w * h)) ** 0.5
         W, H = max(256, int(w * k) // 16 * 16), max(256, int(h * k) // 16 * 16)
@@ -240,6 +247,25 @@ class Lab:
                    true_cfg_scale=1.0 if self.fast else 4.0, generator=torch.Generator("cuda").manual_seed(seed),
                    height=H, width=W).images[0]
         return out.resize(size)
+
+    def _use_lora(self, name):
+        """Our own fine-tuned LoRA (from /train/loras/<name>.safetensors) on top of the base editor, or none."""
+        pipe = self.editor
+        cur = getattr(self, "lora_on", None)
+        if name == cur:
+            return
+        if name:
+            path = f"/train/loras/{name}.safetensors"
+            loaded = getattr(self, "lora_loaded", set())
+            if name not in loaded:
+                train_vol.reload()
+                pipe.load_lora_weights(path, adapter_name=name)
+                loaded.add(name); self.lora_loaded = loaded
+            pipe.set_adapters([name], adapter_weights=[float(getattr(self, "lora_scale", 1.0))])
+            pipe.enable_lora()
+        elif cur:
+            pipe.disable_lora()
+        self.lora_on = name
 
     def _labels(self, im):
         import cv2
@@ -380,6 +406,10 @@ class Lab:
         # skipping guidance on the last N steps tones down over-saturated, glossy-looking fabric
         skip = max(0, min(15, int(b.get("skip_cfg") if b.get("skip_cfg") is not None else 1)))
         mode = b.get("mode") if b.get("mode") in ("tryon", "edit", "catalogue", "extend", "extend_tryon", "extend_edit") else "tryon"
+        import re
+        lora = str(b.get("lora") or "")
+        self.want_lora = lora if re.fullmatch(r"[a-z0-9_-]{1,40}", lora) else None
+        self.lora_scale = max(0.0, min(1.5, float(b.get("lora_scale") or 1.0)))
         if mode != "tryon":
             with self.lock:
                 t0, notes = time.time(), []
@@ -426,6 +456,43 @@ class Lab:
                 cache.commit()
                 self.cached = True
         return results, secs, acc_secs, acc_error
+
+    @modal.method()
+    def make_pairs(self, items: list, out_dir: str) -> list:
+        """Reverse training pairs. For each real catalogue photo (the target): the same model in plain clothes (the input, with the
+        model's own face and background put back so input and target line up pixel for pixel) and the garment alone on the
+        background colour (the garment reference). Saved for ai-toolkit: target/, control_1/ (person), control_2/ (garment)."""
+        import io, os, random
+        from PIL import Image, ImageOps
+        with self.lock:
+            self.want_lora = None
+            for d in ("target", "control_1", "control_2"):
+                os.makedirs(f"{out_dir}/{d}", exist_ok=True)
+            previews = []
+            for it in items:
+                tgt = ImageOps.exif_transpose(Image.open(io.BytesIO(it["image"]))).convert("RGB"); tgt.thumbnail((1024, 1536))
+                garment = self._garment_only(tgt, self._bg_colour(tgt))
+                for v, outfit in enumerate(PLAIN_OUTFITS[: it.get("variants", 3)]):
+                    name = f"{it['id']}_{v}"
+                    try:
+                        plain = self._qedit([tgt], PLAIN_PROMPT.format(outfit=outfit), tgt.size, 7 + v)
+                        plain, note = self._keep_face(tgt, plain)
+                        if note:
+                            print(name, "skipped:", note); continue
+                        g = ImageOps.mirror(garment) if random.random() < 0.5 else garment
+                        tgt.save(f"{out_dir}/target/{name}.jpg", quality=95)
+                        plain.save(f"{out_dir}/control_1/{name}.jpg", quality=95)
+                        g.save(f"{out_dir}/control_2/{name}.jpg", quality=95)
+                        open(f"{out_dir}/target/{name}.txt", "w").write(EDIT_PROMPT)
+                        sm = []
+                        for im in (plain, g, tgt):
+                            t = im.copy(); t.thumbnail((240, 360)); b = io.BytesIO(); t.save(b, "JPEG", quality=85); sm.append(b.getvalue())
+                        previews.append({"name": name, "images": sm})
+                        print(name, "ok")
+                    except Exception as e:
+                        print(name, "failed:", e)
+            train_vol.commit()
+            return previews
 
     @modal.method()
     def bench(self, cases: list) -> list:
