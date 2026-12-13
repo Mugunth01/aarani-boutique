@@ -34,21 +34,22 @@ image = (
     .pip_install("diffusers>=0.36", "transformers>=4.51,<5", "accelerate", "peft", "sentencepiece")
     .env({"HF_HOME": "/cache/hf", "HF_HUB_ENABLE_HF_TRANSFER": "0"})
 )
-EDIT_MODEL = "Qwen/Qwen-Image-Edit-2509"
-LIGHTNING = ("lightx2v/Qwen-Image-Lightning", "Qwen-Image-Edit-2509/Qwen-Image-Edit-2509-Lightning-8steps-V1.0-bf16.safetensors")
+EDIT_MODEL = "Qwen/Qwen-Image-Edit-2511"   # Apache-2.0; better identity consistency than 2509
+LIGHTNING = ("lightx2v/Qwen-Image-Edit-2511-Lightning", "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors")
 ACC_PROMPT = ("Add the headwear and head accessories that the person in image 2 wears (for example a turban or safa, cap, "
               "dupatta over the head, or maang tikka) onto the person in image 1, matching their colour, fabric, embroidery "
               "and wrapping style. Keep the face, skin, hairline, body, pose, clothing, lighting and background of image 1 exactly the same. "
               "If image 2 shows no headwear, change nothing.")
-EDIT_PROMPT = ("Dress the person in image 1 in the outfit worn in image 2. Copy the garment exactly: the same fabric colours, zari border, "
-               "woven motifs, pallu, pleats, blouse colour and sleeve length, draped naturally on the body of image 1. Keep the face, "
-               "hair, skin tone, body shape, height, pose, hands and the background of image 1 exactly the same. Photorealistic photograph.")
-CAT_PROMPT = ("Replace the face and hair of the person in image 1 with the face and hair of the person in image 2, so it is clearly the person "
-              "from image 2: same facial features, face shape, skin tone, eyes, nose, lips and hairstyle. Match their skin tone on the neck, "
-              "arms and hands. Keep the outfit, jewellery, body, pose, camera, lighting and background of image 1 exactly the same. Photorealistic.")
-EXT_PROMPT = ("This photo is cut off. Extend it into a full-length photograph of the same person standing upright, from head to feet, "
-              "with natural body proportions, feet on the floor and arms relaxed. Continue the same clothes, lighting and background "
-              "into the new area. Keep everything already visible exactly the same.")
+EDIT_PROMPT = ("Image 2 shows a garment on a plain white background. Dress the person in image 1 in exactly this garment: the same fabric "
+               "colours, zari border, woven motifs, pallu, pleats, blouse colour and sleeve length, draped naturally on their body. Keep the "
+               "person's face, hair, skin tone, body shape, pose, hands, camera framing and the background of image 1 exactly the same. "
+               "Photorealistic photograph.")
+CAT_PROMPT = ("Replace the face of the person in image 1 with the face of the person in image 2, so it is clearly the person from image 2: "
+              "the same face shape, eyes, eyebrows, nose, lips, skin tone and hairstyle. Keep the head angle, lighting, earrings, jewellery, "
+              "clothing over the shoulders and the background of image 1 exactly the same. Photorealistic.")
+EXT_PROMPT = ("This photo is cut off at the bottom. Complete it as a full-length photograph of the same person standing upright, head to feet, "
+              "feet on the floor, natural body proportions for their build, arms relaxed. Continue the same clothes, lighting and background "
+              "into the empty area. Do not change, move or resize anything that is already visible.")
 cache = modal.Volume.from_name("aarani-hf-cache", create_if_missing=True)
 GPU = "H100"
 
@@ -170,12 +171,19 @@ class Lab:
                     warp, _ = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3.0)
         except Exception as e:
             print("feature alignment skipped:", e)
-        if warp is None:
+        def sane(M):   # a real registration is a small shift / zoom; anything bigger is a mismatch, so leave the image alone
+            if M is None:
+                return False
+            sc = abs(np.linalg.det(M[:, :2])) ** 0.5
+            return 0.85 < sc < 1.18 and abs(M[0, 2]) < 0.12 * w and abs(M[1, 2]) < 0.12 * h
+        if not sane(warp):
             warp = np.eye(2, 3, dtype=np.float32)
         try:
             init = cv2.invertAffineTransform(warp).astype(np.float32)   # ECC wants the map from fixed to moving coordinates
             _, ecc = cv2.findTransformECC(f.astype(np.float32) / 255, m.astype(np.float32) / 255, init, cv2.MOTION_AFFINE,
                                            (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 80, 1e-5), None, 5)
+            if not sane(cv2.invertAffineTransform(ecc)):
+                raise RuntimeError("ECC drifted")
             out = cv2.warpAffine(np.asarray(moving), ecc, (w, h), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
         except Exception as e:
             print("ECC refinement skipped:", e)
@@ -253,68 +261,102 @@ class Lab:
         """After a full edit of the shopper's photo, puts the shopper's own face back (aligned, feathered) so identity never drifts."""
         import cv2
         import numpy as np
-        edited = self._align(edited, orig)
-        lo, le = self._labels(orig), self._labels(edited)
+        al = self._align(edited, orig)
+        lo, le = self._labels(orig), self._labels(al)
         fo, fe = lo == 1, le == 1
         if not fo.any() or not fe.any() or (fo & fe).sum() / max(1, (fo | fe).sum()) < 0.5:
-            return edited, "face moved in the edit; kept the edited face"
+            return edited, "the edit moved the person, so their face was not restored"
         k = max(5, (orig.size[0] // 120) | 1)
         core = cv2.erode((fo & fe).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        return self._blend(edited, orig, core, k), None
+        return self._blend(al, orig, core, k), None
+
+    def _garment_only(self, garment):
+        """The garment alone on white (no model, no face, no background), so the editor can only copy the clothes."""
+        import cv2
+        import numpy as np
+        from PIL import Image
+        lab = self._labels(garment)
+        m = np.isin(lab, [3, 4, 5, 6, 7, 10])
+        if m.sum() < 0.03 * m.size:
+            return garment
+        m = cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
+        arr = np.asarray(garment).copy(); arr[~m] = 255
+        ys, xs = np.where(m); pad = 12
+        return Image.fromarray(arr).crop((max(0, xs.min() - pad), max(0, ys.min() - pad),
+                                          min(arr.shape[1], xs.max() + pad), min(arr.shape[0], ys.max() + pad)))
 
     def _face_crop(self, person):
         box = self._box(person, [1, 2], 1.0, 0.6, 0.5)
         return person.crop(box) if box else person
 
     def _catalogue(self, person, garment, seed):
-        """The shopper's face on the boutique's own photo: only head and skin come from the edit, every garment pixel stays original."""
-        import cv2
-        import numpy as np
-        res = self._qedit([garment, self._face_crop(person)], CAT_PROMPT, garment.size, seed)
-        res = self._align(res, garment)
-        lg, lr = self._labels(garment), self._labels(res)
-        head = np.isin(lg, [1, 2, 11]) | np.isin(lr, [1, 2, 11])
-        skin = np.isin(lg, [12, 13, 14, 15, 16]) & np.isin(lr, [12, 13, 14, 15, 16])
-        k = max(5, (garment.size[0] // 100) | 1)
-        head = cv2.dilate(head.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        head &= ~np.isin(lg, [3, 4, 5, 6, 7, 10, 17])        # never over the saree, blouse, dupatta or jewellery
-        return self._blend(garment, res, head | skin, k)
-
-    def _visible(self, person):
-        """How much of the body the photo shows: 'full', 'knees' (feet cut off), 'half' (waist up) or 'selfie' (head and shoulders)."""
-        import numpy as np
-        lab = self._labels(person)
-        h = lab.shape[0]
-        if (lab == 15).any():
-            return "full"
-        if (lab == 14).sum() > 0.01 * lab.size:
-            return "knees"
-        face = np.where((lab == 1).any(axis=1))[0]
-        if face.size and (face.max() - face.min()) > 0.18 * h:
-            return "selfie"
-        return "half"
-
-    def _extend(self, person, seed):
-        """Half photo to full length: a taller canvas with the photo at the top, the model fills the rest, the original pixels go back on top."""
+        """The shopper's face on the boutique's own photo. Only a close-up of the head is edited (big face = better likeness);
+        every garment pixel stays original, and arm / neck skin is shifted to the shopper's skin tone."""
         import cv2
         import numpy as np
         from PIL import Image
-        vis = self._visible(person)
-        if vis == "full":
-            return person, vis
+        box = self._box(garment, [1, 2], 1.25, 0.6, 0.55)
+        if not box:
+            raise RuntimeError("no face found in the garment photo")
+        crop = garment.crop(box)
+        res = self._align(self._qedit([crop, self._face_crop(person)], CAT_PROMPT, crop.size, seed), crop)
+        lc, lr = self._labels(crop), self._labels(res)
+        head = np.isin(lc, [1, 2, 11]) | np.isin(lr, [1, 2, 11])
+        k = max(5, (crop.size[0] // 60) | 1)
+        head = cv2.dilate(head.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
+        head &= ~np.isin(lc, [3, 4, 5, 6, 10, 17])               # never over the saree, blouse, dupatta or jewellery
+        new_crop = self._blend(crop, res, head, k)
+        out = garment.copy()
+        fo, fn = lc == 1, self._labels(new_crop) == 1
+        if fo.any() and fn.any():                                 # skin tone: shift arm, hand and neck skin like the face (LAB)
+            lab_old = cv2.cvtColor(np.asarray(crop), cv2.COLOR_RGB2LAB).astype(np.float32)
+            lab_new = cv2.cvtColor(np.asarray(new_crop), cv2.COLOR_RGB2LAB).astype(np.float32)
+            d = lab_new[fn].mean(0) - lab_old[fo].mean(0)
+            full = cv2.cvtColor(np.asarray(out), cv2.COLOR_RGB2LAB).astype(np.float32)
+            K = max(9, (garment.size[0] // 80) | 1)
+            skin = cv2.GaussianBlur(np.isin(self._labels(garment), [12, 13, 14, 15, 16]).astype(np.float32), (K, K), 0)[..., None]
+            out = Image.fromarray(cv2.cvtColor((full + skin * d * 0.85).clip(0, 255).astype(np.uint8), cv2.COLOR_LAB2RGB))
+        out.paste(self._blend(out.crop(box), new_crop, head, k), box[:2])
+        return out
+
+    def _extend(self, person, seed):
+        """Half photo to full length. The face size sets how tall a standing body would be (about 8.6 face heights from the top
+        of the face), the canvas keeps the photo's own scale, the model fills the empty part, and the original pixels go back on
+        top only if the model kept them in place."""
+        import cv2
+        import numpy as np
+        from PIL import Image
+        lab = self._labels(person)
+        if (lab == 15).sum() > 0.0005 * lab.size:
+            return person, "already full length"
+        rows = np.where((lab == 1).any(axis=1))[0]
+        if rows.size == 0:
+            raise RuntimeError("no face found, so the photo could not be extended")
         w, h = person.size
-        H = int(h * {"knees": 1.3, "half": 2.0, "selfie": 3.4}[vis])
-        W = max(w, int(H * 2 / 3))
-        H, W = min(H, 3072), min(W, 2048)
+        ft, fh = int(rows.min()), int(rows.max() - rows.min() + 1)
+        H = max(int(h * 1.08), int(ft + 8.6 * fh))
+        cols = np.where((lab != 0).any(axis=0))[0]
+        cx, pw = int(cols.min() + cols.max()) // 2, int(cols.max() - cols.min() + 1)
+        W = max(int(H * 0.6), int(pw * 1.3))
+        k = min(1.0, 2400 / H)                                      # keep the canvas a sensible size
+        if k < 1:
+            person = person.resize((max(1, int(w * k)), max(1, int(h * k)))); w, h = person.size
+            H, W, cx = int(H * k), int(W * k), int(cx * k)
         arr = np.asarray(person)
-        x0 = (W - w) // 2
-        canvas = cv2.copyMakeBorder(arr, 0, H - h, x0, W - w - x0, cv2.BORDER_REPLICATE)
-        canvas = Image.fromarray(cv2.GaussianBlur(canvas, (0, 0), 25))   # a soft guess of colours, not hard stripes
-        canvas.paste(person, (x0, 0))
-        res = self._qedit([canvas], EXT_PROMPT, canvas.size, seed)
-        mask = np.zeros((H, W), bool); mask[: int(h * 0.94), x0 + 4: x0 + w - 4] = True
-        k = max(9, (W // 60) | 1)
-        return self._blend(res, canvas, mask, k), vis
+        o = cx - W // 2                                             # photo column that lands on canvas column 0
+        src = arr[:, max(0, o): min(w, o + W)]
+        px = max(0, -o)
+        canvas = cv2.copyMakeBorder(src, 0, H - h, px, W - px - src.shape[1], cv2.BORDER_REPLICATE)
+        soft = Image.fromarray(cv2.GaussianBlur(canvas, (0, 0), 25))   # a soft colour guess, not hard stripes
+        soft.paste(Image.fromarray(src), (px, 0))
+        keep = np.zeros((H, W), bool); keep[: int(h * 0.95), px + 3: px + src.shape[1] - 3] = True
+        res = None
+        for attempt in range(2):
+            res = self._align(self._qedit([soft], EXT_PROMPT, soft.size, seed + attempt), soft)
+            diff = np.abs(np.asarray(res).astype(np.int16) - np.asarray(soft).astype(np.int16)).mean(axis=2)
+            if diff[keep].mean() < 22:                               # the model kept the visible part in place
+                return self._blend(res, soft, keep, max(9, (W // 60) | 1)), f"extended from {round(h / H * 100)}% of the body"
+        return res, "extended, but the model re-framed the photo, so the original pixels were not restored"
 
     def _gen(self, person, garment, b):
         import time
@@ -332,14 +374,14 @@ class Lab:
             with self.lock:
                 t0, notes = time.time(), []
                 if mode.startswith("extend"):
-                    person, vis = self._extend(person, seed)
-                    notes.append(f"photo was {vis}")
+                    person, note = self._extend(person, seed)
+                    notes.append(note)
                 results = []
                 for n in range(samples):
                     if mode == "catalogue":
                         results.append(self._catalogue(person, garment, seed + n))
                     elif mode in ("edit", "extend_edit"):
-                        im, note = self._keep_face(person, self._qedit([person, garment], EDIT_PROMPT, person.size, seed + n))
+                        im, note = self._keep_face(person, self._qedit([person, self._garment_only(garment)], EDIT_PROMPT, person.size, seed + n))
                         results.append(im); note and notes.append(note)
                     elif mode == "extend":
                         results.append(person); break
