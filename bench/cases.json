@@ -1,6 +1,6 @@
 {
  "note": "Side-by-side test of every try-on approach. Edit this file (or run the workflow) to rerun.",
- "run": 3,
+ "run": 4,
  "people": {
   "w1": {
    "src": "model-w1"
@@ -38,46 +38,16 @@
  },
  "groups": [
   {
-   "name": "Catalogue look v3 (sarees)",
+   "name": "Round 4: edit style (no outline) vs FASHN",
    "people": [
     "w1",
-    "w2",
-    "w2_selfie"
-   ],
-   "garments": [
-    "temple",
-    "kasavu",
-    "patola"
-   ],
-   "modes": [
-    "catalogue",
-    "edit"
-   ]
-  },
-  {
-   "name": "Catalogue look v3 (men and half-length sarees)",
-   "people": [
-    "m2",
-    "w1"
-   ],
-   "garments": [
-    "sherwani",
-    "coral_half"
-   ],
-   "modes": [
-    "catalogue",
-    "edit"
-   ]
-  },
-  {
-   "name": "Edit style with background kept",
-   "people": [
     "w2"
    ],
    "garments": [
+    "temple",
     "lehenga",
     "kurti",
-    "organza"
+    "coral_half"
    ],
    "modes": [
     "edit",
@@ -85,14 +55,56 @@
    ]
   },
   {
-   "name": "Half photo: extend then edit",
+   "name": "Round 4: catalogue look",
+   "people": [
+    "w1",
+    "w2_selfie"
+   ],
+   "garments": [
+    "temple",
+    "kasavu",
+    "organza"
+   ],
+   "modes": [
+    "catalogue"
+   ]
+  },
+  {
+   "name": "Round 4: menswear",
+   "people": [
+    "m2"
+   ],
+   "garments": [
+    "sherwani",
+    "kurta"
+   ],
+   "modes": [
+    "tryon",
+    "edit",
+    "catalogue"
+   ]
+  },
+  {
+   "name": "Round 4: half photos",
    "people": [
     "w1_half",
     "w2_selfie"
    ],
    "garments": [
-    "temple",
     "patola"
+   ],
+   "modes": [
+    "extend_edit",
+    "extend_tryon"
+   ]
+  },
+  {
+   "name": "Round 4: half photo, menswear",
+   "people": [
+    "m1_half"
+   ],
+   "garments": [
+    "sherwani"
    ],
    "modes": [
     "extend_edit",
