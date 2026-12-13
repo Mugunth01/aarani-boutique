@@ -1,0 +1,384 @@
+{
+ "wall_seconds": 391.1,
+ "est_cost_usd": 0.466,
+ "cases": [
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "temple",
+   "mode": "edit",
+   "seconds": 44.0,
+   "note": null,
+   "file": "0_w1_temple_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "temple",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 11.3,
+   "note": null,
+   "file": "0_w1_temple_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "temple",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 11.6,
+   "note": null,
+   "file": "0_w1_temple_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "patola",
+   "mode": "edit",
+   "seconds": 7.9,
+   "note": null,
+   "file": "0_w1_patola_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "patola",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.4,
+   "note": null,
+   "file": "0_w1_patola_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "patola",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 7.4,
+   "note": null,
+   "file": "0_w1_patola_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "kasavu",
+   "mode": "edit",
+   "seconds": 8.1,
+   "note": null,
+   "file": "0_w1_kasavu_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "kasavu",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.6,
+   "note": null,
+   "file": "0_w1_kasavu_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "kasavu",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 8.7,
+   "note": null,
+   "file": "0_w1_kasavu_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "organza",
+   "mode": "edit",
+   "seconds": 6.5,
+   "note": null,
+   "file": "0_w1_organza_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "organza",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.4,
+   "note": null,
+   "file": "0_w1_organza_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w1",
+   "garment": "organza",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 7.5,
+   "note": null,
+   "file": "0_w1_organza_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "temple",
+   "mode": "edit",
+   "seconds": 7.3,
+   "note": null,
+   "file": "0_w2_temple_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "temple",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.8,
+   "note": null,
+   "file": "0_w2_temple_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "temple",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 7.6,
+   "note": null,
+   "file": "0_w2_temple_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "patola",
+   "mode": "edit",
+   "seconds": 8.0,
+   "note": null,
+   "file": "0_w2_patola_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "patola",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.2,
+   "note": null,
+   "file": "0_w2_patola_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "patola",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 7.7,
+   "note": null,
+   "file": "0_w2_patola_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "kasavu",
+   "mode": "edit",
+   "seconds": 8.0,
+   "note": null,
+   "file": "0_w2_kasavu_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "kasavu",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.1,
+   "note": null,
+   "file": "0_w2_kasavu_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "kasavu",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 8.1,
+   "note": null,
+   "file": "0_w2_kasavu_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "organza",
+   "mode": "edit",
+   "seconds": 6.7,
+   "note": null,
+   "file": "0_w2_organza_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "organza",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.6,
+   "note": null,
+   "file": "0_w2_organza_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out sarees (never trained on)",
+   "person": "w2",
+   "garment": "organza",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 8.6,
+   "note": null,
+   "file": "0_w2_organza_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "lehenga",
+   "mode": "edit",
+   "seconds": 6.6,
+   "note": null,
+   "file": "1_w1_lehenga_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "lehenga",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.8,
+   "note": null,
+   "file": "1_w1_lehenga_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "lehenga",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 8.4,
+   "note": null,
+   "file": "1_w1_lehenga_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "kurti",
+   "mode": "edit",
+   "seconds": 7.6,
+   "note": null,
+   "file": "1_w1_kurti_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "kurti",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 9.1,
+   "note": null,
+   "file": "1_w1_kurti_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "kurti",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 8.6,
+   "note": null,
+   "file": "1_w1_kurti_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "coral_half",
+   "mode": "edit",
+   "seconds": 7.7,
+   "note": null,
+   "file": "1_w1_coral_half_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "coral_half",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.2,
+   "note": null,
+   "file": "1_w1_coral_half_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w1",
+   "garment": "coral_half",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 7.4,
+   "note": null,
+   "file": "1_w1_coral_half_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "lehenga",
+   "mode": "edit",
+   "seconds": 7.7,
+   "note": null,
+   "file": "1_w2_lehenga_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "lehenga",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.8,
+   "note": null,
+   "file": "1_w2_lehenga_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "lehenga",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 8.8,
+   "note": null,
+   "file": "1_w2_lehenga_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "kurti",
+   "mode": "edit",
+   "seconds": 6.7,
+   "note": null,
+   "file": "1_w2_kurti_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "kurti",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.2,
+   "note": null,
+   "file": "1_w2_kurti_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "kurti",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 8.0,
+   "note": null,
+   "file": "1_w2_kurti_edit_aarani_pilot1_s1000.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "coral_half",
+   "mode": "edit",
+   "seconds": 7.0,
+   "note": null,
+   "file": "1_w2_coral_half_edit.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "coral_half",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.2,
+   "note": null,
+   "file": "1_w2_coral_half_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "person": "w2",
+   "garment": "coral_half",
+   "mode": "edit_aarani_pilot1_s1000",
+   "seconds": 7.3,
+   "note": null,
+   "file": "1_w2_coral_half_edit_aarani_pilot1_s1000.jpg"
+  }
+ ]
+}
