@@ -1,6 +1,6 @@
 {
  "note": "Side-by-side test of every try-on approach. Edit this file (or run the workflow) to rerun.",
- "run": 4,
+ "run": 5,
  "people": {
   "w1": {
    "src": "model-w1"
@@ -38,77 +38,60 @@
  },
  "groups": [
   {
-   "name": "Round 4: edit style (no outline) vs FASHN",
+   "name": "Own model vs base: held-out sarees (never trained on)",
    "people": [
     "w1",
     "w2"
    ],
    "garments": [
     "temple",
+    "patola",
+    "kasavu",
+    "organza"
+   ],
+   "variants": [
+    {
+     "label": "Base model",
+     "mode": "edit"
+    },
+    {
+     "label": "Own model (pilot)",
+     "mode": "edit",
+     "lora": "aarani_pilot1"
+    },
+    {
+     "label": "Own model, step 1000",
+     "mode": "edit",
+     "lora": "aarani_pilot1_s1000"
+    }
+   ]
+  },
+  {
+   "name": "Own model vs base: held-out lehenga, kurti, half-length saree",
+   "people": [
+    "w1",
+    "w2"
+   ],
+   "garments": [
     "lehenga",
     "kurti",
     "coral_half"
    ],
-   "modes": [
-    "edit",
-    "tryon"
-   ]
-  },
-  {
-   "name": "Round 4: catalogue look",
-   "people": [
-    "w1",
-    "w2_selfie"
-   ],
-   "garments": [
-    "temple",
-    "kasavu",
-    "organza"
-   ],
-   "modes": [
-    "catalogue"
-   ]
-  },
-  {
-   "name": "Round 4: menswear",
-   "people": [
-    "m2"
-   ],
-   "garments": [
-    "sherwani",
-    "kurta"
-   ],
-   "modes": [
-    "tryon",
-    "edit",
-    "catalogue"
-   ]
-  },
-  {
-   "name": "Round 4: half photos",
-   "people": [
-    "w1_half",
-    "w2_selfie"
-   ],
-   "garments": [
-    "patola"
-   ],
-   "modes": [
-    "extend_edit",
-    "extend_tryon"
-   ]
-  },
-  {
-   "name": "Round 4: half photo, menswear",
-   "people": [
-    "m1_half"
-   ],
-   "garments": [
-    "sherwani"
-   ],
-   "modes": [
-    "extend_edit",
-    "extend_tryon"
+   "variants": [
+    {
+     "label": "Base model",
+     "mode": "edit"
+    },
+    {
+     "label": "Own model (pilot)",
+     "mode": "edit",
+     "lora": "aarani_pilot1"
+    },
+    {
+     "label": "Own model, step 1000",
+     "mode": "edit",
+     "lora": "aarani_pilot1_s1000"
+    }
    ]
   }
  ]

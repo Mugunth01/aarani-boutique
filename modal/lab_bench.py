@@ -11,6 +11,13 @@ LABEL = {"tryon": "FASHN try-on", "edit": "Edit style", "catalogue": "Catalogue 
          "extend_tryon": "Extend + FASHN", "extend_edit": "Extend + edit"}
 
 
+def variants(grp):
+    """A group lists plain modes ("modes": ["edit", ...]) or labelled variants ("variants": [{"label", "mode", "lora"}])."""
+    if "variants" in grp:
+        return [dict(v, key=v.get("key") or f"{v['mode']}{'_' + v['lora'] if v.get('lora') else ''}") for v in grp["variants"]]
+    return [{"key": m, "mode": m, "label": LABEL[m]} for m in grp["modes"]]
+
+
 def fetch(src):
     import requests
     url = src if src.startswith("http") else SITE + src + ".webp"
@@ -63,10 +70,11 @@ def main():
     for gi, grp in enumerate(cfg["groups"]):
         for p in grp["people"]:
             for g in grp["garments"]:
-                for m in grp["modes"]:
-                    cases.append({"id": f"{gi}|{p}|{g}|{m}", "person": jpg(people[p]), "garment": jpg(garments[g]),
-                                  "settings": {"mode": m, "steps": 30, "guidance": 1.5, "skip_cfg": 3, "seed": 42, "samples": 1,
-                                               "category": "one-pieces", "garment_photo_type": "model"}})
+                for v in variants(grp):
+                    cases.append({"id": f"{gi}|{p}|{g}|{v['key']}", "person": jpg(people[p]), "garment": jpg(garments[g]),
+                                  "settings": {"mode": v["mode"], "steps": 30, "guidance": 1.5, "skip_cfg": 3, "seed": grp.get("seed", 42),
+                                               "samples": 1, "category": "one-pieces", "garment_photo_type": "model",
+                                               "lora": v.get("lora"), "lora_scale": v.get("lora_scale", 1.0)}})
     Lab = modal.Cls.from_name("aarani-lab", "Lab")
     t0 = time.time()
     results = {}
@@ -81,14 +89,15 @@ def main():
         for p in grp["people"]:
             for g in grp["garments"]:
                 tiles = [("person", people[p]), ("garment", garments[g])]
-                for m in grp["modes"]:
+                for v in variants(grp):
+                    m, lab = v["key"], v["label"]
                     r = results.get(f"{gi}|{p}|{g}|{m}", {"images": [], "seconds": 0, "note": "missing"})
                     name = f"{gi}_{p}_{g}_{m}.jpg"
                     if r["images"]:
                         open(f"bench/out/{name}", "wb").write(r["images"][0])
-                        tiles.append((f"{LABEL[m]} {r['seconds']}s", Image.open(io.BytesIO(r["images"][0]))))
+                        tiles.append((f"{lab} {r['seconds']}s", Image.open(io.BytesIO(r["images"][0]))))
                     else:
-                        tiles.append((f"{LABEL[m]} FAILED", Image.new("RGB", (300, 450), (220, 200, 200))))
+                        tiles.append((f"{lab} FAILED", Image.new("RGB", (300, 450), (220, 200, 200))))
                     report["cases"].append({"group": grp["name"], "person": p, "garment": g, "mode": m,
                                             "seconds": r["seconds"], "note": r["note"], "file": name if r["images"] else None})
                 rows.append((f"{p} x {g}", tiles))
