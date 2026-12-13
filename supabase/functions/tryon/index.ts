@@ -5,7 +5,7 @@
 // POST ?register=1 {key, modal_url} -> saves the Modal URL (used by .github/workflows/deploy-ai.yml)
 // GET ?warm=1 -> wakes the Modal GPU so the next try-on is fast
 // Providers, in order:
-//   0. FASHN VTON v1.5 on the Modal H100 lab app (app_config.lab_url): tuned settings, safa pass for sherwanis
+//   0. the Modal H100 app (app_config.lab_url): edit style for women's wear, FASHN VTON v1.5 for menswear (see pickMode)
 //   1. FASHN VTON v1.5 on our own Modal L4 GPU, when app_config has modal_url + modal_key (Apache-2.0, full outfits)
 //   2. fal.ai Kling Kolors try-on when FAL_KEY is set
 //   3. the free IDM-VTON Hugging Face Space (daily GPU quota) - also the backup if Modal is unreachable
@@ -25,6 +25,7 @@ const sb = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const ALLOWED_HOSTS = ["images.unsplash.com", "plus.unsplash.com", "mugunth01.github.io", new URL(SB_URL).host];
 const MAX_BYTES = 8 * 1024 * 1024;
 const PER_HOUR = 20;
+const METHOD_SINCE = "2026-12-13T05:00:00Z";   // cached looks made before the current methods are not reused
 
 const CATS = ["tops", "bottoms", "one-pieces"];
 let cfg: { at: number; v: Record<string, string> } = { at: 0, v: {} };
@@ -239,7 +240,7 @@ Deno.serve(async (req) => {
       if (!allowedUrl(pu)) return json({ error: "Person image host not allowed." }, 400);
       personRef = pu;
       if (personRef) {
-        const { data: hit } = await sb.from("tryon_jobs").select("id,result_url").eq("person_ref", personRef).eq("garment_url", garmentUrl).eq("status", "done").order("created_at", { ascending: false }).limit(1).maybeSingle();
+        const { data: hit } = await sb.from("tryon_jobs").select("id,result_url").eq("person_ref", personRef).eq("garment_url", garmentUrl).eq("status", "done").gte("created_at", METHOD_SINCE).order("created_at", { ascending: false }).limit(1).maybeSingle();
         if (hit) return json({ id: hit.id, status: "done", result_url: hit.result_url, cached: true });
       }
       const r = await fetch(pu);
