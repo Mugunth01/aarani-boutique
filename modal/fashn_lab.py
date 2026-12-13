@@ -9,9 +9,11 @@ Cost guard
 
 Deployed by .github/workflows/deploy-lab.yml, which registers the URL with the Supabase `lab` function.
 
-POST /run  {key, person_b64, garment_b64, category, garment_photo_type, steps, guidance, seed, samples, segmentation_free, skip_cfg,
+POST /run  {key, mode, person_b64, garment_b64, category, garment_photo_type, steps, guidance, seed, samples, segmentation_free, skip_cfg,
             accessory, accessory_prompt}   accessory=true adds headwear from the garment photo in a second pass
-           -> {images: [png base64], seconds, cold_seconds, gpu}
+           mode: tryon (FASHN) | edit (Qwen dresses the photo) | catalogue (shopper's face on the boutique photo)
+                 | extend (half photo to full length) | extend_tryon | extend_edit
+           -> {images: [jpeg base64], seconds, cold_seconds, gpu}
 GET  /warm -> {ok, cold_seconds}
 POST /tryon {key, person_b64, garment_url, category, accessory} -> PNG   (the shop's AI Studio, tuned settings)
 """
@@ -38,6 +40,15 @@ ACC_PROMPT = ("Add the headwear and head accessories that the person in image 2 
               "dupatta over the head, or maang tikka) onto the person in image 1, matching their colour, fabric, embroidery "
               "and wrapping style. Keep the face, skin, hairline, body, pose, clothing, lighting and background of image 1 exactly the same. "
               "If image 2 shows no headwear, change nothing.")
+EDIT_PROMPT = ("Dress the person in image 1 in the outfit worn in image 2. Copy the garment exactly: the same fabric colours, zari border, "
+               "woven motifs, pallu, pleats, blouse colour and sleeve length, draped naturally on the body of image 1. Keep the face, "
+               "hair, skin tone, body shape, height, pose, hands and the background of image 1 exactly the same. Photorealistic photograph.")
+CAT_PROMPT = ("Replace the face and hair of the person in image 1 with the face and hair of the person in image 2, so it is clearly the person "
+              "from image 2: same facial features, face shape, skin tone, eyes, nose, lips and hairstyle. Match their skin tone on the neck, "
+              "arms and hands. Keep the outfit, jewellery, body, pose, camera, lighting and background of image 1 exactly the same. Photorealistic.")
+EXT_PROMPT = ("This photo is cut off. Extend it into a full-length photograph of the same person standing upright, from head to feet, "
+              "with natural body proportions, feet on the floor and arms relaxed. Continue the same clothes, lighting and background "
+              "into the new area. Keep everything already visible exactly the same.")
 cache = modal.Volume.from_name("aarani-hf-cache", create_if_missing=True)
 GPU = "H100"
 
@@ -208,6 +219,183 @@ class Lab:
         m = cv2.GaussianBlur(m.astype(np.float32), (k, k), 0)[..., None]
         return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
+
+    # ---------- image-edit modes (Qwen-Image-Edit-2509 + Lightning, Apache-2.0) ----------
+    def _qedit(self, images, prompt, size, seed):
+        """One edit at about 1 megapixel in the aspect ratio of `size`; returns an image resized back to `size`."""
+        import torch
+        pipe = self._editor()
+        w, h = size
+        k = (1024 * 1024 / (w * h)) ** 0.5
+        W, H = max(256, int(w * k) // 16 * 16), max(256, int(h * k) // 16 * 16)
+        out = pipe(image=images, prompt=prompt, negative_prompt=" ", num_inference_steps=8 if self.fast else 40,
+                   true_cfg_scale=1.0 if self.fast else 4.0, generator=torch.Generator("cuda").manual_seed(seed),
+                   height=H, width=W).images[0]
+        return out.resize(size)
+
+    def _labels(self, im):
+        import cv2
+        import numpy as np
+        lab = np.asarray(self.pipe.hp_model.predict(im)).astype(np.uint8)
+        w, h = im.size
+        return lab if lab.shape == (h, w) else cv2.resize(lab, (w, h), interpolation=cv2.INTER_NEAREST)
+
+    @staticmethod
+    def _blend(base, top, mask, k):
+        import cv2
+        import numpy as np
+        from PIL import Image
+        m = cv2.GaussianBlur(mask.astype(np.float32), (k, k), 0)[..., None]
+        a, b = np.asarray(base).astype(np.float32), np.asarray(top).astype(np.float32)
+        return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
+
+    def _keep_face(self, orig, edited):
+        """After a full edit of the shopper's photo, puts the shopper's own face back (aligned, feathered) so identity never drifts."""
+        import cv2
+        import numpy as np
+        edited = self._align(edited, orig)
+        lo, le = self._labels(orig), self._labels(edited)
+        fo, fe = lo == 1, le == 1
+        if not fo.any() or not fe.any() or (fo & fe).sum() / max(1, (fo | fe).sum()) < 0.5:
+            return edited, "face moved in the edit; kept the edited face"
+        k = max(5, (orig.size[0] // 120) | 1)
+        core = cv2.erode((fo & fe).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
+        return self._blend(edited, orig, core, k), None
+
+    def _face_crop(self, person):
+        box = self._box(person, [1, 2], 1.0, 0.6, 0.5)
+        return person.crop(box) if box else person
+
+    def _catalogue(self, person, garment, seed):
+        """The shopper's face on the boutique's own photo: only head and skin come from the edit, every garment pixel stays original."""
+        import cv2
+        import numpy as np
+        res = self._qedit([garment, self._face_crop(person)], CAT_PROMPT, garment.size, seed)
+        res = self._align(res, garment)
+        lg, lr = self._labels(garment), self._labels(res)
+        head = np.isin(lg, [1, 2, 11]) | np.isin(lr, [1, 2, 11])
+        skin = np.isin(lg, [12, 13, 14, 15, 16]) & np.isin(lr, [12, 13, 14, 15, 16])
+        k = max(5, (garment.size[0] // 100) | 1)
+        head = cv2.dilate(head.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
+        head &= ~np.isin(lg, [3, 4, 5, 6, 7, 10, 17])        # never over the saree, blouse, dupatta or jewellery
+        return self._blend(garment, res, head | skin, k)
+
+    def _visible(self, person):
+        """How much of the body the photo shows: 'full', 'knees' (feet cut off), 'half' (waist up) or 'selfie' (head and shoulders)."""
+        import numpy as np
+        lab = self._labels(person)
+        h = lab.shape[0]
+        if (lab == 15).any():
+            return "full"
+        if (lab == 14).sum() > 0.01 * lab.size:
+            return "knees"
+        face = np.where((lab == 1).any(axis=1))[0]
+        if face.size and (face.max() - face.min()) > 0.18 * h:
+            return "selfie"
+        return "half"
+
+    def _extend(self, person, seed):
+        """Half photo to full length: a taller canvas with the photo at the top, the model fills the rest, the original pixels go back on top."""
+        import cv2
+        import numpy as np
+        from PIL import Image
+        vis = self._visible(person)
+        if vis == "full":
+            return person, vis
+        w, h = person.size
+        H = int(h * {"knees": 1.3, "half": 2.0, "selfie": 3.4}[vis])
+        W = max(w, int(H * 2 / 3))
+        H, W = min(H, 3072), min(W, 2048)
+        arr = np.asarray(person)
+        x0 = (W - w) // 2
+        canvas = cv2.copyMakeBorder(arr, 0, H - h, x0, W - w - x0, cv2.BORDER_REPLICATE)
+        canvas = Image.fromarray(cv2.GaussianBlur(canvas, (0, 0), 25))   # a soft guess of colours, not hard stripes
+        canvas.paste(person, (x0, 0))
+        res = self._qedit([canvas], EXT_PROMPT, canvas.size, seed)
+        mask = np.zeros((H, W), bool); mask[: int(h * 0.94), x0 + 4: x0 + w - 4] = True
+        k = max(9, (W // 60) | 1)
+        return self._blend(res, canvas, mask, k), vis
+
+    def _gen(self, person, garment, b):
+        import time
+        """One try-on (plus the optional headwear pass) with the lab's settings; one request at a time on the GPU."""
+        cat = b.get("category") if b.get("category") in ("tops", "bottoms", "one-pieces") else "one-pieces"
+        kind = b.get("garment_photo_type") if b.get("garment_photo_type") in ("model", "flat-lay") else "model"
+        steps = max(10, min(60, int(b.get("steps") or 30)))
+        guidance = max(1.0, min(3.0, float(b.get("guidance") or 1.5)))
+        samples = max(1, min(4, int(b.get("samples") or 1)))
+        seed = int(b.get("seed") or 42)
+        # skipping guidance on the last N steps tones down over-saturated, glossy-looking fabric
+        skip = max(0, min(15, int(b.get("skip_cfg") if b.get("skip_cfg") is not None else 1)))
+        mode = b.get("mode") if b.get("mode") in ("tryon", "edit", "catalogue", "extend", "extend_tryon", "extend_edit") else "tryon"
+        if mode != "tryon":
+            with self.lock:
+                t0, notes = time.time(), []
+                if mode.startswith("extend"):
+                    person, vis = self._extend(person, seed)
+                    notes.append(f"photo was {vis}")
+                results = []
+                for n in range(samples):
+                    if mode == "catalogue":
+                        results.append(self._catalogue(person, garment, seed + n))
+                    elif mode in ("edit", "extend_edit"):
+                        im, note = self._keep_face(person, self._qedit([person, garment], EDIT_PROMPT, person.size, seed + n))
+                        results.append(im); note and notes.append(note)
+                    elif mode == "extend":
+                        results.append(person); break
+                if mode == "extend_tryon":
+                    results = self.pipe(person_image=person, garment_image=garment, category=cat, garment_photo_type=kind,
+                                        num_samples=samples, num_timesteps=steps, guidance_scale=guidance, seed=seed,
+                                        skip_cfg_last_n_steps=min(skip, steps - 1), segmentation_free=True).images
+                if not self.cached:
+                    cache.commit(); self.cached = True
+            return results, round(time.time() - t0, 1), 0, "; ".join(notes)[:300] or None
+        with self.lock:
+            t0 = time.time()
+            out = self.pipe(person_image=person, garment_image=garment, category=cat, garment_photo_type=kind,
+                            num_samples=samples, num_timesteps=steps, guidance_scale=guidance, seed=seed,
+                            skip_cfg_last_n_steps=min(skip, steps - 1),
+                            segmentation_free=bool(b.get("segmentation_free", True)))
+            secs = round(time.time() - t0, 1)
+            results, acc_secs, acc_error = out.images, 0, None
+            if b.get("accessory"):
+                t1 = time.time()
+                prompt = str(b.get("accessory_prompt") or "").strip()[:400] or ACC_PROMPT
+                try:
+                    results = self._accessorize(results, garment, prompt)
+                    if self.acc_errors:
+                        acc_error = "; ".join(self.acc_errors)[:300]
+                except Exception as e:
+                    import traceback
+                    traceback.print_exc()
+                    acc_error = f"{type(e).__name__}: {e}"[:300]
+                acc_secs = round(time.time() - t1, 1)
+            if not self.cached:
+                cache.commit()
+                self.cached = True
+        return results, secs, acc_secs, acc_error
+
+    @modal.method()
+    def bench(self, cases: list) -> list:
+        """Runs test cases straight on the GPU (no web hop): [{id, person: bytes, garment: bytes, settings}] -> [{id, images: [jpeg], seconds, note}]"""
+        import io, time
+        from PIL import Image, ImageOps
+        def img(bts):
+            im = ImageOps.exif_transpose(Image.open(io.BytesIO(bts))).convert("RGB"); im.thumbnail((1024, 1536)); return im
+        out = []
+        for c in cases:
+            t0 = time.time()
+            try:
+                res, secs, _, note = self._gen(img(c["person"]), img(c["garment"]), c.get("settings") or {})
+                imgs = []
+                for im in res:
+                    buf = io.BytesIO(); im.save(buf, format="JPEG", quality=92); imgs.append(buf.getvalue())
+                out.append({"id": c["id"], "images": imgs, "seconds": secs, "note": note})
+            except Exception as e:
+                import traceback; traceback.print_exc()
+                out.append({"id": c["id"], "images": [], "seconds": round(time.time() - t0, 1), "note": f"error: {e}"[:300]})
+        return out
+
     @modal.asgi_app()
     def web(self):
         import base64, io, os, time
@@ -236,40 +424,7 @@ class Lab:
                 self._editor()
             return {"ok": True, "gpu": GPU, "cold_seconds": cold_once()}
 
-        def generate(person, garment, b):
-            """One try-on (plus the optional headwear pass) with the lab's settings; one request at a time on the GPU."""
-            cat = b.get("category") if b.get("category") in ("tops", "bottoms", "one-pieces") else "one-pieces"
-            kind = b.get("garment_photo_type") if b.get("garment_photo_type") in ("model", "flat-lay") else "model"
-            steps = max(10, min(60, int(b.get("steps") or 30)))
-            guidance = max(1.0, min(3.0, float(b.get("guidance") or 1.5)))
-            samples = max(1, min(4, int(b.get("samples") or 1)))
-            seed = int(b.get("seed") or 42)
-            # skipping guidance on the last N steps tones down over-saturated, glossy-looking fabric
-            skip = max(0, min(15, int(b.get("skip_cfg") if b.get("skip_cfg") is not None else 1)))
-            with self.lock:
-                t0 = time.time()
-                out = self.pipe(person_image=person, garment_image=garment, category=cat, garment_photo_type=kind,
-                                num_samples=samples, num_timesteps=steps, guidance_scale=guidance, seed=seed,
-                                skip_cfg_last_n_steps=min(skip, steps - 1),
-                                segmentation_free=bool(b.get("segmentation_free", True)))
-                secs = round(time.time() - t0, 1)
-                results, acc_secs, acc_error = out.images, 0, None
-                if b.get("accessory"):
-                    t1 = time.time()
-                    prompt = str(b.get("accessory_prompt") or "").strip()[:400] or ACC_PROMPT
-                    try:
-                        results = self._accessorize(results, garment, prompt)
-                        if self.acc_errors:
-                            acc_error = "; ".join(self.acc_errors)[:300]
-                    except Exception as e:
-                        import traceback
-                        traceback.print_exc()
-                        acc_error = f"{type(e).__name__}: {e}"[:300]
-                    acc_secs = round(time.time() - t1, 1)
-                if not self.cached:
-                    cache.commit()
-                    self.cached = True
-            return results, secs, acc_secs, acc_error
+        generate = self._gen
 
         @api.post("/run")
         def run(b: dict):
