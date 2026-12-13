@@ -40,13 +40,13 @@ ACC_PROMPT = ("Add the headwear and head accessories that the person in image 2 
               "dupatta over the head, or maang tikka) onto the person in image 1, matching their colour, fabric, embroidery "
               "and wrapping style. Keep the face, skin, hairline, body, pose, clothing, lighting and background of image 1 exactly the same. "
               "If image 2 shows no headwear, change nothing.")
-EDIT_PROMPT = ("Image 2 shows a garment on a plain white background. Dress the person in image 1 in exactly this garment: the same fabric "
+EDIT_PROMPT = ("Image 2 shows a garment on a plain background. Dress the person in image 1 in exactly this garment: the same fabric "
                "colours, zari border, woven motifs, pallu, pleats, blouse colour and sleeve length, draped naturally on their body. Keep the "
                "person's face, hair, skin tone, body shape, pose, hands, camera framing and the background of image 1 exactly the same. "
                "Photorealistic photograph.")
-CAT_PROMPT = ("Show the person from image 1 as the model in image 2: the same face, facial features, skin tone, hairstyle and body "
-              "build as image 1, wearing exactly the outfit and jewellery from image 2, in exactly the same pose, camera angle, framing, "
-              "lighting and background as image 2. Photorealistic fashion catalogue photograph.")
+CAT_PROMPT = ("Show the person from image 1 as the model in image 2: the same face, facial features, skin tone and hairstyle as "
+              "image 1, wearing exactly the outfit from image 2, in exactly the same pose, camera angle, full-length framing, lighting and "
+              "background as image 2. Do not add jewellery, bangles or accessories that image 2 does not show. Photorealistic photograph.")
 EXT_PROMPT = ("This photo is cut off at the bottom. Complete it as a full-length photograph of the same person standing upright, head to feet, "
               "feet on the floor, natural body proportions for their build, arms relaxed. Continue the same clothes, lighting and background "
               "into the empty area. Do not change, move or resize anything that is already visible.")
@@ -258,22 +258,30 @@ class Lab:
         return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
     def _keep_face(self, orig, edited):
-        """After a full edit of the shopper's photo, puts back the shopper's own face and their own background (aligned,
-        feathered), so identity and setting never drift. Only the clothes and the skin around them come from the edit."""
+        """After a full edit of the shopper's photo, puts back the shopper's own face and their own background. Where the new
+        outfit is slimmer than the old clothes, the gap is filled with the background as it would look behind them (inpainted
+        from the photo), so there is no outline. Only the clothes and the skin around them come from the edit."""
         import cv2
         import numpy as np
+        from PIL import Image
         al = self._align(edited, orig)
         lo, le = self._labels(orig), self._labels(al)
         fo, fe = lo == 1, le == 1
         if not fo.any() or not fe.any() or (fo & fe).sum() / max(1, (fo | fe).sum()) < 0.5:
             return edited, "the edit moved the person, so their face was not restored"
-        k = max(5, (orig.size[0] // 120) | 1)
+        w, h = orig.size
+        k = max(5, (w // 120) | 1)
+        # the background behind the person: inpaint the person out at quarter size (backgrounds are smooth), then scale up
+        q = cv2.resize(np.asarray(orig), (w // 4, h // 4), interpolation=cv2.INTER_AREA)
+        pm = cv2.dilate(cv2.resize((lo != 0).astype(np.uint8), (w // 4, h // 4), interpolation=cv2.INTER_NEAREST), np.ones((5, 5), np.uint8))
+        behind = cv2.resize(cv2.inpaint(q, pm * 255, 7, cv2.INPAINT_TELEA), (w, h), interpolation=cv2.INTER_CUBIC)
+        behind = np.where((lo == 0)[..., None], np.asarray(orig), behind)
+        base = self._blend(al, Image.fromarray(behind), cv2.erode((le == 0).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool), 5)
         core = cv2.erode((fo & fe).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        bg = cv2.erode(((lo == 0) & (le == 0)).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        return self._blend(al, orig, core | bg, k), None
+        return self._blend(base, orig, core, k), None
 
-    def _garment_only(self, garment):
-        """The garment alone on white (no model, no face, no background), so the editor can only copy the clothes."""
+    def _garment_only(self, garment, fill=(255, 255, 255)):
+        """The garment alone on a plain colour (no model, no face, no background), so the editor can only copy the clothes."""
         import cv2
         import numpy as np
         from PIL import Image
@@ -282,10 +290,16 @@ class Lab:
         if m.sum() < 0.03 * m.size:
             return garment
         m = cv2.dilate(m.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool)
-        arr = np.asarray(garment).copy(); arr[~m] = 255
+        arr = np.asarray(garment).copy(); arr[~m] = fill
         ys, xs = np.where(m); pad = 12
         return Image.fromarray(arr).crop((max(0, xs.min() - pad), max(0, ys.min() - pad),
                                           min(arr.shape[1], xs.max() + pad), min(arr.shape[0], ys.max() + pad)))
+
+    def _bg_colour(self, person):
+        import numpy as np
+        lab, arr = self._labels(person), np.asarray(person)
+        bg = arr[lab == 0]
+        return tuple(int(v) for v in (np.median(bg, axis=0) if len(bg) > 100 else (255, 255, 255)))
 
     def _face_crop(self, person):
         box = self._box(person, [1, 2], 1.0, 0.6, 0.5)
@@ -297,14 +311,22 @@ class Lab:
         photo, so zari, borders and colours are the boutique's real saree."""
         import cv2
         import numpy as np
-        res = self._align(self._qedit([self._face_crop(person), garment], CAT_PROMPT, garment.size, seed), garment)
-        lg, lr = self._labels(garment), self._labels(res)
+        lg = self._labels(garment)
         cloth = [3, 4, 5, 6, 7, 10]
-        both = np.isin(lg, cloth) & np.isin(lr, cloth)
         k = max(5, (garment.size[0] // 120) | 1)
+        best = None
+        for attempt in range(3):                                   # the editor sometimes re-frames to a close-up: try again
+            res = self._align(self._qedit([self._face_crop(person), garment], CAT_PROMPT, garment.size, seed + 101 * attempt), garment)
+            both = np.isin(lg, cloth) & np.isin(self._labels(res), cloth)
+            share = both.sum() / max(1, np.isin(lg, cloth).sum())
+            if best is None or share > best[0]:
+                best = (share, res, both)
+            if share > 0.7:
+                break
+        share, res, both = best
+        if share < 0.5:
+            raise RuntimeError("the editor kept changing the pose of the catalogue photo")
         both = cv2.erode(both.astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        if both.sum() < 0.5 * np.isin(lg, cloth).sum():          # the editor changed the pose: keep its picture as it is
-            return res
         return self._blend(res, garment, both, k)
 
     def _extend(self, person, seed):
@@ -369,7 +391,7 @@ class Lab:
                     if mode == "catalogue":
                         results.append(self._catalogue(person, garment, seed + n))
                     elif mode in ("edit", "extend_edit"):
-                        im, note = self._keep_face(person, self._qedit([person, self._garment_only(garment)], EDIT_PROMPT, person.size, seed + n))
+                        im, note = self._keep_face(person, self._qedit([person, self._garment_only(garment, self._bg_colour(person))], EDIT_PROMPT, person.size, seed + n))
                         results.append(im); note and notes.append(note)
                     elif mode == "extend":
                         results.append(person); break
