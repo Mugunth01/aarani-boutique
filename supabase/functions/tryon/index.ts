@@ -25,7 +25,7 @@ const sb = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 const ALLOWED_HOSTS = ["images.unsplash.com", "plus.unsplash.com", "mugunth01.github.io", new URL(SB_URL).host];
 const MAX_BYTES = 8 * 1024 * 1024;
 const PER_HOUR = 20;
-const METHOD_SINCE = "2026-12-13T05:00:00Z";   // cached looks made before the current methods are not reused
+const METHOD_SINCE = "2026-12-13T11:30:00Z";   // cached looks made before the current methods are not reused
 
 const CATS = ["tops", "bottoms", "one-pieces"];
 let cfg: { at: number; v: Record<string, string> } = { at: 0, v: {} };
@@ -66,7 +66,15 @@ async function viaModal(url: string, key: string, person: Blob, garmentUrl: stri
 function pickMode(_style: string, productId: string) {
   return /^w-/.test(productId) ? "extend_edit" : "extend_tryon";
 }
-async function viaLab(url: string, key: string, person: Blob, garmentUrl: string, category: string, headwear: boolean, mode = "tryon"): Promise<{ bytes: Uint8Array; gpu: number }> {
+// Aarani's own fine-tuned LoRA (modal/train_lora.py, pilot 1: 78 reverse pairs, 1,500 steps). Round 5 on held-out garments:
+// better blouses, dupattas and embroidery on full-length catalogue photos; worse on half-length ones, which stay on the base model.
+const OWN_LORA = "aarani_pilot1";
+async function pickLora(mode: string, productId: string) {
+  if (mode !== "extend_edit") return null;
+  const { data } = await sb.from("products").select("tryon").eq("id", productId).maybeSingle();
+  return data && data.tryon === false ? null : OWN_LORA;   // tryon=false marks the half-length catalogue photos
+}
+async function viaLab(url: string, key: string, person: Blob, garmentUrl: string, category: string, headwear: boolean, mode = "tryon", lora: string | null = null): Promise<{ bytes: Uint8Array; gpu: number }> {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), 170000);
   try {
@@ -77,7 +85,7 @@ async function viaLab(url: string, key: string, person: Blob, garmentUrl: string
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ key, person_b64: b64(new Uint8Array(await person.arrayBuffer())), garment_b64: b64(new Uint8Array(await g.arrayBuffer())),
         category, garment_photo_type: "model", steps: 30, guidance: 1.5, skip_cfg: 3, samples: 1, seed: Math.floor(Math.random() * 1e6),
-        segmentation_free: true, accessory: headwear && mode.endsWith("tryon"), mode }),
+        segmentation_free: true, accessory: headwear && mode.endsWith("tryon"), mode, lora }),
       signal: ctl.signal,
     });
     if (!r.ok) throw new Error(`modal ${r.status}: ${(await r.text()).slice(0, 200)}`);
@@ -144,7 +152,7 @@ function friendly(e: unknown) {
   return m.slice(0, 240) || "Try-on failed.";
 }
 
-async function run(id: string, person: Blob, inputPath: string, garmentUrl: string, desc: string, category: string, backdrop: string, headwear = false, mode = "tryon") {
+async function run(id: string, person: Blob, inputPath: string, garmentUrl: string, desc: string, category: string, backdrop: string, headwear = false, mode = "tryon", productId = "") {
   const started = Date.now();
   let gpu: number | null = null;
   const fal = Deno.env.get("FAL_KEY");
@@ -158,7 +166,7 @@ async function run(id: string, person: Blob, inputPath: string, garmentUrl: stri
     let bytes: Uint8Array | null = null;
     if (lab) {
       try {
-        const m = await viaLab(c.lab_url, c.modal_key, person, garmentUrl, category, headwear, mode);
+        const m = await viaLab(c.lab_url, c.modal_key, person, garmentUrl, category, headwear, mode, await pickLora(mode, productId));
         bytes = m.bytes; gpu = m.gpu; mime = "image/jpeg";
       } catch (e) {
         console.error("h100 failed", id, e);
@@ -273,7 +281,7 @@ Deno.serve(async (req) => {
     if (up.error) throw up.error;
     await sb.from("tryon_jobs").update({ person_path: inputPath }).eq("id", job.id);
     // sherwanis are photographed with a safa: add it in a second pass so the look is complete
-    EdgeRuntime.waitUntil(run(job.id, person, inputPath, garmentUrl, desc, category, backdrop, /^m-sherwani/.test(productId), pickMode(style, productId)));
+    EdgeRuntime.waitUntil(run(job.id, person, inputPath, garmentUrl, desc, category, backdrop, /^m-sherwani/.test(productId), pickMode(style, productId), productId));
     return json({ id: job.id, status: "queued" }, 202);
   } catch (e) {
     console.error(e);
