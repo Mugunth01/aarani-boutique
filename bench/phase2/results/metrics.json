@@ -1,0 +1,2167 @@
+{
+ "height_px": 864,
+ "models": [
+  "B_qwen_base",
+  "C_qwen_aarani",
+  "C_qwen_aarani_s1000",
+  "A_fashn"
+ ],
+ "summary": {
+  "B_qwen_base": {
+   "face_identity": {
+    "mean": 0.9166,
+    "worst": 0.7435,
+    "n": 14
+   },
+   "face_shape_change": {
+    "mean": 0.0365,
+    "worst": 0.1358,
+    "n": 14
+   },
+   "garment_sim": {
+    "mean": 0.8951,
+    "worst": 0.6715,
+    "n": 14
+   },
+   "pattern_retention": {
+    "mean": 0.8416,
+    "worst": 0.6387,
+    "n": 14
+   },
+   "mirror_margin": {
+    "mean": 0.2086,
+    "worst": 0.0414,
+    "n": 14
+   },
+   "colour_error": {
+    "mean": 7.7188,
+    "worst": 14.1078,
+    "n": 14
+   },
+   "body_error": {
+    "mean": 0.0975,
+    "worst": 0.3681,
+    "n": 14
+   },
+   "shoulder_ratio": {
+    "mean": 0.953,
+    "worst": 1.0207,
+    "n": 14
+   },
+   "outline_residue": {
+    "mean": 17.4323,
+    "worst": 64.895,
+    "n": 10
+   },
+   "background_drift": {
+    "mean": 0.2398,
+    "worst": 0.7165,
+    "n": 14
+   },
+   "seconds": {
+    "mean": 7.3692,
+    "worst": 8.1,
+    "n": 13
+   }
+  },
+  "C_qwen_aarani": {
+   "face_identity": {
+    "mean": 0.9039,
+    "worst": 0.706,
+    "n": 14
+   },
+   "face_shape_change": {
+    "mean": 0.0396,
+    "worst": 0.0969,
+    "n": 14
+   },
+   "garment_sim": {
+    "mean": 0.9389,
+    "worst": 0.7176,
+    "n": 14
+   },
+   "pattern_retention": {
+    "mean": 0.8868,
+    "worst": 0.6566,
+    "n": 14
+   },
+   "mirror_margin": {
+    "mean": 0.2749,
+    "worst": -0.0067,
+    "n": 14
+   },
+   "colour_error": {
+    "mean": 5.2237,
+    "worst": 12.5934,
+    "n": 14
+   },
+   "body_error": {
+    "mean": 0.0859,
+    "worst": 0.1691,
+    "n": 14
+   },
+   "shoulder_ratio": {
+    "mean": 0.9306,
+    "worst": 1.017,
+    "n": 14
+   },
+   "outline_residue": {
+    "mean": 14.6929,
+    "worst": 26.0707,
+    "n": 7
+   },
+   "background_drift": {
+    "mean": 0.2127,
+    "worst": 0.4783,
+    "n": 14
+   },
+   "seconds": {
+    "mean": 8.3357,
+    "worst": 11.3,
+    "n": 14
+   }
+  },
+  "C_qwen_aarani_s1000": {
+   "face_identity": {
+    "mean": 0.9311,
+    "worst": 0.7053,
+    "n": 14
+   },
+   "face_shape_change": {
+    "mean": 0.0318,
+    "worst": 0.0987,
+    "n": 14
+   },
+   "garment_sim": {
+    "mean": 0.9318,
+    "worst": 0.7221,
+    "n": 14
+   },
+   "pattern_retention": {
+    "mean": 0.8669,
+    "worst": 0.646,
+    "n": 14
+   },
+   "mirror_margin": {
+    "mean": 0.1813,
+    "worst": -0.2056,
+    "n": 14
+   },
+   "colour_error": {
+    "mean": 5.7857,
+    "worst": 11.5135,
+    "n": 14
+   },
+   "body_error": {
+    "mean": 0.0759,
+    "worst": 0.1422,
+    "n": 14
+   },
+   "shoulder_ratio": {
+    "mean": 0.951,
+    "worst": 1.0251,
+    "n": 14
+   },
+   "outline_residue": {
+    "mean": 18.8169,
+    "worst": 35.5781,
+    "n": 6
+   },
+   "background_drift": {
+    "mean": 0.2143,
+    "worst": 0.5078,
+    "n": 14
+   },
+   "seconds": {
+    "mean": 8.2643,
+    "worst": 11.6,
+    "n": 14
+   }
+  },
+  "A_fashn": {
+   "face_identity": {
+    "mean": 0.9911,
+    "worst": 0.9754,
+    "n": 14
+   },
+   "face_shape_change": {
+    "mean": 0.0082,
+    "worst": 0.0171,
+    "n": 14
+   },
+   "garment_sim": {
+    "mean": 0.839,
+    "worst": 0.566,
+    "n": 14
+   },
+   "pattern_retention": {
+    "mean": 0.7867,
+    "worst": 0.5998,
+    "n": 14
+   },
+   "mirror_margin": {
+    "mean": 0.1018,
+    "worst": -0.0026,
+    "n": 14
+   },
+   "colour_error": {
+    "mean": 8.2861,
+    "worst": 12.8308,
+    "n": 14
+   },
+   "body_error": {
+    "mean": 0.035,
+    "worst": 0.0617,
+    "n": 14
+   },
+   "shoulder_ratio": {
+    "mean": 0.9753,
+    "worst": 1.0526,
+    "n": 14
+   },
+   "background_drift": {
+    "mean": 0.7876,
+    "worst": 1.3855,
+    "n": 14
+   },
+   "seconds": {
+    "mean": 3.2214,
+    "worst": 6.0,
+    "n": 14
+   }
+  }
+ },
+ "paired": {
+  "C_qwen_aarani minus B_qwen_base": {
+   "face_identity": {
+    "mean_change": -0.0127,
+    "ci95": [
+     -0.0756,
+     0.0419
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "face_shape_change": {
+    "mean_change": 0.003,
+    "ci95": [
+     -0.0179,
+     0.0226
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "garment_sim": {
+    "mean_change": 0.0439,
+    "ci95": [
+     0.0268,
+     0.0614
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "pattern_retention": {
+    "mean_change": 0.0452,
+    "ci95": [
+     0.0297,
+     0.0629
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "mirror_margin": {
+    "mean_change": 0.0663,
+    "ci95": [
+     0.0173,
+     0.1138
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "colour_error": {
+    "mean_change": -2.4951,
+    "ci95": [
+     -3.564,
+     -1.5465
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "body_error": {
+    "mean_change": -0.0116,
+    "ci95": [
+     -0.0682,
+     0.0299
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "shoulder_ratio": {
+    "mean_change": -0.0224,
+    "ci95": [
+     -0.0579,
+     0.0115
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "outline_residue": {
+    "mean_change": -8.0544,
+    "ci95": [
+     -27.0654,
+     4.3611
+    ],
+    "pairs": 5,
+    "clear": false
+   },
+   "background_drift": {
+    "mean_change": -0.0271,
+    "ci95": [
+     -0.104,
+     0.0388
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "seconds": {
+    "mean_change": 0.7385,
+    "ci95": [
+     0.2462,
+     1.231
+    ],
+    "pairs": 13,
+    "clear": true
+   }
+  },
+  "C_qwen_aarani_s1000 minus B_qwen_base": {
+   "face_identity": {
+    "mean_change": 0.0145,
+    "ci95": [
+     -0.0463,
+     0.0731
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "face_shape_change": {
+    "mean_change": -0.0048,
+    "ci95": [
+     -0.0294,
+     0.0176
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "garment_sim": {
+    "mean_change": 0.0368,
+    "ci95": [
+     0.0187,
+     0.0549
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "pattern_retention": {
+    "mean_change": 0.0254,
+    "ci95": [
+     0.0085,
+     0.0429
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "mirror_margin": {
+    "mean_change": -0.0273,
+    "ci95": [
+     -0.0966,
+     0.038
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "colour_error": {
+    "mean_change": -1.933,
+    "ci95": [
+     -3.0254,
+     -0.7343
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "body_error": {
+    "mean_change": -0.0216,
+    "ci95": [
+     -0.0687,
+     0.0186
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "shoulder_ratio": {
+    "mean_change": -0.0021,
+    "ci95": [
+     -0.0402,
+     0.0334
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "outline_residue": {
+    "mean_change": -5.5911,
+    "ci95": [
+     -22.0153,
+     5.4482
+    ],
+    "pairs": 4,
+    "clear": false
+   },
+   "background_drift": {
+    "mean_change": -0.0255,
+    "ci95": [
+     -0.1034,
+     0.0427
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "seconds": {
+    "mean_change": 0.6385,
+    "ci95": [
+     0.2231,
+     1.0538
+    ],
+    "pairs": 13,
+    "clear": true
+   }
+  },
+  "A_fashn minus B_qwen_base": {
+   "face_identity": {
+    "mean_change": 0.0745,
+    "ci95": [
+     0.0406,
+     0.1147
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "face_shape_change": {
+    "mean_change": -0.0283,
+    "ci95": [
+     -0.0488,
+     -0.0101
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "garment_sim": {
+    "mean_change": -0.056,
+    "ci95": [
+     -0.0885,
+     -0.0211
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "pattern_retention": {
+    "mean_change": -0.0549,
+    "ci95": [
+     -0.0777,
+     -0.0287
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "mirror_margin": {
+    "mean_change": -0.1068,
+    "ci95": [
+     -0.1839,
+     -0.0314
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "colour_error": {
+    "mean_change": 0.5673,
+    "ci95": [
+     -0.3729,
+     1.5369
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "body_error": {
+    "mean_change": -0.0625,
+    "ci95": [
+     -0.1137,
+     -0.0239
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "shoulder_ratio": {
+    "mean_change": 0.0223,
+    "ci95": [
+     -0.01,
+     0.0569
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "background_drift": {
+    "mean_change": 0.5478,
+    "ci95": [
+     0.4322,
+     0.6476
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "seconds": {
+    "mean_change": -4.3615,
+    "ci95": [
+     -4.6692,
+     -4.0462
+    ],
+    "pairs": 13,
+    "clear": true
+   }
+  },
+  "C_qwen_aarani_s1000 minus C_qwen_aarani": {
+   "face_identity": {
+    "mean_change": 0.0272,
+    "ci95": [
+     0.0025,
+     0.0576
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "face_shape_change": {
+    "mean_change": -0.0078,
+    "ci95": [
+     -0.0145,
+     -0.002
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "garment_sim": {
+    "mean_change": -0.0071,
+    "ci95": [
+     -0.0153,
+     0.0002
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "pattern_retention": {
+    "mean_change": -0.0198,
+    "ci95": [
+     -0.0339,
+     -0.0076
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "mirror_margin": {
+    "mean_change": -0.0936,
+    "ci95": [
+     -0.1829,
+     -0.0218
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "colour_error": {
+    "mean_change": 0.5621,
+    "ci95": [
+     -0.1043,
+     1.5585
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "body_error": {
+    "mean_change": -0.01,
+    "ci95": [
+     -0.0314,
+     0.0075
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "shoulder_ratio": {
+    "mean_change": 0.0204,
+    "ci95": [
+     -0.0003,
+     0.0445
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "outline_residue": {
+    "mean_change": 3.8565,
+    "ci95": [
+     -0.4988,
+     10.5709
+    ],
+    "pairs": 5,
+    "clear": false
+   },
+   "background_drift": {
+    "mean_change": 0.0017,
+    "ci95": [
+     -0.0181,
+     0.0245
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "seconds": {
+    "mean_change": -0.0714,
+    "ci95": [
+     -0.3286,
+     0.1857
+    ],
+    "pairs": 14,
+    "clear": false
+   }
+  },
+  "A_fashn minus C_qwen_aarani": {
+   "face_identity": {
+    "mean_change": 0.0872,
+    "ci95": [
+     0.0432,
+     0.1377
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "face_shape_change": {
+    "mean_change": -0.0314,
+    "ci95": [
+     -0.0482,
+     -0.0148
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "garment_sim": {
+    "mean_change": -0.0999,
+    "ci95": [
+     -0.1387,
+     -0.0605
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "pattern_retention": {
+    "mean_change": -0.1001,
+    "ci95": [
+     -0.1267,
+     -0.0741
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "mirror_margin": {
+    "mean_change": -0.1731,
+    "ci95": [
+     -0.2654,
+     -0.0823
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "colour_error": {
+    "mean_change": 3.0624,
+    "ci95": [
+     1.6111,
+     4.6931
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "body_error": {
+    "mean_change": -0.0509,
+    "ci95": [
+     -0.0756,
+     -0.0288
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "shoulder_ratio": {
+    "mean_change": 0.0447,
+    "ci95": [
+     0.0065,
+     0.0894
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "background_drift": {
+    "mean_change": 0.575,
+    "ci95": [
+     0.4547,
+     0.7118
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "seconds": {
+    "mean_change": -5.1143,
+    "ci95": [
+     -5.45,
+     -4.7786
+    ],
+    "pairs": 14,
+    "clear": true
+   }
+  },
+  "A_fashn minus C_qwen_aarani_s1000": {
+   "face_identity": {
+    "mean_change": 0.06,
+    "ci95": [
+     0.0276,
+     0.1032
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "face_shape_change": {
+    "mean_change": -0.0236,
+    "ci95": [
+     -0.0411,
+     -0.0079
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "garment_sim": {
+    "mean_change": -0.0928,
+    "ci95": [
+     -0.1306,
+     -0.0568
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "pattern_retention": {
+    "mean_change": -0.0802,
+    "ci95": [
+     -0.1019,
+     -0.0601
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "mirror_margin": {
+    "mean_change": -0.0795,
+    "ci95": [
+     -0.1774,
+     0.0152
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "colour_error": {
+    "mean_change": 2.5003,
+    "ci95": [
+     0.9701,
+     4.1349
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "body_error": {
+    "mean_change": -0.0409,
+    "ci95": [
+     -0.0602,
+     -0.0225
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "shoulder_ratio": {
+    "mean_change": 0.0244,
+    "ci95": [
+     -0.0068,
+     0.0594
+    ],
+    "pairs": 14,
+    "clear": false
+   },
+   "background_drift": {
+    "mean_change": 0.5733,
+    "ci95": [
+     0.4603,
+     0.7125
+    ],
+    "pairs": 14,
+    "clear": true
+   },
+   "seconds": {
+    "mean_change": -5.0429,
+    "ci95": [
+     -5.3214,
+     -4.7714
+    ],
+    "pairs": 14,
+    "clear": true
+   }
+  }
+ },
+ "controls": {
+  "flipped_caught": 51,
+  "flipped_total": 56,
+  "unflipped_flagged": [
+   "C_qwen_aarani_s1000__w1__lehenga.jpg",
+   "C_qwen_aarani__w1__coral_half.jpg",
+   "C_qwen_aarani_s1000__w1__coral_half.jpg",
+   "A_fashn__w1__coral_half.jpg",
+   "C_qwen_aarani_s1000__w2__lehenga.jpg"
+  ],
+  "wrong_garment_sim": {
+   "mean": 0.5939,
+   "min": 0.3702,
+   "max": 0.8734
+  },
+  "wrong_garment_pattern": {
+   "mean": 0.6119,
+   "min": 0.4824,
+   "max": 0.772
+  },
+  "wrong_garment_colour": {
+   "mean": 37.8236,
+   "min": 10.3156,
+   "max": 63.9676
+  },
+  "other_person_face": {
+   "mean": 0.815,
+   "min": 0.6225,
+   "max": 0.8716
+  }
+ },
+ "live": {
+  "live_half_patola.jpg": {
+   "garment_sim": 0.9046,
+   "pattern_retention": 0.8366,
+   "mirror_margin": -0.2336,
+   "colour_error": 5.5311
+  }
+ },
+ "cases": [
+  {
+   "model": "B_qwen_base",
+   "person": "w1",
+   "garment": "temple",
+   "file": "B_qwen_base__w1__temple.jpg",
+   "seconds": 44.0,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9712,
+   "pattern_retention": 0.9228,
+   "mirror_margin": 0.4027,
+   "colour_error": 5.6183,
+   "face_identity": 0.9572,
+   "face_shape_change": 0.0037,
+   "body_error": 0.0346,
+   "shoulder_ratio": 0.9842,
+   "outline_band_px": 34,
+   "background_drift": 0.1432
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w1",
+   "garment": "temple",
+   "file": "C_qwen_aarani__w1__temple.jpg",
+   "seconds": 11.3,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9922,
+   "pattern_retention": 0.9533,
+   "mirror_margin": 0.4675,
+   "colour_error": 5.142,
+   "face_identity": 0.9479,
+   "face_shape_change": 0.0044,
+   "body_error": 0.051,
+   "shoulder_ratio": 0.9956,
+   "outline_band_px": 82,
+   "background_drift": 0.1431
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w1",
+   "garment": "temple",
+   "file": "C_qwen_aarani_s1000__w1__temple.jpg",
+   "seconds": 11.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9929,
+   "pattern_retention": 0.9533,
+   "mirror_margin": 0.4675,
+   "colour_error": 4.4865,
+   "face_identity": 0.9479,
+   "face_shape_change": 0.0024,
+   "body_error": 0.0479,
+   "shoulder_ratio": 0.9954,
+   "outline_band_px": 0,
+   "background_drift": 0.1429
+  },
+  {
+   "model": "A_fashn",
+   "person": "w1",
+   "garment": "temple",
+   "file": "A_fashn__w1__temple.jpg",
+   "seconds": 6.0,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.8791,
+   "pattern_retention": 0.8034,
+   "mirror_margin": 0.0852,
+   "colour_error": 4.9608,
+   "face_identity": 0.9944,
+   "face_shape_change": 0.006,
+   "body_error": 0.03,
+   "shoulder_ratio": 0.9905,
+   "outline_band_px": 0,
+   "background_drift": 0.9141
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w1",
+   "garment": "patola",
+   "file": "B_qwen_base__w1__patola.jpg",
+   "seconds": 7.9,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9694,
+   "pattern_retention": 0.9041,
+   "mirror_margin": 0.3318,
+   "colour_error": 7.1671,
+   "face_identity": 0.9047,
+   "face_shape_change": 0.0252,
+   "body_error": 0.0749,
+   "shoulder_ratio": 0.9571,
+   "outline_band_px": 744,
+   "outline_residue": 5.2097,
+   "background_drift": 0.15
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w1",
+   "garment": "patola",
+   "file": "C_qwen_aarani__w1__patola.jpg",
+   "seconds": 7.4,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9899,
+   "pattern_retention": 0.9505,
+   "mirror_margin": 0.5017,
+   "colour_error": 4.8492,
+   "face_identity": 0.8776,
+   "face_shape_change": 0.0338,
+   "body_error": 0.057,
+   "shoulder_ratio": 0.9158,
+   "outline_band_px": 125,
+   "background_drift": 0.1437
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w1",
+   "garment": "patola",
+   "file": "C_qwen_aarani_s1000__w1__patola.jpg",
+   "seconds": 7.4,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9555,
+   "pattern_retention": 0.8716,
+   "mirror_margin": 0.3383,
+   "colour_error": 10.4563,
+   "face_identity": 0.969,
+   "face_shape_change": 0.0001,
+   "body_error": 0.0411,
+   "shoulder_ratio": 0.9766,
+   "outline_band_px": 15,
+   "background_drift": 0.2654
+  },
+  {
+   "model": "A_fashn",
+   "person": "w1",
+   "garment": "patola",
+   "file": "A_fashn__w1__patola.jpg",
+   "seconds": 3.0,
+   "round": 2,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.9513,
+   "pattern_retention": 0.8067,
+   "mirror_margin": 0.0046,
+   "colour_error": 6.9774,
+   "face_identity": 0.9941,
+   "face_shape_change": 0.0035,
+   "body_error": 0.0151,
+   "shoulder_ratio": 0.9839,
+   "outline_band_px": 0,
+   "background_drift": 0.9329
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w1",
+   "garment": "kasavu",
+   "file": "B_qwen_base__w1__kasavu.jpg",
+   "seconds": 8.1,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9281,
+   "pattern_retention": 0.8329,
+   "mirror_margin": 0.2364,
+   "colour_error": 8.842,
+   "face_identity": 0.9539,
+   "face_shape_change": 0.0019,
+   "body_error": 0.0911,
+   "shoulder_ratio": 0.9922,
+   "outline_band_px": 1252,
+   "outline_residue": 10.5259,
+   "background_drift": 0.1595
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w1",
+   "garment": "kasavu",
+   "file": "C_qwen_aarani__w1__kasavu.jpg",
+   "seconds": 7.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9485,
+   "pattern_retention": 0.8713,
+   "mirror_margin": 0.3292,
+   "colour_error": 8.1317,
+   "face_identity": 0.9922,
+   "face_shape_change": 0.007,
+   "body_error": 0.0687,
+   "shoulder_ratio": 0.9734,
+   "outline_band_px": 342,
+   "background_drift": 0.1466
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w1",
+   "garment": "kasavu",
+   "file": "C_qwen_aarani_s1000__w1__kasavu.jpg",
+   "seconds": 8.7,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9385,
+   "pattern_retention": 0.8525,
+   "mirror_margin": 0.235,
+   "colour_error": 8.5388,
+   "face_identity": 0.968,
+   "face_shape_change": 0.0088,
+   "body_error": 0.0787,
+   "shoulder_ratio": 0.998,
+   "outline_band_px": 816,
+   "outline_residue": 10.224,
+   "background_drift": 0.1518
+  },
+  {
+   "model": "A_fashn",
+   "person": "w1",
+   "garment": "kasavu",
+   "file": "A_fashn__w1__kasavu.jpg",
+   "seconds": 3.0,
+   "round": 2,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.8921,
+   "pattern_retention": 0.7747,
+   "mirror_margin": 0.0523,
+   "colour_error": 11.8345,
+   "face_identity": 0.9927,
+   "face_shape_change": 0.0023,
+   "body_error": 0.0454,
+   "shoulder_ratio": 0.9758,
+   "outline_band_px": 0,
+   "background_drift": 0.7095
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w1",
+   "garment": "organza",
+   "file": "B_qwen_base__w1__organza.jpg",
+   "seconds": 6.5,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9597,
+   "pattern_retention": 0.9171,
+   "mirror_margin": 0.2634,
+   "colour_error": 4.8314,
+   "face_identity": 0.9629,
+   "face_shape_change": 0.0076,
+   "body_error": 0.0493,
+   "shoulder_ratio": 1.0024,
+   "outline_band_px": 87,
+   "background_drift": 0.1436
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w1",
+   "garment": "organza",
+   "file": "C_qwen_aarani__w1__organza.jpg",
+   "seconds": 7.4,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9813,
+   "pattern_retention": 0.9381,
+   "mirror_margin": 0.3849,
+   "colour_error": 2.8555,
+   "face_identity": 0.9664,
+   "face_shape_change": 0.0095,
+   "body_error": 0.043,
+   "shoulder_ratio": 1.006,
+   "outline_band_px": 0,
+   "background_drift": 0.1424
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w1",
+   "garment": "organza",
+   "file": "C_qwen_aarani_s1000__w1__organza.jpg",
+   "seconds": 7.5,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9821,
+   "pattern_retention": 0.9375,
+   "mirror_margin": 0.3932,
+   "colour_error": 2.5253,
+   "face_identity": 0.9679,
+   "face_shape_change": 0.0101,
+   "body_error": 0.0473,
+   "shoulder_ratio": 1.0138,
+   "outline_band_px": 8,
+   "background_drift": 0.1426
+  },
+  {
+   "model": "A_fashn",
+   "person": "w1",
+   "garment": "organza",
+   "file": "A_fashn__w1__organza.jpg",
+   "seconds": 3.0,
+   "round": 2,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.927,
+   "pattern_retention": 0.8844,
+   "mirror_margin": 0.2921,
+   "colour_error": 4.2847,
+   "face_identity": 0.9945,
+   "face_shape_change": 0.0029,
+   "body_error": 0.0417,
+   "shoulder_ratio": 0.9671,
+   "outline_band_px": 0,
+   "background_drift": 0.6232
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w1",
+   "garment": "lehenga",
+   "file": "B_qwen_base__w1__lehenga.jpg",
+   "seconds": 6.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9007,
+   "pattern_retention": 0.8586,
+   "mirror_margin": 0.0882,
+   "colour_error": 9.6687,
+   "face_identity": 0.9606,
+   "face_shape_change": 0.0131,
+   "body_error": 0.0446,
+   "shoulder_ratio": 0.8986,
+   "outline_band_px": 340,
+   "background_drift": 0.5715
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w1",
+   "garment": "lehenga",
+   "file": "C_qwen_aarani__w1__lehenga.jpg",
+   "seconds": 8.8,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9692,
+   "pattern_retention": 0.9387,
+   "mirror_margin": 0.2169,
+   "colour_error": 3.1741,
+   "face_identity": 0.7361,
+   "face_shape_change": 0.0483,
+   "body_error": 0.1691,
+   "shoulder_ratio": 0.7608,
+   "outline_band_px": 2683,
+   "outline_residue": 1.5611,
+   "background_drift": 0.1743
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w1",
+   "garment": "lehenga",
+   "file": "C_qwen_aarani_s1000__w1__lehenga.jpg",
+   "seconds": 8.4,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9235,
+   "pattern_retention": 0.8873,
+   "mirror_margin": -0.2056,
+   "colour_error": 4.4457,
+   "face_identity": 0.8473,
+   "face_shape_change": 0.0468,
+   "body_error": 0.1273,
+   "shoulder_ratio": 0.8435,
+   "outline_band_px": 1295,
+   "outline_residue": 5.8906,
+   "background_drift": 0.1508
+  },
+  {
+   "model": "A_fashn",
+   "person": "w1",
+   "garment": "lehenga",
+   "file": "A_fashn__w1__lehenga.jpg",
+   "seconds": 3.0,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.7624,
+   "pattern_retention": 0.7835,
+   "mirror_margin": 0.0128,
+   "colour_error": 12.3651,
+   "face_identity": 0.9933,
+   "face_shape_change": 0.002,
+   "body_error": 0.028,
+   "shoulder_ratio": 0.994,
+   "outline_band_px": 0,
+   "background_drift": 1.3855
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w1",
+   "garment": "kurti",
+   "file": "B_qwen_base__w1__kurti.jpg",
+   "seconds": 7.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.8925,
+   "pattern_retention": 0.8305,
+   "mirror_margin": 0.1839,
+   "colour_error": 5.8238,
+   "face_identity": 0.9609,
+   "face_shape_change": 0.0053,
+   "body_error": 0.0775,
+   "shoulder_ratio": 1.0093,
+   "outline_band_px": 940,
+   "outline_residue": 10.1827,
+   "background_drift": 0.1575
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w1",
+   "garment": "kurti",
+   "file": "C_qwen_aarani__w1__kurti.jpg",
+   "seconds": 9.1,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9777,
+   "pattern_retention": 0.9292,
+   "mirror_margin": 0.2546,
+   "colour_error": 3.0781,
+   "face_identity": 0.9534,
+   "face_shape_change": 0.0095,
+   "body_error": 0.096,
+   "shoulder_ratio": 0.965,
+   "outline_band_px": 2630,
+   "outline_residue": 17.7106,
+   "background_drift": 0.2169
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w1",
+   "garment": "kurti",
+   "file": "C_qwen_aarani_s1000__w1__kurti.jpg",
+   "seconds": 8.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9883,
+   "pattern_retention": 0.9353,
+   "mirror_margin": 0.2715,
+   "colour_error": 2.8977,
+   "face_identity": 0.9595,
+   "face_shape_change": 0.0013,
+   "body_error": 0.0828,
+   "shoulder_ratio": 0.9625,
+   "outline_band_px": 2684,
+   "outline_residue": 17.5476,
+   "background_drift": 0.2178
+  },
+  {
+   "model": "A_fashn",
+   "person": "w1",
+   "garment": "kurti",
+   "file": "A_fashn__w1__kurti.jpg",
+   "seconds": 3.0,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.9717,
+   "pattern_retention": 0.894,
+   "mirror_margin": 0.3262,
+   "colour_error": 6.6499,
+   "face_identity": 0.9919,
+   "face_shape_change": 0.0036,
+   "body_error": 0.0301,
+   "shoulder_ratio": 0.9504,
+   "outline_band_px": 0,
+   "background_drift": 0.7697
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w1",
+   "garment": "coral_half",
+   "file": "B_qwen_base__w1__coral_half.jpg",
+   "seconds": 7.7,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.6715,
+   "pattern_retention": 0.6387,
+   "mirror_margin": 0.0609,
+   "colour_error": 14.1078,
+   "face_identity": 0.9652,
+   "face_shape_change": 0.0006,
+   "body_error": 0.0491,
+   "shoulder_ratio": 1.0207,
+   "outline_band_px": 496,
+   "outline_residue": 7.0975,
+   "background_drift": 0.149
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w1",
+   "garment": "coral_half",
+   "file": "C_qwen_aarani__w1__coral_half.jpg",
+   "seconds": 7.2,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.7468,
+   "pattern_retention": 0.6643,
+   "mirror_margin": -0.0067,
+   "colour_error": 11.0265,
+   "face_identity": 0.9965,
+   "face_shape_change": 0.0026,
+   "body_error": 0.045,
+   "shoulder_ratio": 1.017,
+   "outline_band_px": 0,
+   "background_drift": 0.1453
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w1",
+   "garment": "coral_half",
+   "file": "C_qwen_aarani_s1000__w1__coral_half.jpg",
+   "seconds": 7.4,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.7401,
+   "pattern_retention": 0.646,
+   "mirror_margin": -0.0014,
+   "colour_error": 10.9708,
+   "face_identity": 0.9955,
+   "face_shape_change": 0.0001,
+   "body_error": 0.043,
+   "shoulder_ratio": 1.0251,
+   "outline_band_px": 0,
+   "background_drift": 0.1454
+  },
+  {
+   "model": "A_fashn",
+   "person": "w1",
+   "garment": "coral_half",
+   "file": "A_fashn__w1__coral_half.jpg",
+   "seconds": 3.0,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.575,
+   "pattern_retention": 0.6007,
+   "mirror_margin": -0.0026,
+   "colour_error": 12.8308,
+   "face_identity": 0.9754,
+   "face_shape_change": 0.0171,
+   "body_error": 0.0327,
+   "shoulder_ratio": 1.0526,
+   "outline_band_px": 0,
+   "background_drift": 0.7837
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w2",
+   "garment": "temple",
+   "file": "B_qwen_base__w2__temple.jpg",
+   "seconds": 7.3,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9558,
+   "pattern_retention": 0.9102,
+   "mirror_margin": 0.3418,
+   "colour_error": 4.7451,
+   "face_identity": 0.8621,
+   "face_shape_change": 0.0409,
+   "body_error": 0.0473,
+   "shoulder_ratio": 0.9168,
+   "outline_band_px": 1260,
+   "outline_residue": 9.5704,
+   "background_drift": 0.1761
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w2",
+   "garment": "temple",
+   "file": "C_qwen_aarani__w2__temple.jpg",
+   "seconds": 8.8,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9904,
+   "pattern_retention": 0.9511,
+   "mirror_margin": 0.4641,
+   "colour_error": 3.0002,
+   "face_identity": 0.8959,
+   "face_shape_change": 0.0436,
+   "body_error": 0.0588,
+   "shoulder_ratio": 0.9101,
+   "outline_band_px": 929,
+   "outline_residue": 12.5779,
+   "background_drift": 0.1816
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w2",
+   "garment": "temple",
+   "file": "C_qwen_aarani_s1000__w2__temple.jpg",
+   "seconds": 7.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9897,
+   "pattern_retention": 0.9478,
+   "mirror_margin": 0.4414,
+   "colour_error": 3.7365,
+   "face_identity": 0.9319,
+   "face_shape_change": 0.0222,
+   "body_error": 0.0482,
+   "shoulder_ratio": 0.9441,
+   "outline_band_px": 69,
+   "background_drift": 0.1531
+  },
+  {
+   "model": "A_fashn",
+   "person": "w2",
+   "garment": "temple",
+   "file": "A_fashn__w2__temple.jpg",
+   "seconds": 3.0,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.8578,
+   "pattern_retention": 0.795,
+   "mirror_margin": 0.0725,
+   "colour_error": 3.8756,
+   "face_identity": 0.9902,
+   "face_shape_change": 0.0098,
+   "body_error": 0.0495,
+   "shoulder_ratio": 0.9637,
+   "outline_band_px": 0,
+   "background_drift": 0.5666
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w2",
+   "garment": "patola",
+   "file": "B_qwen_base__w2__patola.jpg",
+   "seconds": 8.0,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9575,
+   "pattern_retention": 0.8782,
+   "mirror_margin": 0.2635,
+   "colour_error": 6.7224,
+   "face_identity": 0.7739,
+   "face_shape_change": 0.1358,
+   "body_error": 0.1779,
+   "shoulder_ratio": 0.8212,
+   "outline_band_px": 2335,
+   "outline_residue": 12.8213,
+   "background_drift": 0.1959
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w2",
+   "garment": "patola",
+   "file": "C_qwen_aarani__w2__patola.jpg",
+   "seconds": 8.2,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9338,
+   "pattern_retention": 0.8772,
+   "mirror_margin": 0.1607,
+   "colour_error": 5.2177,
+   "face_identity": 0.8051,
+   "face_shape_change": 0.0558,
+   "body_error": 0.1632,
+   "shoulder_ratio": 0.8075,
+   "outline_band_px": 4240,
+   "outline_residue": 6.8778,
+   "background_drift": 0.2225
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w2",
+   "garment": "patola",
+   "file": "C_qwen_aarani_s1000__w2__patola.jpg",
+   "seconds": 7.7,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9376,
+   "pattern_retention": 0.8508,
+   "mirror_margin": 0.0725,
+   "colour_error": 5.7063,
+   "face_identity": 0.9692,
+   "face_shape_change": 0.025,
+   "body_error": 0.0458,
+   "shoulder_ratio": 0.9335,
+   "outline_band_px": 0,
+   "background_drift": 0.1455
+  },
+  {
+   "model": "A_fashn",
+   "person": "w2",
+   "garment": "patola",
+   "file": "A_fashn__w2__patola.jpg",
+   "seconds": 3.0,
+   "round": 2,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.9481,
+   "pattern_retention": 0.8182,
+   "mirror_margin": 0.0344,
+   "colour_error": 7.2766,
+   "face_identity": 0.9914,
+   "face_shape_change": 0.0139,
+   "body_error": 0.0289,
+   "shoulder_ratio": 0.9624,
+   "outline_band_px": 34,
+   "background_drift": 0.5493
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w2",
+   "garment": "kasavu",
+   "file": "B_qwen_base__w2__kasavu.jpg",
+   "seconds": 8.0,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9255,
+   "pattern_retention": 0.8347,
+   "mirror_margin": 0.2488,
+   "colour_error": 8.1499,
+   "face_identity": 0.97,
+   "face_shape_change": 0.0768,
+   "body_error": 0.0362,
+   "shoulder_ratio": 0.9753,
+   "outline_band_px": 0,
+   "background_drift": 0.1732
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w2",
+   "garment": "kasavu",
+   "file": "C_qwen_aarani__w2__kasavu.jpg",
+   "seconds": 8.1,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9572,
+   "pattern_retention": 0.8689,
+   "mirror_margin": 0.255,
+   "colour_error": 7.0673,
+   "face_identity": 0.706,
+   "face_shape_change": 0.0036,
+   "body_error": 0.1412,
+   "shoulder_ratio": 0.806,
+   "outline_band_px": 8282,
+   "outline_residue": 18.7561,
+   "background_drift": 0.4085
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w2",
+   "garment": "kasavu",
+   "file": "C_qwen_aarani_s1000__w2__kasavu.jpg",
+   "seconds": 8.1,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9433,
+   "pattern_retention": 0.8522,
+   "mirror_margin": 0.1478,
+   "colour_error": 7.4693,
+   "face_identity": 0.7053,
+   "face_shape_change": 0.0068,
+   "body_error": 0.1379,
+   "shoulder_ratio": 0.8101,
+   "outline_band_px": 7889,
+   "outline_residue": 18.4357,
+   "background_drift": 0.3961
+  },
+  {
+   "model": "A_fashn",
+   "person": "w2",
+   "garment": "kasavu",
+   "file": "A_fashn__w2__kasavu.jpg",
+   "seconds": 3.0,
+   "round": 2,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.8442,
+   "pattern_retention": 0.7529,
+   "mirror_margin": 0.0192,
+   "colour_error": 12.7689,
+   "face_identity": 0.9924,
+   "face_shape_change": 0.0107,
+   "body_error": 0.0617,
+   "shoulder_ratio": 0.958,
+   "outline_band_px": 0,
+   "background_drift": 0.6619
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w2",
+   "garment": "organza",
+   "file": "B_qwen_base__w2__organza.jpg",
+   "seconds": 6.7,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9219,
+   "pattern_retention": 0.8901,
+   "mirror_margin": 0.2063,
+   "colour_error": 4.9828,
+   "face_identity": 0.936,
+   "face_shape_change": 0.0235,
+   "body_error": 0.0818,
+   "shoulder_ratio": 0.9611,
+   "outline_band_px": 704,
+   "outline_residue": 64.895,
+   "background_drift": 0.1639
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w2",
+   "garment": "organza",
+   "file": "C_qwen_aarani__w2__organza.jpg",
+   "seconds": 8.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9762,
+   "pattern_retention": 0.9344,
+   "mirror_margin": 0.3189,
+   "colour_error": 2.7461,
+   "face_identity": 0.9178,
+   "face_shape_change": 0.0969,
+   "body_error": 0.0808,
+   "shoulder_ratio": 1.0077,
+   "outline_band_px": 424,
+   "outline_residue": 19.2963,
+   "background_drift": 0.1596
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w2",
+   "garment": "organza",
+   "file": "C_qwen_aarani_s1000__w2__organza.jpg",
+   "seconds": 8.6,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9755,
+   "pattern_retention": 0.9268,
+   "mirror_margin": 0.325,
+   "colour_error": 2.2866,
+   "face_identity": 0.9057,
+   "face_shape_change": 0.0987,
+   "body_error": 0.0704,
+   "shoulder_ratio": 1.0217,
+   "outline_band_px": 506,
+   "outline_residue": 35.5781,
+   "background_drift": 0.1612
+  },
+  {
+   "model": "A_fashn",
+   "person": "w2",
+   "garment": "organza",
+   "file": "A_fashn__w2__organza.jpg",
+   "seconds": 3.0,
+   "round": 2,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.8748,
+   "pattern_retention": 0.8377,
+   "mirror_margin": 0.1768,
+   "colour_error": 2.5308,
+   "face_identity": 0.9893,
+   "face_shape_change": 0.0103,
+   "body_error": 0.0277,
+   "shoulder_ratio": 0.9636,
+   "outline_band_px": 0,
+   "background_drift": 0.8932
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w2",
+   "garment": "lehenga",
+   "file": "B_qwen_base__w2__lehenga.jpg",
+   "seconds": 7.7,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.8758,
+   "pattern_retention": 0.8388,
+   "mirror_margin": 0.0414,
+   "colour_error": 8.9883,
+   "face_identity": 0.9707,
+   "face_shape_change": 0.0758,
+   "body_error": 0.3681,
+   "shoulder_ratio": 0.9288,
+   "outline_band_px": 890,
+   "outline_residue": 22.032,
+   "background_drift": 0.7165
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w2",
+   "garment": "lehenga",
+   "file": "C_qwen_aarani__w2__lehenga.jpg",
+   "seconds": 8.8,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9856,
+   "pattern_retention": 0.9587,
+   "mirror_margin": 0.2781,
+   "colour_error": 2.793,
+   "face_identity": 0.9676,
+   "face_shape_change": 0.0793,
+   "body_error": 0.0592,
+   "shoulder_ratio": 0.9019,
+   "outline_band_px": 0,
+   "background_drift": 0.4783
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w2",
+   "garment": "lehenga",
+   "file": "C_qwen_aarani_s1000__w2__lehenga.jpg",
+   "seconds": 8.8,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9763,
+   "pattern_retention": 0.8972,
+   "mirror_margin": -0.1842,
+   "colour_error": 3.1736,
+   "face_identity": 0.9728,
+   "face_shape_change": 0.0663,
+   "body_error": 0.1171,
+   "shoulder_ratio": 0.8518,
+   "outline_band_px": 298,
+   "background_drift": 0.5078
+  },
+  {
+   "model": "A_fashn",
+   "person": "w2",
+   "garment": "lehenga",
+   "file": "A_fashn__w2__lehenga.jpg",
+   "seconds": 3.0,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.7348,
+   "pattern_retention": 0.7716,
+   "mirror_margin": 0.0074,
+   "colour_error": 11.3981,
+   "face_identity": 0.9936,
+   "face_shape_change": 0.01,
+   "body_error": 0.0338,
+   "shoulder_ratio": 0.9434,
+   "outline_band_px": 0,
+   "background_drift": 0.7604
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w2",
+   "garment": "kurti",
+   "file": "B_qwen_base__w2__kurti.jpg",
+   "seconds": 6.7,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9133,
+   "pattern_retention": 0.8758,
+   "mirror_margin": 0.2022,
+   "colour_error": 5.943,
+   "face_identity": 0.9106,
+   "face_shape_change": 0.0826,
+   "body_error": 0.1462,
+   "shoulder_ratio": 1.0105,
+   "outline_band_px": 3439,
+   "outline_residue": 25.3361,
+   "background_drift": 0.2748
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w2",
+   "garment": "kurti",
+   "file": "C_qwen_aarani__w2__kurti.jpg",
+   "seconds": 8.2,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9785,
+   "pattern_retention": 0.9224,
+   "mirror_margin": 0.2079,
+   "colour_error": 1.4563,
+   "face_identity": 0.9183,
+   "face_shape_change": 0.0887,
+   "body_error": 0.138,
+   "shoulder_ratio": 0.9847,
+   "outline_band_px": 3300,
+   "outline_residue": 26.0707,
+   "background_drift": 0.2645
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w2",
+   "garment": "kurti",
+   "file": "C_qwen_aarani_s1000__w2__kurti.jpg",
+   "seconds": 8.0,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.9804,
+   "pattern_retention": 0.9273,
+   "mirror_margin": 0.2115,
+   "colour_error": 2.7936,
+   "face_identity": 0.9216,
+   "face_shape_change": 0.0814,
+   "body_error": 0.1422,
+   "shoulder_ratio": 0.9774,
+   "outline_band_px": 3497,
+   "outline_residue": 25.2255,
+   "background_drift": 0.27
+  },
+  {
+   "model": "A_fashn",
+   "person": "w2",
+   "garment": "kurti",
+   "file": "A_fashn__w2__kurti.jpg",
+   "seconds": 3.0,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.9619,
+   "pattern_retention": 0.8913,
+   "mirror_margin": 0.3142,
+   "colour_error": 5.843,
+   "face_identity": 0.9924,
+   "face_shape_change": 0.0109,
+   "body_error": 0.0329,
+   "shoulder_ratio": 0.9445,
+   "outline_band_px": 14,
+   "background_drift": 0.8893
+  },
+  {
+   "model": "B_qwen_base",
+   "person": "w2",
+   "garment": "coral_half",
+   "file": "B_qwen_base__w2__coral_half.jpg",
+   "seconds": 7.0,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.688,
+   "pattern_retention": 0.6495,
+   "mirror_margin": 0.0486,
+   "colour_error": 12.472,
+   "face_identity": 0.7435,
+   "face_shape_change": 0.0188,
+   "body_error": 0.087,
+   "shoulder_ratio": 0.8642,
+   "outline_band_px": 1602,
+   "outline_residue": 6.6527,
+   "background_drift": 0.182
+  },
+  {
+   "model": "C_qwen_aarani",
+   "person": "w2",
+   "garment": "coral_half",
+   "file": "C_qwen_aarani__w2__coral_half.jpg",
+   "seconds": 7.2,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.7176,
+   "pattern_retention": 0.6566,
+   "mirror_margin": 0.0155,
+   "colour_error": 12.5934,
+   "face_identity": 0.974,
+   "face_shape_change": 0.071,
+   "body_error": 0.0322,
+   "shoulder_ratio": 0.9768,
+   "outline_band_px": 3,
+   "background_drift": 0.1498
+  },
+  {
+   "model": "C_qwen_aarani_s1000",
+   "person": "w2",
+   "garment": "coral_half",
+   "file": "C_qwen_aarani_s1000__w2__coral_half.jpg",
+   "seconds": 7.3,
+   "round": 5,
+   "size": [
+    896,
+    1344
+   ],
+   "note": null,
+   "garment_sim": 0.7221,
+   "pattern_retention": 0.6513,
+   "mirror_margin": 0.0256,
+   "colour_error": 11.5135,
+   "face_identity": 0.9739,
+   "face_shape_change": 0.075,
+   "body_error": 0.0334,
+   "shoulder_ratio": 0.96,
+   "outline_band_px": 37,
+   "background_drift": 0.1499
+  },
+  {
+   "model": "A_fashn",
+   "person": "w2",
+   "garment": "coral_half",
+   "file": "A_fashn__w2__coral_half.jpg",
+   "seconds": 3.1,
+   "round": 4,
+   "size": [
+    576,
+    864
+   ],
+   "note": null,
+   "garment_sim": 0.566,
+   "pattern_retention": 0.5998,
+   "mirror_margin": 0.03,
+   "colour_error": 12.409,
+   "face_identity": 0.9901,
+   "face_shape_change": 0.0121,
+   "body_error": 0.0325,
+   "shoulder_ratio": 1.0049,
+   "outline_band_px": 0,
+   "background_drift": 0.5871
+  }
+ ]
+}
