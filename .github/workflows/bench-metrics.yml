@@ -17,7 +17,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: sudo apt-get install -y libegl1 libgles2 && pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install "transformers>=4.51,<5" mediapipe opencv-contrib-python-headless pillow numpy
+      - run: sudo apt-get install -y libegl1 libgles2 && pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu && pip install "transformers>=4.51,<5" mediapipe opencv-contrib-python-headless pillow numpy
       # optional: redo the face and background repair on the stored raw model outputs (reprocess.py) before scoring
       - if: hashFiles('bench/phase2/REPROCESS') != ''
         run: |
