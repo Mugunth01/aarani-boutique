@@ -24,6 +24,7 @@ outside AI service and no fallback: if our GPU is down, the shopper is told so.
 | `modal/fashn_tryon.py` | L4 app: FASHN VTON v1.5 only. Off unless `app_config.providers` is `modal-h100,modal-l4` |
 | `modal/tryon_quality.py` | Face and background repair, mirror check, training-pair filter, manifest rules (tests: `python bench/test_quality.py`) |
 | `modal/train_lora.py` | Training, gated by `bench/datasets/registry.json` |
+| `research/fashn_lora/` | Proof on the real weights that FASHN VTON 1.5 can take a LoRA (not used by the shop) |
 | `bench/metrics.py` | Measured quality on a CPU. Data and results: branch `bench-phase2`, `bench/phase2/` |
 
 Privacy: the uploaded photo is held in memory for the GPU call and never stored. Results are in a private bucket behind 15-minute

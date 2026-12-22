@@ -1,0 +1,23 @@
+name: "Research: can FASHN VTON be fine-tuned? (CPU, no GPU spend)"
+on:
+  push:
+    branches: [bench-phase2]
+    paths: ["research/fashn_lora/**", ".github/workflows/research-fashn-lora.yml"]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: |
+          sudo apt-get install -y libegl1 libgles2
+          pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install onnxruntime matplotlib einops tqdm safetensors opencv-python-headless pillow "transformers>=4.51,<5" "fashn-human-parser>=0.1.1"
+          git clone --depth 1 https://github.com/fashn-AI/fashn-vton-1.5.git /tmp/fv && pip install --no-deps /tmp/fv && python /tmp/fv/scripts/download_weights.py --weights-dir /tmp/weights
+      - run: python research/fashn_lora/verify.py bench/phase2/inputs/person_w1.jpg bench/phase2/inputs/garment_kurti.jpg bench/phase2/images/A_fashn__w1__kurti.jpg research/fashn_lora/result.json
+      - run: |
+          git config user.name "research"; git config user.email "research@users.noreply.github.com"
+          git add research && git commit -qm "FASHN LoRA feasibility result" && git pull -q --rebase origin bench-phase2 && git push origin HEAD:bench-phase2
