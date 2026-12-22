@@ -18,7 +18,12 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
       - run: sudo apt-get install -y libegl1 libgles2 && pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install "transformers>=4.51,<5" mediapipe opencv-contrib-python-headless pillow numpy
+      # optional: redo the face and background repair on the stored raw model outputs (reprocess.py) before scoring
+      - if: hashFiles('bench/phase2/REPROCESS') != ''
+        run: |
+          pip install onnxruntime matplotlib einops tqdm "fashn-human-parser>=0.1.1" && pip install --no-deps git+https://github.com/fashn-AI/fashn-vton-1.5.git
+          python bench/reprocess.py bench/phase2 && git rm -q --cached bench/phase2/REPROCESS && rm bench/phase2/REPROCESS
       - run: python bench/metrics.py bench/phase2
       - run: |
           git config user.name "bench-metrics"; git config user.email "bench-metrics@users.noreply.github.com"
-          git add bench/phase2/results && git commit -qm "metrics $(date -u +%F_%H%M)" && git push origin HEAD:bench-phase2
+          git add bench/phase2 && git commit -qm "metrics $(date -u +%F_%H%M)" && git push origin HEAD:bench-phase2
