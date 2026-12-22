@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install modal numpy opencv-python-headless && python bench/test_quality.py
+      - run: pip install modal numpy opencv-python-headless fastapi httpx pillow requests && python bench/test_quality.py && python bench/test_gate.py
       # deploying only uploads the app; no GPU runs (and nothing is billed) until a test is sent
       - name: Deploy FASHN VTON v1.5 lab to Modal (H100, off when idle)
         run: COLUMNS=220 modal deploy modal/fashn_lab.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}

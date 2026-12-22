@@ -1,6 +1,6 @@
 """
 Aarani Model lab: FASHN VTON v1.5 on a Modal H100, for testing photos and settings (admin only).
-Separate from the live try-on app (modal/fashn_tryon.py, L4), so testing never changes the shop.
+Used by the shop (supabase/functions/tryon) and by the admin's Model lab.
 
 Cost guard
     - the GPU exists only while working; it turns off 60 s after the last test (billing stops)
@@ -16,7 +16,7 @@ POST /run  {key, mode, person_b64, garment_b64, category, garment_photo_type, st
            -> {images: [jpeg base64], seconds, cold_seconds, gpu, checks}
 GET  /warm (header X-Tryon-Key) -> {ok, cold_seconds}
 Every endpoint needs the shared key. The face, background and mirror rules live in modal/tryon_quality.py (tested by bench/test_quality.py).
-POST /tryon {key, person_b64, garment_url, category, accessory} -> PNG   (the shop's AI Studio, tuned settings)
+The web address is a small CPU gate (web); the GPU class has no address of its own.
 """
 import modal
 import tryon_quality as tq
@@ -541,92 +541,84 @@ class Lab:
                 out.append({"id": c["id"], "images": [], "seconds": round(time.time() - t0, 1), "note": f"error: {e}"[:300]})
         return out
 
-    @modal.asgi_app()
-    def web(self):
-        import base64, hmac, io, os
-        from fastapi import FastAPI, Header, HTTPException
-        from PIL import Image, ImageOps
-
-        api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
-        key = os.environ["TRYON_KEY"]
-        Image.MAX_IMAGE_PIXELS = 40_000_000                 # refuses decompression bombs
-
-        def check(given):
-            if not hmac.compare_digest(str(given or "").encode(), key.encode()):
-                raise HTTPException(401, "bad key")
-
-        def img(b64: str):
-            if len(b64) > 12_000_000:                       # about 9 MB of photo
-                raise ValueError("photo too large")
-            im = Image.open(io.BytesIO(base64.b64decode(b64, validate=True)))
-            if im.format not in ("JPEG", "PNG", "WEBP"):
-                raise ValueError("not a JPG, PNG or WebP photo")
-            if min(im.size) < 200:
-                raise ValueError("photo too small")
-            im = ImageOps.exif_transpose(im).convert("RGB")
-            im.thumbnail((1024, 1536))
-            return im
-
-        def cold_once():
-            if self.reported:
-                return 0
-            self.reported = True
-            return self.cold
-
-        @api.get("/warm")
-        def warm(accessory: int = 0, x_tryon_key: str = Header("")):
-            check(x_tryon_key)                              # without the key nobody can keep the GPU running
-            if accessory:
+    @modal.method()
+    def warm(self, editor: bool = False) -> dict:
+        if editor:
+            with self.lock:
                 self._editor()
-            return {"ok": True, "gpu": GPU, "cold_seconds": cold_once()}
+        return {"ok": True, "gpu": GPU, "cold_seconds": self._cold_once()}
 
-        generate = self._gen
+    @modal.method()
+    def serve(self, person: bytes, garment: bytes, settings: dict) -> dict:
+        """One request from the gate: pictures in, JPEG pictures out."""
+        import io
+        from PIL import Image
+        results, secs, acc_secs, acc_error = self._gen(Image.open(io.BytesIO(person)).convert("RGB"), Image.open(io.BytesIO(garment)).convert("RGB"), settings)
+        images = []
+        for im in results:
+            buf = io.BytesIO(); im.save(buf, format="JPEG", quality=92); images.append(buf.getvalue())
+        return {"images": images, "seconds": round(secs + acc_secs, 1), "tryon_seconds": secs, "accessory_seconds": acc_secs, "accessory_error": acc_error,
+                "cold_seconds": self._cold_once(), "gpu": GPU, "checks": self.checks}
 
-        @api.post("/run")
-        def run(b: dict):
-            check(b.get("key"))
-            try:
-                person, garment = img(b["person_b64"]), img(b["garment_b64"])
-            except Exception as e:
-                raise HTTPException(400, f"could not read images: {e}")
-            results, secs, acc_secs, acc_error = generate(person, garment, b)
-            images = []
-            for im in results:
-                buf = io.BytesIO()
-                im.save(buf, format="JPEG", quality=92)
-                images.append(base64.b64encode(buf.getvalue()).decode())
-            return {"images": images, "seconds": round(secs + acc_secs, 1), "tryon_seconds": secs, "accessory_seconds": acc_secs, "accessory_error": acc_error,
-                    "cold_seconds": cold_once(), "gpu": GPU, "checks": self.checks}
+    def _cold_once(self):
+        """Model load time, reported once with the first answer."""
+        t = 0 if self.reported else self.cold
+        self.reported = True
+        return t
 
-        # the older one-call interface (FASHN only), same as the L4 app
-        SHOP = {"steps": 30, "guidance": 1.5, "skip_cfg": 3, "seed": 42, "samples": 1, "segmentation_free": True, "garment_photo_type": "model"}
-        allowed = ("https://images.unsplash.com/", "https://plus.unsplash.com/", "https://dyebqusoqifnfdsbhrci.supabase.co/",
-                   "https://mugunth01.github.io/")
 
-        @api.post("/tryon")
-        def tryon(b: dict):
-            import requests
-            from fastapi import Response
-            check(b.get("key"))
-            gurl = str(b.get("garment_url", ""))
-            if not gurl.startswith(allowed):
-                raise HTTPException(400, "garment host not allowed")
-            try:
-                person = img(b["person_b64"])
-                r = requests.get(gurl, timeout=30)
-                r.raise_for_status()
-                garment = Image.open(io.BytesIO(r.content)).convert("RGB")
-                garment.thumbnail((1024, 1536))
-            except Exception as e:
-                raise HTTPException(400, f"could not read images: {e}")
-            settings = {**SHOP, "category": b.get("category"), "accessory": bool(b.get("accessory"))}
-            results, secs, acc_secs, acc_error = generate(person, garment, settings)
-            buf = io.BytesIO()
-            results[0].save(buf, format="PNG")
-            return Response(buf.getvalue(), media_type="image/png",
-                            headers={"X-Seconds": f"{secs + acc_secs:.1f}", "X-Accessory": "skipped" if acc_error else ("added" if settings["accessory"] else "off")})
+# ---------- the gate: the only public address ----------
+# It runs on a small CPU machine. It checks the key and the pictures first and only then calls the GPU, so a stranger who finds
+# the address can never start the GPU.
+gate_image = (modal.Image.debian_slim(python_version="3.11").pip_install("fastapi[standard]", "pillow", "numpy", "opencv-python-headless")
+              .add_local_python_source("tryon_quality"))
 
-        return api
+
+@app.function(image=gate_image, cpu=0.5, memory=1024, secrets=[modal.Secret.from_name("aarani-tryon")], timeout=600, max_containers=2, scaledown_window=60)
+@modal.concurrent(max_inputs=20)
+@modal.asgi_app()
+def web():
+    import base64, hmac, io, os
+    from fastapi import FastAPI, Header, HTTPException
+    from PIL import Image, ImageOps
+
+    api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+    key = os.environ["TRYON_KEY"]
+    Image.MAX_IMAGE_PIXELS = 40_000_000                     # refuses decompression bombs
+
+    def check(given):
+        if not hmac.compare_digest(str(given or "").encode(), key.encode()):
+            raise HTTPException(401, "bad key")
+
+    def picture(b64) -> bytes:
+        """Decoded, turned upright, stripped of camera data, at most 1024 x 1536."""
+        b64 = str(b64 or "")
+        if not b64 or len(b64) > 12_000_000:                # about 9 MB of photo
+            raise ValueError("photo missing or too large")
+        im = Image.open(io.BytesIO(base64.b64decode(b64, validate=True)))
+        if im.format not in ("JPEG", "PNG", "WEBP"):
+            raise ValueError("not a JPG, PNG or WebP photo")
+        if min(im.size) < 200:
+            raise ValueError("photo too small")
+        im = ImageOps.exif_transpose(im).convert("RGB"); im.thumbnail((1024, 1536))
+        buf = io.BytesIO(); im.save(buf, format="PNG"); return buf.getvalue()
+
+    @api.get("/warm")
+    def warm(accessory: int = 0, x_tryon_key: str = Header("")):
+        check(x_tryon_key)
+        return Lab().warm.remote(bool(accessory))
+
+    @api.post("/run")
+    def run(b: dict):
+        check(b.pop("key", None))
+        try:
+            person, garment = picture(b.pop("person_b64", None)), picture(b.pop("garment_b64", None))
+        except Exception as e:
+            raise HTTPException(400, f"could not read images: {e}")
+        out = Lab().serve.remote(person, garment, b)
+        return {**out, "images": [base64.b64encode(i).decode() for i in out["images"]]}
+
+    return api
 
 
 @app.function(image=image, volumes={"/cache": cache}, timeout=3600)
