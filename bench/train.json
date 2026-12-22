@@ -1,11 +1,19 @@
 {
-  "note": "Pilot fine-tune of Aarani's own try-on LoRA. Held-out test garments (never trained on): temple, patola, kasavu, organza sarees, maroon lehenga, chikan kurta.",
-  "dataset": "pilot1",
-  "variants": 3,
-  "train_garments": ["w-saree-aubergine", "w-saree-bandhani", "w-saree-emerald", "w-saree-mustard", "w-saree-navy", "w-saree-sequin", "w-saree-teal",
-                     "w-lehenga-blush", "w-lehenga-champagne", "w-lehenga-emerald", "w-lehenga-ivory", "w-lehenga-peach", "w-lehenga-royal",
-                     "w-kurta-black", "w-kurta-indigo", "w-kurta-mustard", "w-kurta-olive", "w-kurta-pink", "w-kurta-sage", "w-kurta-terracotta",
-                     "w-gown-black", "w-gown-champagne", "w-gown-emerald", "w-gown-lavender", "w-gown-rose", "w-gown-ruby"],
-  "train": {"name": "aarani_pilot1", "rank": 32, "steps": 1500, "lr": 0.0001, "save_every": 500, "resolution": [768, 1024]},
-  "stage": "train"
+ "note": "Next training set. Every garment must be cleared in bench/datasets/registry.json; held-out test garments are refused. Runs only when started by hand. Pilot 1 is on record in bench/datasets/pilot1.manifest.json.",
+ "dataset": "real1",
+ "variants": 3,
+ "garments": [],
+ "train": {
+  "name": "tefno_real1",
+  "rank": 32,
+  "steps": 3000,
+  "lr": 0.0001,
+  "save_every": 500,
+  "resolution": [
+   768,
+   1024
+  ],
+  "min_pairs": 200,
+  "allow_synthetic_targets": false
+ }
 }

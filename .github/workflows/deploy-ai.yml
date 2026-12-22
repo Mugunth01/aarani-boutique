@@ -39,7 +39,3 @@ jobs:
             -d "{\"key\":\"$TRYON_KEY\",\"modal_url\":\"$URL\"}"
           echo
           echo "### AI GPU deployed: $URL" >> "$GITHUB_STEP_SUMMARY"
-      - name: Wake the GPU (first start loads the model)
-        run: |
-          URL=$(grep -oE 'https://[a-z0-9.-]+\.modal\.run' deploy.log | head -1)
-          curl -sS -m 600 "$URL/warm" && echo " - GPU is awake"

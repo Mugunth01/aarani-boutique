@@ -1,10 +1,8 @@
 name: Model lab side-by-side test (H100)
 
+# Started by hand only: it uses the paid GPU.
 on:
   workflow_dispatch: {}
-  push:
-    branches: [main]
-    paths: ["bench/cases.json"]
 
 concurrency: { group: lab-bench, cancel-in-progress: false }
 
@@ -27,8 +25,6 @@ jobs:
         run: |
           git config user.name "lab-bench"; git config user.email "lab-bench@users.noreply.github.com"
           mv bench/out /tmp/out
-          git fetch origin bench-results || true
-          git checkout -B bench-results
-          git rm -rq --cached . >/dev/null; rm -rf ./* .github
-          mkdir -p out && cp -r /tmp/out/* out/
-          git add out; git commit -qm "bench results $(date -u +%F_%H%M)"; git push -f origin bench-results
+          rm -rf modal/__pycache__; git fetch origin bench-results && git checkout -f -B bench-results origin/bench-results
+          D="runs/$(date -u +%F_%H%M)"; mkdir -p "$D" && cp -r /tmp/out/* "$D/"      # every run is kept
+          git add runs; git commit -qm "bench $D"; git push origin bench-results

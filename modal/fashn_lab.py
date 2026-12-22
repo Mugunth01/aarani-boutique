@@ -13,11 +13,13 @@ POST /run  {key, mode, person_b64, garment_b64, category, garment_photo_type, st
             accessory, accessory_prompt}   accessory=true adds headwear from the garment photo in a second pass
            mode: tryon (FASHN) | edit (Qwen dresses the photo) | catalogue (shopper's face on the boutique photo)
                  | extend (half photo to full length) | extend_tryon | extend_edit
-           -> {images: [jpeg base64], seconds, cold_seconds, gpu}
-GET  /warm -> {ok, cold_seconds}
+           -> {images: [jpeg base64], seconds, cold_seconds, gpu, checks}
+GET  /warm (header X-Tryon-Key) -> {ok, cold_seconds}
+Every endpoint needs the shared key. The face, background and mirror rules live in modal/tryon_quality.py (tested by bench/test_quality.py).
 POST /tryon {key, person_b64, garment_url, category, accessory} -> PNG   (the shop's AI Studio, tuned settings)
 """
 import modal
+import tryon_quality as tq
 
 app = modal.App("aarani-lab")
 
@@ -33,6 +35,7 @@ image = (
     # accessories pass: Qwen-Image-Edit-2509 (Apache-2.0) adds headwear the try-on model leaves out
     .pip_install("diffusers>=0.36", "transformers>=4.51,<5", "accelerate", "peft", "sentencepiece")
     .env({"HF_HOME": "/cache/hf", "HF_HUB_ENABLE_HF_TRANSFER": "0"})
+    .add_local_python_source("tryon_quality")
 )
 EDIT_MODEL = "Qwen/Qwen-Image-Edit-2511"   # Apache-2.0; better identity consistency than 2509
 LIGHTNING = ("lightx2v/Qwen-Image-Edit-2511-Lightning", "Qwen-Image-Edit-2511-Lightning-8steps-V1.0-bf16.safetensors")
@@ -128,6 +131,7 @@ class Lab:
         The reference is a close-up of the headwear in the garment photo, so the model copies the turban, not the face."""
         import torch
         pipe = self._editor()
+        self._use_lora(None)                                          # the dressing LoRA was not trained for heads
         import numpy as np
         if not (np.asarray(self.pipe.hp_model.predict(garment)) == 9).any():
             self.acc_errors = []                                      # the garment photo shows no headwear: nothing to add
@@ -235,11 +239,13 @@ class Lab:
 
 
     # ---------- image-edit modes (Qwen-Image-Edit-2509 + Lightning, Apache-2.0) ----------
-    def _qedit(self, images, prompt, size, seed):
-        """One edit at about 1 megapixel in the aspect ratio of `size`; returns an image resized back to `size`."""
+    def _qedit(self, images, prompt, size, seed, lora=None, scale=1.0):
+        """One edit at about 1 megapixel in the aspect ratio of `size`; returns an image resized back to `size`.
+        `lora` is our own model and is passed only by the dressing step: completing a half photo, headwear and pair building
+        always run on the untouched base editor."""
         import torch
         pipe = self._editor()
-        self._use_lora(getattr(self, "want_lora", None))
+        self._use_lora(lora, scale)
         w, h = size
         k = (1024 * 1024 / (w * h)) ** 0.5
         W, H = max(256, int(w * k) // 16 * 16), max(256, int(h * k) // 16 * 16)
@@ -248,11 +254,11 @@ class Lab:
                    height=H, width=W).images[0]
         return out.resize(size)
 
-    def _use_lora(self, name):
+    def _use_lora(self, name, scale=1.0):
         """Our own fine-tuned LoRA (from /train/loras/<name>.safetensors) on top of the base editor, or none."""
         pipe = self.editor
-        cur = getattr(self, "lora_on", None)
-        if name == cur:
+        want = (name, round(float(scale), 3)) if name else None
+        if want == getattr(self, "lora_on", None):
             return
         if name:
             path = f"/train/loras/{name}.safetensors"
@@ -261,11 +267,11 @@ class Lab:
                 train_vol.reload()
                 pipe.load_lora_weights(path, adapter_name=name)
                 loaded.add(name); self.lora_loaded = loaded
-            pipe.set_adapters([name], adapter_weights=[float(getattr(self, "lora_scale", 1.0))])
+            pipe.set_adapters([name], adapter_weights=[float(scale)])
             pipe.enable_lora()
-        elif cur:
+        else:
             pipe.disable_lora()
-        self.lora_on = name
+        self.lora_on = want
 
     def _labels(self, im):
         import cv2
@@ -284,27 +290,38 @@ class Lab:
         return Image.fromarray((a * (1 - m) + b * m).clip(0, 255).astype(np.uint8))
 
     def _keep_face(self, orig, edited):
-        """After a full edit of the shopper's photo, puts back the shopper's own face and their own background. Where the new
-        outfit is slimmer than the old clothes, the gap is filled with the background as it would look behind them (inpainted
-        from the photo), so there is no outline. Only the clothes and the skin around them come from the edit."""
-        import cv2
-        import numpy as np
+        """After a full edit of the shopper's photo, puts back the shopper's own face (at the size of the redrawn head) and their
+        own background. The rules are in tryon_quality.restore_person. Returns (image, info)."""
         from PIL import Image
         al = self._align(edited, orig)
-        lo, le = self._labels(orig), self._labels(al)
-        fo, fe = lo == 1, le == 1
-        if not fo.any() or not fe.any() or (fo & fe).sum() / max(1, (fo | fe).sum()) < 0.5:
-            return edited, "the edit moved the person, so their face was not restored"
-        w, h = orig.size
-        k = max(5, (w // 120) | 1)
-        # the background behind the person: inpaint the person out at quarter size (backgrounds are smooth), then scale up
-        q = cv2.resize(np.asarray(orig), (w // 4, h // 4), interpolation=cv2.INTER_AREA)
-        pm = cv2.dilate(cv2.resize((lo != 0).astype(np.uint8), (w // 4, h // 4), interpolation=cv2.INTER_NEAREST), np.ones((5, 5), np.uint8))
-        behind = cv2.resize(cv2.inpaint(q, pm * 255, 7, cv2.INPAINT_TELEA), (w, h), interpolation=cv2.INTER_CUBIC)
-        behind = np.where((lo == 0)[..., None], np.asarray(orig), behind)
-        base = self._blend(al, Image.fromarray(behind), cv2.erode((le == 0).astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool), 5)
-        core = cv2.erode((fo & fe).astype(np.uint8), np.ones((k, k), np.uint8)).astype(bool)
-        return self._blend(base, orig, core, k), None
+        out, info = tq.restore_person(orig, al, self._labels(orig), self._labels(al))
+        return Image.fromarray(out), info
+
+    def _dress(self, person, garment, seed, lora, scale, t0):
+        """The edit style with its own checks. A result with the outfit mirrored, the face not restorable or the head drawn
+        clearly too small or large is made once more (another seed, base editor) while there is time; the best one is kept."""
+        import numpy as np
+        import time
+        ref = self._garment_only(garment, self._bg_colour(person))
+        lg = np.isin(self._labels(garment), tq.CLOTH)
+        best = None
+        for attempt in range(2):
+            use = lora if attempt == 0 else None
+            raw = self._qedit([person, ref], EDIT_PROMPT, person.size, seed + 101 * attempt, use, scale)
+            im, info = self._keep_face(person, raw)
+            info["mirror_margin"] = tq.mirror_margin(np.asarray(garment), lg, np.asarray(im), np.isin(self._labels(im), tq.CLOTH))
+            info.update(model=use or "base", attempt=attempt + 1)
+            mirrored = info["mirror_margin"] is not None and info["mirror_margin"] < -0.05
+            off = abs((info["face_scale"] or 1) - 1)
+            fault = 4 * mirrored + 2 * (not info["ok"]) + (off > 0.13)
+            if best is None or fault < best[0]:
+                best = (fault, im, info, raw)
+            if fault == 0 or time.time() - t0 > 45:                   # the shop gives up after about two minutes
+                break
+        fault, im, info, raw = best
+        info["mirrored"] = fault >= 4
+        self.raw = raw                                                # before any repair, for the benchmark
+        return im, info
 
     def _garment_only(self, garment, fill=(255, 255, 255)):
         """The garment alone on a plain colour (no model, no face, no background), so the editor can only copy the clothes."""
@@ -365,6 +382,9 @@ class Lab:
         lab = self._labels(person)
         if (lab == 15).sum() > 0.0005 * lab.size:
             return person, "already full length"
+        body = np.where((lab != 0).any(axis=1))[0]
+        if body.size and body.max() < 0.97 * lab.shape[0]:            # a long saree or gown hides the feet, but nothing is cut off
+            return person, "already full length (feet hidden)"
         rows = np.where((lab == 1).any(axis=1))[0]
         if rows.size == 0:
             raise RuntimeError("no face found, so the photo could not be extended")
@@ -408,11 +428,11 @@ class Lab:
         mode = b.get("mode") if b.get("mode") in ("tryon", "edit", "catalogue", "extend", "extend_tryon", "extend_edit") else "tryon"
         import re
         lora = str(b.get("lora") or "")
-        self.want_lora = lora if re.fullmatch(r"[a-z0-9_-]{1,40}", lora) else None
-        self.lora_scale = max(0.0, min(1.5, float(b.get("lora_scale") or 1.0)))
+        lora = lora if re.fullmatch(r"[a-z0-9_-]{1,40}", lora) else None
+        lora_scale = max(0.0, min(1.5, float(b.get("lora_scale") or 1.0)))
         if mode != "tryon":
             with self.lock:
-                t0, notes = time.time(), []
+                t0, notes, self.checks, self.raw = time.time(), [], [], None
                 if mode.startswith("extend"):
                     person, note = self._extend(person, seed)
                     notes.append(note)
@@ -421,8 +441,10 @@ class Lab:
                     if mode == "catalogue":
                         results.append(self._catalogue(person, garment, seed + n))
                     elif mode in ("edit", "extend_edit"):
-                        im, note = self._keep_face(person, self._qedit([person, self._garment_only(garment, self._bg_colour(person))], EDIT_PROMPT, person.size, seed + n))
-                        results.append(im); note and notes.append(note)
+                        im, info = self._dress(person, garment, seed + n, lora, lora_scale, t0)
+                        results.append(im); self.checks.append(info)
+                        info["ok"] or notes.append(info["why"])
+                        info["mirrored"] and notes.append("the outfit came out mirrored")
                     elif mode == "extend":
                         results.append(person); break
                 if mode == "extend_tryon":
@@ -433,7 +455,7 @@ class Lab:
                     cache.commit(); self.cached = True
             return results, round(time.time() - t0, 1), 0, "; ".join(notes)[:300] or None
         with self.lock:
-            t0 = time.time()
+            t0, self.checks, self.raw = time.time(), [], None
             out = self.pipe(person_image=person, garment_image=garment, category=cat, garment_photo_type=kind,
                             num_samples=samples, num_timesteps=steps, guidance_scale=guidance, seed=seed,
                             skip_cfg_last_n_steps=min(skip, steps - 1),
@@ -457,47 +479,68 @@ class Lab:
                 self.cached = True
         return results, secs, acc_secs, acc_error
 
+    def _pose(self, im):
+        """Body joints as [x, y, seen] in pixels (OpenPose order), from the DWPose model FASHN already ships with."""
+        import numpy as np
+        d = self.pipe.pose_model(np.asarray(im)[..., ::-1])["bodies"]
+        xy, seen = np.asarray(d["candidate"], float).reshape(-1, 2)[:18], np.asarray(d["subset"]).reshape(-1)[:18] >= 0
+        return np.c_[xy * np.array(im.size), seen]
+
     @modal.method()
     def make_pairs(self, items: list, out_dir: str) -> list:
-        """Reverse training pairs. For each real catalogue photo (the target): the same model in plain clothes (the input, with the
-        model's own face and background put back so input and target line up pixel for pixel) and the garment alone on the
-        background colour (the garment reference). Saved for ai-toolkit: target/, control_1/ (person), control_2/ (garment)."""
-        import io, os, random
+        """Reverse training pairs. For each photograph of a garment on a person (the target): the same person in plain clothes
+        (the input) and the garment alone (the garment reference, never mirrored). Each picture is measured as the editor
+        returned it, before the person's own face and background are put back; a pair that fails any rule in
+        tryon_quality.PAIR_LIMITS is not saved. Files are laid out for ai-toolkit: <split>/target, control_1 (person), control_2 (garment).
+        items: [{image, garment_id, split, variants, ...registry fields}] -> manifest rows (rejected ones too, with the reasons)."""
+        import io, os
+        import numpy as np
         from PIL import Image, ImageOps
+        rows = []
         with self.lock:
-            self.want_lora = None
-            for d in ("target", "control_1", "control_2"):
-                os.makedirs(f"{out_dir}/{d}", exist_ok=True)
-            previews = []
             for it in items:
                 tgt = ImageOps.exif_transpose(Image.open(io.BytesIO(it["image"]))).convert("RGB"); tgt.thumbnail((1024, 1536))
                 garment = self._garment_only(tgt, self._bg_colour(tgt))
+                lab_t, lab_g, pose_t = self._labels(tgt), self._labels(garment), self._pose(tgt)
+                folder = f"{out_dir}/{it['split']}"
+                for d in ("target", "control_1", "control_2"):
+                    os.makedirs(f"{folder}/{d}", exist_ok=True)
                 for v, outfit in enumerate(PLAIN_OUTFITS[: it.get("variants", 3)]):
-                    name = f"{it['id']}_{v}"
+                    name = f"{it['garment_id']}_{v}"
+                    row = {"pair_id": name, "seed": 7 + v, "input_outfit": outfit, "input_origin": f"edited with {EDIT_MODEL}", "mirrored": False,
+                           "target_dhash": tq.dhash(np.asarray(tgt)), **{k: x for k, x in it.items() if k not in ("image", "variants")}}
                     try:
-                        plain = self._qedit([tgt], PLAIN_PROMPT.format(outfit=outfit), tgt.size, 7 + v)
-                        plain, note = self._keep_face(tgt, plain)
-                        if note:
-                            print(name, "skipped:", note); continue
-                        g = ImageOps.mirror(garment) if random.random() < 0.5 else garment
-                        tgt.save(f"{out_dir}/target/{name}.jpg", quality=95)
-                        plain.save(f"{out_dir}/control_1/{name}.jpg", quality=95)
-                        g.save(f"{out_dir}/control_2/{name}.jpg", quality=95)
-                        open(f"{out_dir}/target/{name}.txt", "w").write(EDIT_PROMPT)
-                        sm = []
-                        for im in (plain, g, tgt):
-                            t = im.copy(); t.thumbnail((240, 360)); b = io.BytesIO(); t.save(b, "JPEG", quality=85); sm.append(b.getvalue())
-                        previews.append({"name": name, "images": sm})
-                        print(name, "ok")
+                        raw = self._qedit([tgt], PLAIN_PROMPT.format(outfit=outfit), tgt.size, 7 + v)
+                        score = tq.score_pair(np.asarray(tgt), np.asarray(raw), np.asarray(garment), lab_t, self._labels(raw), lab_g, pose_t, self._pose(raw))
+                        plain, info = self._keep_face(tgt, raw)
+                        why = tq.pair_problems(score) + ([] if info["ok"] else [info["why"]])
+                        row.update(scores={k: round(x, 4) if isinstance(x, float) else x for k, x in score.items()}, rejected=why or None)
+                        thumbs = []
+                        for im in (plain, garment, tgt):
+                            t = im.copy(); t.thumbnail((240, 360)); b = io.BytesIO(); t.save(b, "JPEG", quality=85); thumbs.append(b.getvalue())
+                        row["preview"] = thumbs
+                        if not why:
+                            files = {}
+                            for d, im in (("target", tgt), ("control_1", plain), ("control_2", garment)):
+                                b = io.BytesIO(); im.save(b, "JPEG", quality=95)
+                                open(f"{folder}/{d}/{name}.jpg", "wb").write(b.getvalue())
+                                files[d] = {"path": f"{it['split']}/{d}/{name}.jpg", "sha256": tq.sha256(b.getvalue())}
+                            open(f"{folder}/target/{name}.txt", "w").write(EDIT_PROMPT)
+                            row["files"] = files
+                        print(name, "rejected: " + "; ".join(why) if why else "ok", row["scores"])
                     except Exception as e:
+                        row["rejected"] = [f"failed: {e}"[:200]]
                         print(name, "failed:", e)
+                    rows.append(row)
             train_vol.commit()
-            return previews
+        return rows
 
     @modal.method()
     def bench(self, cases: list) -> list:
-        """Runs test cases straight on the GPU (no web hop): [{id, person: bytes, garment: bytes, settings}] -> [{id, images: [jpeg], seconds, note}]"""
+        """Runs test cases straight on the GPU (no web hop): [{id, person: bytes, garment: bytes, settings}] ->
+        [{id, images: [jpeg], raw: jpeg before any repair, seconds, note, checks, vram_gb (peak of the models), gpu_used_gb (whole card)}]"""
         import io, time
+        import torch
         from PIL import Image, ImageOps
         def img(bts):
             im = ImageOps.exif_transpose(Image.open(io.BytesIO(bts))).convert("RGB"); im.thumbnail((1024, 1536)); return im
@@ -505,11 +548,18 @@ class Lab:
         for c in cases:
             t0 = time.time()
             try:
+                torch.cuda.reset_peak_memory_stats()
+                editor_loaded = self.editor is not None
                 res, secs, _, note = self._gen(img(c["person"]), img(c["garment"]), c.get("settings") or {})
                 imgs = []
                 for im in res:
                     buf = io.BytesIO(); im.save(buf, format="JPEG", quality=92); imgs.append(buf.getvalue())
-                out.append({"id": c["id"], "images": imgs, "seconds": secs, "note": note})
+                raw = None
+                if self.raw is not None:
+                    buf = io.BytesIO(); self.raw.save(buf, format="JPEG", quality=95); raw = buf.getvalue()
+                free, total = torch.cuda.mem_get_info()
+                out.append({"id": c["id"], "images": imgs, "raw": raw, "seconds": secs, "note": note, "checks": self.checks, "editor_loaded": editor_loaded,
+                            "vram_gb": round(torch.cuda.max_memory_allocated() / 1e9, 1), "gpu_used_gb": round((total - free) / 1e9, 1)})
             except Exception as e:
                 import traceback; traceback.print_exc()
                 out.append({"id": c["id"], "images": [], "seconds": round(time.time() - t0, 1), "note": f"error: {e}"[:300]})
@@ -517,15 +567,26 @@ class Lab:
 
     @modal.asgi_app()
     def web(self):
-        import base64, io, os, time
-        from fastapi import FastAPI, HTTPException
+        import base64, hmac, io, os
+        from fastapi import FastAPI, Header, HTTPException
         from PIL import Image, ImageOps
 
-        api = FastAPI()
+        api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
         key = os.environ["TRYON_KEY"]
+        Image.MAX_IMAGE_PIXELS = 40_000_000                 # refuses decompression bombs
+
+        def check(given):
+            if not hmac.compare_digest(str(given or "").encode(), key.encode()):
+                raise HTTPException(401, "bad key")
 
         def img(b64: str):
-            im = Image.open(io.BytesIO(base64.b64decode(b64)))
+            if len(b64) > 12_000_000:                       # about 9 MB of photo
+                raise ValueError("photo too large")
+            im = Image.open(io.BytesIO(base64.b64decode(b64, validate=True)))
+            if im.format not in ("JPEG", "PNG", "WEBP"):
+                raise ValueError("not a JPG, PNG or WebP photo")
+            if min(im.size) < 200:
+                raise ValueError("photo too small")
             im = ImageOps.exif_transpose(im).convert("RGB")
             im.thumbnail((1024, 1536))
             return im
@@ -537,8 +598,8 @@ class Lab:
             return self.cold
 
         @api.get("/warm")
-        def warm(accessory: int = 0):
-            # GET /warm from the shop wakes only the try-on model
+        def warm(accessory: int = 0, x_tryon_key: str = Header("")):
+            check(x_tryon_key)                              # without the key nobody can keep the GPU running
             if accessory:
                 self._editor()
             return {"ok": True, "gpu": GPU, "cold_seconds": cold_once()}
@@ -547,8 +608,7 @@ class Lab:
 
         @api.post("/run")
         def run(b: dict):
-            if b.get("key") != key:
-                raise HTTPException(401, "bad key")
+            check(b.get("key"))
             try:
                 person, garment = img(b["person_b64"]), img(b["garment_b64"])
             except Exception as e:
@@ -560,9 +620,9 @@ class Lab:
                 im.save(buf, format="JPEG", quality=92)
                 images.append(base64.b64encode(buf.getvalue()).decode())
             return {"images": images, "seconds": round(secs + acc_secs, 1), "tryon_seconds": secs, "accessory_seconds": acc_secs, "accessory_error": acc_error,
-                    "cold_seconds": cold_once(), "gpu": GPU}
+                    "cold_seconds": cold_once(), "gpu": GPU, "checks": self.checks}
 
-        # the shop's AI Studio: same interface as the old L4 app, with the settings tested in the lab
+        # the older one-call interface (FASHN only), same as the L4 app
         SHOP = {"steps": 30, "guidance": 1.5, "skip_cfg": 3, "seed": 42, "samples": 1, "segmentation_free": True, "garment_photo_type": "model"}
         allowed = ("https://images.unsplash.com/", "https://plus.unsplash.com/", "https://dyebqusoqifnfdsbhrci.supabase.co/",
                    "https://mugunth01.github.io/")
@@ -571,8 +631,7 @@ class Lab:
         def tryon(b: dict):
             import requests
             from fastapi import Response
-            if b.get("key") != key:
-                raise HTTPException(401, "bad key")
+            check(b.get("key"))
             gurl = str(b.get("garment_url", ""))
             if not gurl.startswith(allowed):
                 raise HTTPException(400, "garment host not allowed")

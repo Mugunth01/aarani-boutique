@@ -10,7 +10,7 @@ Deploy from your own computer (needs Python 3.10+):
 Modal prints one URL ending in .modal.run. Send that URL to be connected to Supabase.
 
 Endpoints
-    GET  /warm    wakes the GPU so the next try-on is fast
+    GET  /warm    (header X-Tryon-Key) wakes the GPU so the next try-on is fast
     POST /tryon   {key, person_b64, garment_url, category} -> image/png
                   category: "tops" | "bottoms" | "one-pieces"
 """
@@ -66,15 +66,20 @@ class TryOn:
 
     @modal.asgi_app()
     def web(self):
-        import base64, io, os, time
+        import base64, hmac, io, os, time
         import requests
-        from fastapi import FastAPI, HTTPException, Response
+        from fastapi import FastAPI, Header, HTTPException, Response
         from PIL import Image, ImageOps
 
-        api = FastAPI()
+        api = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+        Image.MAX_IMAGE_PIXELS = 40_000_000
         key = os.environ["TRYON_KEY"]
         allowed = ("https://images.unsplash.com/", "https://plus.unsplash.com/", "https://dyebqusoqifnfdsbhrci.supabase.co/",
                    "https://mugunth01.github.io/")
+
+        def check(given):
+            if not hmac.compare_digest(str(given or "").encode(), key.encode()):
+                raise HTTPException(401, "bad key")
 
         def load_img(b: bytes):
             im = Image.open(io.BytesIO(b))
@@ -83,13 +88,13 @@ class TryOn:
             return im
 
         @api.get("/warm")
-        def warm():
+        def warm(x_tryon_key: str = Header("")):
+            check(x_tryon_key)
             return {"ok": True}
 
         @api.post("/tryon")
         def tryon(body: dict):
-            if body.get("key") != key:
-                raise HTTPException(401, "bad key")
+            check(body.get("key"))
             category = body.get("category", "one-pieces")
             if category not in ("tops", "bottoms", "one-pieces"):
                 category = "one-pieces"

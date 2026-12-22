@@ -84,6 +84,14 @@ def main():
             print(r["id"], r["seconds"], "s", r["note"] or "")
     wall = round(time.time() - t0, 1)
     report = {"wall_seconds": wall, "est_cost_usd": round(wall * 0.001192, 3), "cases": []}
+    runs = []                                  # the same rows, in the shape bench/metrics.py reads
+    os.makedirs("bench/out/images", exist_ok=True); os.makedirs("bench/out/raw", exist_ok=True); os.makedirs("bench/out/inputs", exist_ok=True)
+    for k, im in people.items():
+        im.save(f"bench/out/inputs/person_{k}.jpg", quality=95)
+    for k, im in garments.items():
+        if not cfg["garments"][k].startswith("http"):      # third-party photos are fetched again when needed, not stored
+            im.save(f"bench/out/inputs/garment_{k}.jpg", quality=95)
+    json.dump({k: g for k, g in cfg["garments"].items() if g.startswith("http")}, open("bench/out/garment_urls.json", "w"))
     for gi, grp in enumerate(cfg["groups"]):
         rows = []
         for p in grp["people"]:
@@ -94,7 +102,11 @@ def main():
                     r = results.get(f"{gi}|{p}|{g}|{m}", {"images": [], "seconds": 0, "note": "missing"})
                     name = f"{gi}_{p}_{g}_{m}.jpg"
                     if r["images"]:
-                        open(f"bench/out/{name}", "wb").write(r["images"][0])
+                        open(f"bench/out/images/{name}", "wb").write(r["images"][0])
+                        if r.get("raw"):
+                            open(f"bench/out/raw/{name}", "wb").write(r["raw"])
+                        runs.append({"model": v.get("model", lab), "person": p, "garment": g, "file": name, "seconds": r["seconds"], "mode": v["mode"], "lora": v.get("lora"),
+                                     "vram_gb": r.get("vram_gb"), "gpu_used_gb": r.get("gpu_used_gb"), "editor_loaded": r.get("editor_loaded"), "checks": r.get("checks"), "note": r["note"]})
                         tiles.append((f"{lab} {r['seconds']}s", Image.open(io.BytesIO(r["images"][0]))))
                     else:
                         tiles.append((f"{lab} FAILED", Image.new("RGB", (300, 450), (220, 200, 200))))
@@ -103,4 +115,5 @@ def main():
                 rows.append((f"{p} x {g}", tiles))
         sheet(rows, grp["name"], f"bench/out/sheet_{gi}.png")
     json.dump(report, open("bench/out/report.json", "w"), indent=1)
+    json.dump(runs, open("bench/out/runs.json", "w"), indent=1)
     print("done in", wall, "s, about $", report["est_cost_usd"])

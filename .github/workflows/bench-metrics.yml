@@ -1,0 +1,24 @@
+name: Try-on quality metrics (CPU, no GPU spend)
+
+# Scores the stored outputs in bench/phase2 on the bench-phase2 branch. Never calls Modal.
+on:
+  push:
+    branches: [bench-phase2]
+    paths: ["bench/metrics.py", "bench/phase2/runs.json", ".github/workflows/bench-metrics.yml"]
+
+concurrency: { group: bench-metrics, cancel-in-progress: true }
+
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: sudo apt-get install -y libegl1 libgles2 && pip install torch --index-url https://download.pytorch.org/whl/cpu && pip install "transformers>=4.51,<5" mediapipe opencv-contrib-python-headless pillow numpy
+      - run: python bench/metrics.py bench/phase2
+      - run: |
+          git config user.name "bench-metrics"; git config user.email "bench-metrics@users.noreply.github.com"
+          git add bench/phase2/results && git commit -qm "metrics $(date -u +%F_%H%M)" && git push origin HEAD:bench-phase2

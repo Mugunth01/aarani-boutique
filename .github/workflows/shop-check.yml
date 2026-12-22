@@ -1,10 +1,8 @@
 name: Live shop try-on check
 
+# Started by hand only: it uses the paid GPU.
 on:
   workflow_dispatch: {}
-  push:
-    branches: [main]
-    paths: ["bench/shop_check.py"]
 
 jobs:
   check:

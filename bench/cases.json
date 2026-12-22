@@ -1,6 +1,6 @@
 {
- "note": "Side-by-side test of every try-on approach. Edit this file (or run the workflow) to rerun.",
- "run": 5,
+ "note": "Phase 2 benchmark. Started by hand (Actions > Model lab side-by-side test). Held-out garments only; scored by bench/metrics.py.",
+ "run": 6,
  "people": {
   "w1": {
    "src": "model-w1"
@@ -8,37 +8,44 @@
   "w2": {
    "src": "model-w2"
   },
-  "m2": {
-   "src": "model-m2"
-  },
-  "w1_half": {
+  "w1half": {
    "src": "model-w1",
    "crop": 0.52
   },
-  "w2_selfie": {
+  "w2half": {
    "src": "model-w2",
-   "crop": 0.27
-  },
-  "m1_half": {
-   "src": "model-m1",
    "crop": 0.5
   }
  },
  "garments": {
   "temple": "w-saree-temple",
-  "kasavu": "w-saree-kasavu",
   "patola": "w-saree-patola",
+  "kasavu": "w-saree-kasavu",
   "organza": "w-saree-organza",
-  "coral_half": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1000&q=80&fm=jpg",
-  "scarlet_half": "https://images.unsplash.com/photo-1646979200020-941e1deb2670?w=1000&q=80&fm=jpg",
   "lehenga": "w-lehenga-maroon",
   "kurti": "w-kurta-chikan",
-  "sherwani": "m-sherwani-ivory",
-  "kurta": "m-kurta-jacket"
+  "coral_half": "https://images.unsplash.com/photo-1617627143750-d86bc21e42bb?w=1000&q=80&fm=jpg"
  },
  "groups": [
   {
-   "name": "Own model vs base: held-out sarees (never trained on)",
+   "name": "FASHN VTON 1.5 (memory and time)",
+   "people": [
+    "w1",
+    "w2"
+   ],
+   "garments": [
+    "temple"
+   ],
+   "variants": [
+    {
+     "label": "FASHN VTON 1.5",
+     "model": "A2_fashn",
+     "mode": "tryon"
+    }
+   ]
+  },
+  {
+   "name": "Full-length photos",
    "people": [
     "w1",
     "w2"
@@ -47,50 +54,58 @@
     "temple",
     "patola",
     "kasavu",
-    "organza"
-   ],
-   "variants": [
-    {
-     "label": "Base model",
-     "mode": "edit"
-    },
-    {
-     "label": "Own model (pilot)",
-     "mode": "edit",
-     "lora": "aarani_pilot1"
-    },
-    {
-     "label": "Own model, step 1000",
-     "mode": "edit",
-     "lora": "aarani_pilot1_s1000"
-    }
-   ]
-  },
-  {
-   "name": "Own model vs base: held-out lehenga, kurti, half-length saree",
-   "people": [
-    "w1",
-    "w2"
-   ],
-   "garments": [
+    "organza",
     "lehenga",
     "kurti",
     "coral_half"
    ],
    "variants": [
     {
-     "label": "Base model",
+     "label": "Qwen base",
+     "model": "B2_qwen_base",
      "mode": "edit"
     },
     {
-     "label": "Own model (pilot)",
+     "label": "Qwen + Aarani LoRA",
+     "model": "C2_qwen_aarani",
      "mode": "edit",
      "lora": "aarani_pilot1"
-    },
+    }
+   ]
+  },
+  {
+   "name": "Half photos, own LoRA",
+   "people": [
+    "w1half",
+    "w2half"
+   ],
+   "garments": [
+    "patola",
+    "temple"
+   ],
+   "variants": [
     {
-     "label": "Own model, step 1000",
-     "mode": "edit",
-     "lora": "aarani_pilot1_s1000"
+     "label": "Qwen + Aarani LoRA",
+     "model": "C2_half",
+     "mode": "extend_edit",
+     "lora": "aarani_pilot1"
+    }
+   ]
+  },
+  {
+   "name": "Half photos, base",
+   "people": [
+    "w1half",
+    "w2half"
+   ],
+   "garments": [
+    "patola"
+   ],
+   "variants": [
+    {
+     "label": "Qwen base",
+     "model": "B2_half",
+     "mode": "extend_edit"
     }
    ]
   }

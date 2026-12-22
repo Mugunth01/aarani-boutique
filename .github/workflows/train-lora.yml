@@ -1,13 +1,10 @@
 name: Train Aarani's own try-on LoRA (H100)
 
-# Runs the stage named in bench/train.json ("pairs" or "train"), or the one picked by hand.
+# Started by hand only, because "pairs" and "train" use the paid GPU. "check" is free.
 on:
   workflow_dispatch:
     inputs:
-      stage: { description: "pairs or train", required: true, default: "pairs" }
-  push:
-    branches: [main]
-    paths: ["bench/train.json"]
+      stage: { description: "check, pairs or train", required: true, default: "check" }
 
 concurrency: { group: train-lora, cancel-in-progress: false }
 
@@ -23,12 +20,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.11" }
-      - run: pip install modal pillow requests pyyaml
+      - run: pip install modal pillow requests pyyaml numpy opencv-python-headless
       - name: Run the stage
+        env: { STAGE: "${{ github.event.inputs.stage }}" }
         run: |
-          STAGE="${{ github.event.inputs.stage }}"
-          [ -z "$STAGE" ] && STAGE=$(python -c "import json;print(json.load(open('bench/train.json'))['stage'])")
-          echo "stage: $STAGE"
+          case "$STAGE" in check|pairs|train) ;; *) echo "unknown stage"; exit 1;; esac
           modal run "modal/train_lora.py::$STAGE"
       - name: Save the outputs on the bench-results branch
         if: always()

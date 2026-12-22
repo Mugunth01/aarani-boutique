@@ -4,7 +4,7 @@ on:
   workflow_dispatch: {}
   push:
     branches: [main]
-    paths: ["modal/fashn_lab.py"]
+    paths: ["modal/fashn_lab.py", "modal/tryon_quality.py"]
 
 jobs:
   deploy:
@@ -19,7 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install modal
+      - run: pip install modal numpy opencv-python-headless && python bench/test_quality.py
       # deploying only uploads the app; no GPU runs (and nothing is billed) until a test is sent
       - name: Deploy FASHN VTON v1.5 lab to Modal (H100, off when idle)
         run: modal deploy modal/fashn_lab.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
