@@ -1,0 +1,18 @@
+name: Modal credit used this month (read only)
+
+on:
+  push:
+    branches: [bench-phase2]
+    paths: [".github/workflows/modal-usage.yml"]
+  workflow_dispatch: {}
+
+jobs:
+  usage:
+    runs-on: ubuntu-latest
+    env:
+      MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+      MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+    steps:
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -q modal && (modal billing summary --json || modal billing summary)

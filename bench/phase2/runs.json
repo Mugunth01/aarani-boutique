@@ -1,0 +1,730 @@
+[
+ {
+  "model": "B_qwen_base",
+  "person": "w1",
+  "garment": "temple",
+  "file": "B_qwen_base__w1__temple.jpg",
+  "seconds": 44.0,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w1",
+  "garment": "temple",
+  "file": "C_qwen_aarani__w1__temple.jpg",
+  "seconds": 11.3,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w1",
+  "garment": "temple",
+  "file": "C_qwen_aarani_s1000__w1__temple.jpg",
+  "seconds": 11.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w1",
+  "garment": "temple",
+  "file": "A_fashn__w1__temple.jpg",
+  "seconds": 6.0,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w1",
+  "garment": "patola",
+  "file": "B_qwen_base__w1__patola.jpg",
+  "seconds": 7.9,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w1",
+  "garment": "patola",
+  "file": "C_qwen_aarani__w1__patola.jpg",
+  "seconds": 7.4,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w1",
+  "garment": "patola",
+  "file": "C_qwen_aarani_s1000__w1__patola.jpg",
+  "seconds": 7.4,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w1",
+  "garment": "patola",
+  "file": "A_fashn__w1__patola.jpg",
+  "seconds": 3.0,
+  "round": 2,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w1",
+  "garment": "kasavu",
+  "file": "B_qwen_base__w1__kasavu.jpg",
+  "seconds": 8.1,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w1",
+  "garment": "kasavu",
+  "file": "C_qwen_aarani__w1__kasavu.jpg",
+  "seconds": 7.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w1",
+  "garment": "kasavu",
+  "file": "C_qwen_aarani_s1000__w1__kasavu.jpg",
+  "seconds": 8.7,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w1",
+  "garment": "kasavu",
+  "file": "A_fashn__w1__kasavu.jpg",
+  "seconds": 3.0,
+  "round": 2,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w1",
+  "garment": "organza",
+  "file": "B_qwen_base__w1__organza.jpg",
+  "seconds": 6.5,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w1",
+  "garment": "organza",
+  "file": "C_qwen_aarani__w1__organza.jpg",
+  "seconds": 7.4,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w1",
+  "garment": "organza",
+  "file": "C_qwen_aarani_s1000__w1__organza.jpg",
+  "seconds": 7.5,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w1",
+  "garment": "organza",
+  "file": "A_fashn__w1__organza.jpg",
+  "seconds": 3.0,
+  "round": 2,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w1",
+  "garment": "lehenga",
+  "file": "B_qwen_base__w1__lehenga.jpg",
+  "seconds": 6.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w1",
+  "garment": "lehenga",
+  "file": "C_qwen_aarani__w1__lehenga.jpg",
+  "seconds": 8.8,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w1",
+  "garment": "lehenga",
+  "file": "C_qwen_aarani_s1000__w1__lehenga.jpg",
+  "seconds": 8.4,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w1",
+  "garment": "lehenga",
+  "file": "A_fashn__w1__lehenga.jpg",
+  "seconds": 3.0,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w1",
+  "garment": "kurti",
+  "file": "B_qwen_base__w1__kurti.jpg",
+  "seconds": 7.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w1",
+  "garment": "kurti",
+  "file": "C_qwen_aarani__w1__kurti.jpg",
+  "seconds": 9.1,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w1",
+  "garment": "kurti",
+  "file": "C_qwen_aarani_s1000__w1__kurti.jpg",
+  "seconds": 8.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w1",
+  "garment": "kurti",
+  "file": "A_fashn__w1__kurti.jpg",
+  "seconds": 3.0,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w1",
+  "garment": "coral_half",
+  "file": "B_qwen_base__w1__coral_half.jpg",
+  "seconds": 7.7,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w1",
+  "garment": "coral_half",
+  "file": "C_qwen_aarani__w1__coral_half.jpg",
+  "seconds": 7.2,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w1",
+  "garment": "coral_half",
+  "file": "C_qwen_aarani_s1000__w1__coral_half.jpg",
+  "seconds": 7.4,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w1",
+  "garment": "coral_half",
+  "file": "A_fashn__w1__coral_half.jpg",
+  "seconds": 3.0,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w2",
+  "garment": "temple",
+  "file": "B_qwen_base__w2__temple.jpg",
+  "seconds": 7.3,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w2",
+  "garment": "temple",
+  "file": "C_qwen_aarani__w2__temple.jpg",
+  "seconds": 8.8,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w2",
+  "garment": "temple",
+  "file": "C_qwen_aarani_s1000__w2__temple.jpg",
+  "seconds": 7.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w2",
+  "garment": "temple",
+  "file": "A_fashn__w2__temple.jpg",
+  "seconds": 3.0,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w2",
+  "garment": "patola",
+  "file": "B_qwen_base__w2__patola.jpg",
+  "seconds": 8.0,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w2",
+  "garment": "patola",
+  "file": "C_qwen_aarani__w2__patola.jpg",
+  "seconds": 8.2,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w2",
+  "garment": "patola",
+  "file": "C_qwen_aarani_s1000__w2__patola.jpg",
+  "seconds": 7.7,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w2",
+  "garment": "patola",
+  "file": "A_fashn__w2__patola.jpg",
+  "seconds": 3.0,
+  "round": 2,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w2",
+  "garment": "kasavu",
+  "file": "B_qwen_base__w2__kasavu.jpg",
+  "seconds": 8.0,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w2",
+  "garment": "kasavu",
+  "file": "C_qwen_aarani__w2__kasavu.jpg",
+  "seconds": 8.1,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w2",
+  "garment": "kasavu",
+  "file": "C_qwen_aarani_s1000__w2__kasavu.jpg",
+  "seconds": 8.1,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w2",
+  "garment": "kasavu",
+  "file": "A_fashn__w2__kasavu.jpg",
+  "seconds": 3.0,
+  "round": 2,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w2",
+  "garment": "organza",
+  "file": "B_qwen_base__w2__organza.jpg",
+  "seconds": 6.7,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w2",
+  "garment": "organza",
+  "file": "C_qwen_aarani__w2__organza.jpg",
+  "seconds": 8.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w2",
+  "garment": "organza",
+  "file": "C_qwen_aarani_s1000__w2__organza.jpg",
+  "seconds": 8.6,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w2",
+  "garment": "organza",
+  "file": "A_fashn__w2__organza.jpg",
+  "seconds": 3.0,
+  "round": 2,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w2",
+  "garment": "lehenga",
+  "file": "B_qwen_base__w2__lehenga.jpg",
+  "seconds": 7.7,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w2",
+  "garment": "lehenga",
+  "file": "C_qwen_aarani__w2__lehenga.jpg",
+  "seconds": 8.8,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w2",
+  "garment": "lehenga",
+  "file": "C_qwen_aarani_s1000__w2__lehenga.jpg",
+  "seconds": 8.8,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w2",
+  "garment": "lehenga",
+  "file": "A_fashn__w2__lehenga.jpg",
+  "seconds": 3.0,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w2",
+  "garment": "kurti",
+  "file": "B_qwen_base__w2__kurti.jpg",
+  "seconds": 6.7,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w2",
+  "garment": "kurti",
+  "file": "C_qwen_aarani__w2__kurti.jpg",
+  "seconds": 8.2,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w2",
+  "garment": "kurti",
+  "file": "C_qwen_aarani_s1000__w2__kurti.jpg",
+  "seconds": 8.0,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w2",
+  "garment": "kurti",
+  "file": "A_fashn__w2__kurti.jpg",
+  "seconds": 3.0,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ },
+ {
+  "model": "B_qwen_base",
+  "person": "w2",
+  "garment": "coral_half",
+  "file": "B_qwen_base__w2__coral_half.jpg",
+  "seconds": 7.0,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani",
+  "person": "w2",
+  "garment": "coral_half",
+  "file": "C_qwen_aarani__w2__coral_half.jpg",
+  "seconds": 7.2,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "C_qwen_aarani_s1000",
+  "person": "w2",
+  "garment": "coral_half",
+  "file": "C_qwen_aarani_s1000__w2__coral_half.jpg",
+  "seconds": 7.3,
+  "round": 5,
+  "size": [
+   896,
+   1344
+  ],
+  "note": null
+ },
+ {
+  "model": "A_fashn",
+  "person": "w2",
+  "garment": "coral_half",
+  "file": "A_fashn__w2__coral_half.jpg",
+  "seconds": 3.1,
+  "round": 4,
+  "size": [
+   576,
+   864
+  ],
+  "note": null
+ }
+]
