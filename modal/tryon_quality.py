@@ -65,6 +65,46 @@ def mirror_margin(garment_rgb, garment_mask, worn_rgb, worn_mask):
     return _layout_match(a, b) - _layout_match(a, flipped)
 
 
+def register(moving, fixed):
+    """Lays an edited picture back onto the original (zoom, turn and shift from ORB features, refined with ECC). Arrays in, array out.
+    Only for edits that leave the clothes alone (completing a half photo, headwear): a new outfit misleads it."""
+    f = cv2.cvtColor(np.asarray(fixed), cv2.COLOR_RGB2GRAY)
+    m = cv2.cvtColor(np.asarray(moving), cv2.COLOR_RGB2GRAY)
+    h, w = f.shape
+    warp = None
+    try:
+        orb = cv2.ORB_create(4000)
+        k1, d1 = orb.detectAndCompute(m, None)
+        k2, d2 = orb.detectAndCompute(f, None)
+        if d1 is not None and d2 is not None:
+            matches = sorted(cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(d1, d2), key=lambda x: x.distance)[:600]
+            if len(matches) >= 12:
+                src = np.float32([k1[x.queryIdx].pt for x in matches]); dst = np.float32([k2[x.trainIdx].pt for x in matches])
+                warp, _ = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3.0)
+    except Exception as e:
+        print("feature alignment skipped:", e)
+    def sane(M):   # a real registration is a small shift / zoom; anything bigger is a mismatch, so leave the image alone
+        if M is None:
+            return False
+        sc = abs(np.linalg.det(M[:, :2])) ** 0.5
+        return 0.85 < sc < 1.18 and abs(M[0, 2]) < 0.12 * w and abs(M[1, 2]) < 0.12 * h
+    if not sane(warp):
+        warp = np.eye(2, 3, dtype=np.float32)
+    try:
+        init = cv2.invertAffineTransform(warp).astype(np.float32)   # ECC wants the map from fixed to moving coordinates
+        _, ecc = cv2.findTransformECC(f.astype(np.float32) / 255, m.astype(np.float32) / 255, init, cv2.MOTION_AFFINE,
+                                       (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 80, 1e-5), None, 5)
+        if not sane(cv2.invertAffineTransform(ecc)):
+            raise RuntimeError("ECC drifted")
+        out = cv2.warpAffine(np.asarray(moving), ecc, (w, h), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+    except Exception as e:
+        print("ECC refinement skipped:", e)
+        out = cv2.warpAffine(np.asarray(moving), warp, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    # keep the registration only if it really brings the two pictures closer
+    off = lambda x: float(np.abs(cv2.GaussianBlur(np.asarray(x), (9, 9), 0).astype(np.int16) - cv2.GaussianBlur(np.asarray(fixed), (9, 9), 0).astype(np.int16)).mean())
+    return out if off(out) < 0.97 * off(moving) else np.asarray(moving)
+
+
 # ---------- the face ----------
 def face_fit(face_from, face_to):
     """The zoom and shift that put one face mask onto another: (2x3 matrix, scale, overlap afterwards)."""
@@ -82,13 +122,43 @@ def face_fit(face_from, face_to):
     return M, s, float((moved & (t > 0)).sum() / max(1, (moved | (t > 0)).sum()))
 
 
+def face_points(detect, rgb, box):
+    """68 landmarks from a close-up. detect(rgb) returns DWPose's normalised "faces" array (-1 = not seen)."""
+    x0, y0, x1, y1 = box
+    c = rgb[y0:y1, x0:x1]
+    if min(c.shape[:2]) < 24:
+        return None
+    k = 640 / max(c.shape[:2])
+    # shoulders help the body model find the person, so the close-up sits on a taller neutral canvas
+    big = cv2.resize(c, None, fx=k, fy=k, interpolation=cv2.INTER_CUBIC)
+    f = np.asarray(detect(big), float).reshape(-1, 2)[:68]
+    seen = (f >= 0).all(axis=1)
+    return np.c_[f * [big.shape[1] / k, big.shape[0] / k] + [x0, y0], seen]
+
+
+def face_fit_points(p_from, p_to):
+    """Zoom, turn and shift between two sets of face landmarks: (2x3 matrix, scale, turn in degrees, leftover error in face widths)."""
+    if p_from is None or p_to is None:
+        return None
+    a, b = np.asarray(p_from, float), np.asarray(p_to, float)
+    ok = (a[:, 2] > 0) & (b[:, 2] > 0)
+    if ok.sum() < 40:
+        return None
+    M, _ = cv2.estimateAffinePartial2D(a[ok, :2].astype(np.float32), b[ok, :2].astype(np.float32), method=cv2.LMEDS)
+    if M is None:
+        return None
+    s, turn = float(np.hypot(M[0, 0], M[1, 0])), float(np.degrees(np.arctan2(M[1, 0], M[0, 0])))
+    left = np.linalg.norm(a[ok, :2] @ M[:, :2].T + M[:, 2] - b[ok, :2], axis=1).mean() / max(1.0, np.ptp(b[ok, 0]))
+    return M.astype(np.float32), s, turn, float(left)
+
+
 def feather(base, top, mask, k):
     m = cv2.GaussianBlur(np.asarray(mask).astype(np.float32), (k | 1, k | 1), 0)[..., None]
     a, b = np.asarray(base).astype(np.float32), np.asarray(top).astype(np.float32)
     return (a * (1 - m) + b * m).clip(0, 255).astype(np.uint8)
 
 
-def restore_person(orig, edited, lab_orig, lab_edit):
+def restore_person(orig, edited, lab_orig, lab_edit, points_orig=None, points_edit=None):
     """After a full redraw of the shopper's photo, puts back the shopper's own face and background.
 
     The face is zoomed to the size the redrawn head has, so eyes, nose and mouth stay in proportion. The background behind the
@@ -103,8 +173,14 @@ def restore_person(orig, edited, lab_orig, lab_edit):
     if fit is None:
         return e, {"ok": False, "why": "no face found", "face_scale": None}
     M, s, iou = fit
-    info = {"face_scale": round(s, 3), "face_overlap": round(iou, 3)}
-    if not 0.72 < s < 1.39 or iou < 0.6:
+    info = {"face_scale": round(s, 3), "face_overlap": round(iou, 3), "face_tilt": None, "face_error": None}
+    pts = face_fit_points(points_orig, points_edit)                   # landmarks also follow a turned head; the outline does not
+    if pts:
+        M, s = pts[0], pts[1]
+        moved = cv2.warpAffine((lo == 1).astype(np.uint8), M, (w, h), flags=cv2.INTER_NEAREST) > 0
+        iou = float((moved & (le == 1)).sum() / max(1, (moved | (le == 1)).sum()))
+        info.update(face_scale=round(s, 3), face_overlap=round(iou, 3), face_tilt=round(pts[2], 1), face_error=round(pts[3], 4))
+    if not 0.72 < s < 1.39 or iou < 0.75 or (pts and pts[3] > 0.045):
         return e, {**info, "ok": False, "why": "the redrawn head does not match the shopper's"}
     # background behind the person: everything within a soft edge of the old silhouette is painted in, then used
     ring = max(9, (w // 45) | 1)

@@ -46,6 +46,21 @@ def test_restore_keeps_face_proportions_and_leaves_no_outline():
     assert edges(out, (old > 0) & free) < 3, edges(out, (old > 0) & free)
 
 
+def test_landmarks_follow_a_turned_head():
+    a = np.c_[np.random.default_rng(0).uniform([400, 100], [500, 250], (68, 2)), np.ones(68)]
+    th, s = np.radians(8), 0.9; R = s * np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
+    b = np.c_[a[:, :2] @ R.T + [30, 12], np.ones(68)]
+    M, scale, turn, left = q.face_fit_points(a, b)
+    assert abs(scale - s) < .01 and abs(turn - 8) < .2 and left < .005
+    b[:, 0] = 450 + (b[:, 0] - 450) * .6                      # a face turned sideways cannot be fitted by zoom and turn
+    assert q.face_fit_points(a, b)[3] > .045
+
+
+def test_register_leaves_a_picture_alone_that_is_already_in_place():
+    (o, _), (e, _) = person(1.0), person(1.0)
+    assert np.array_equal(q.register(e, o), e)
+
+
 def test_sheer_fabric_missed_by_the_parser_is_kept():
     (o, lo), (e, le) = person(1.0), person(1.0, saree=True)
     le2 = le.copy(); le2[le == 10] = 0                       # parser calls the pallu background

@@ -27,12 +27,12 @@ const sizesFor = p => p.g === 'w' ? ['XS', 'S', 'M', 'L', 'XL', 'XXL'] : ['S', '
 const siblings = p => P.filter(x => x.type === p.type);
 
 /* ---------- state ---------- */
-let bag = load('aarani-bag', []), wish = load('aarani-wish', []), looks = load('aarani-looks', []);
+let bag = load('aarani-bag', []), wish = load('aarani-wish', []), looks = load('aarani-looks', []).filter(l => /^data:image/.test(l.url));   // looks are kept on this device; server links expire
 const S = { view: 'home', shop: 'all', sort: 'feat', qv: null, qvMode: 'rent', qvSize: {}, col: 'wedding', type: 'all', gid: null, person: null, file: null, fileURL: null, busy: false, lastHash: '' };
 const bagCount = () => bag.reduce((n, it) => n + (it.qty || 1), 0);
 function badge() { const b = $('#bagN'), w = $('#wishN'), n = bagCount(); b.textContent = n; b.hidden = !n; w.textContent = wish.length; w.hidden = !wish.length; }
 
-/* ---------- backend: AI try-on (provider-agnostic; the Supabase function picks Modal FASHN, fal or the free model) ---------- */
+/* ---------- backend: AI try-on (the Supabase function sends the photo only to our own GPU; results are private and expire) ---------- */
 const FN = `${B.url}/functions/v1/tryon`;
 async function rest(table, row) {
   const r = await fetch(`${B.url}/rest/v1/${table}`, { method: 'POST', headers: { apikey: B.key, Authorization: `Bearer ${B.key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(row) });
@@ -62,6 +62,16 @@ async function aiTryOn({ file, modelId, product, onTick }) {
     if (s.status === 'failed') throw new Error(s.error || 'The AI could not finish this look.');
   }
   throw new Error('The AI is taking longer than usual. Please try again in a minute.');
+}
+// the finished look as a small picture kept on this device, so it still opens after the private server copy is deleted
+async function keepLook(url) {
+  const r = await fetch(url); if (!r.ok) throw new Error('look not loaded');
+  const blob = await r.blob(), bmp = await createImageBitmap(blob), k = Math.min(1, 1100 / bmp.height), c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k); c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+  return { full: URL.createObjectURL(blob), kept: c.toDataURL('image/jpeg', .82) };
+}
+function saveLooks() {   // the browser's space is small: drop the oldest looks until they fit
+  for (let n = Math.min(8, looks.length); n >= 0; n--) { try { localStorage.setItem('aarani-looks', JSON.stringify(looks.slice(0, n))); return; } catch (e) {} }
 }
 let warmAt = 0;
 function warmAI() { if (Date.now() - warmAt < 100000) return; warmAt = Date.now(); fetch(`${FN}?warm=1`).catch(() => {}); }
@@ -115,7 +125,7 @@ function show(o) {
   if (o.qv) { if (!S.view || !$('#v-' + S.view) || $('#v-' + S.view).hidden) setView('home'); openQV(o.qv, false); return; }
   closeQV(false);
   if (o.view === 'shop') { S.shop = o.shop; S.weave = o.weave || ''; if (S.shop !== 'all') S.query = ''; setView('shop'); renderShop(); scrollTo({ top: 0, behavior: 'instant' }); }
-  else if (o.view === 'tryon' || o.view === 'contact') { setView(o.view); document.title = (o.view === 'tryon' ? 'AI Try-On' : 'Contact') + ' · Aarani Boutique'; scrollTo({ top: 0, behavior: 'instant' }); if (o.view === 'tryon') { warmAI(); setTimeout(() => loadPose().catch(() => {}), 1500); } }
+  else if (o.view === 'tryon' || o.view === 'contact') { setView(o.view); document.title = (o.view === 'tryon' ? 'AI Try-On' : 'Contact') + ' · Aarani Boutique'; scrollTo({ top: 0, behavior: 'instant' }); if (o.view === 'tryon') { setTimeout(() => loadPose().catch(() => {}), 1500); } }
   else { const was = S.view; setView('home'); if (o.scroll) requestAnimationFrame(() => scrollToSection(o.scroll, was === 'home')); else if (was !== 'home') scrollTo({ top: 0, behavior: 'instant' }); }
 }
 const HOME_TITLE = document.title;
@@ -369,9 +379,11 @@ async function runTryOn() {
   try {
     const url = await aiTryOn({ file: S.file, modelId: S.person, product: p, onTick: upd });
     steps.forEach(el => { el.classList.remove('on'); el.classList.add('done'); });
-    await new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = url; });
-    $('#mLoad').hidden = true; showResult(before, url, `${p.name} · drag to compare`);
-    looks = [{ pid: p.id, url, before: S.person ? IMG(S.person) : null, t: Date.now() }, ...looks].slice(0, 12); save('aarani-looks', looks); renderLooks(0);
+    const pic = await keepLook(url).catch(() => null), shown = pic ? pic.full : url;
+    await new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = shown; });
+    $('#mLoad').hidden = true; showResult(before, shown, `${p.name} · drag to compare`);
+    if (pic) { looks = [{ pid: p.id, url: pic.kept, before: S.person ? IMG(S.person) : null, t: Date.now() }, ...looks].slice(0, 8); saveLooks(); }
+    renderLooks(0);
     $('#stMsg').innerHTML = `Your look is ready. <button class="retry" data-add="${p.id}">Add ${esc(p.name)} to bag</button>`;
   } catch (e) {
     $('#mLoad').hidden = true; showMirror(before, 'The fitting did not finish', 'Not finished');
@@ -413,7 +425,6 @@ function initStudio() {
     catch (x) { m.textContent = 'Could not save right now. Please message us on WhatsApp.'; }
   });
   renderLooks(-1);
-  new IntersectionObserver(([en]) => { if (en.isIntersecting) warmAI(); }, { threshold: .25 }).observe($('#studio'));
 }
 function tryInStudio(id) {
   const p = byId(id); if (!canTry(p)) { toast('This photo is not full length, so AI try-on is not available for it'); return; } closeQV(); closeDrawers();

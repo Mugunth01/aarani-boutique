@@ -1,288 +1,184 @@
-// AI virtual try-on for Aarani.
-// POST multipart {person: image file, garment_url, product_id, description, category, backdrop}
-//   or JSON {person_url, garment_url, product_id, description, category, backdrop}  -> {id}
-// GET ?id=<job id> -> {status, result_url, error}
-// POST ?register=1 {key, modal_url} -> saves the Modal URL (used by .github/workflows/deploy-ai.yml)
-// GET ?warm=1 -> wakes the Modal GPU so the next try-on is fast
-// Providers, in order:
-//   0. the Modal H100 app (app_config.lab_url): edit style for women's wear, FASHN VTON v1.5 for menswear (see pickMode)
-//   1. FASHN VTON v1.5 on our own Modal L4 GPU, when app_config has modal_url + modal_key (Apache-2.0, full outfits)
-//   2. fal.ai Kling Kolors try-on when FAL_KEY is set
-//   3. the free IDM-VTON Hugging Face Space (daily GPU quota) - also the backup if Modal is unreachable
-// app_config: steps (AI steps, fewer = faster), backdrop (studio | original)
+// AI virtual try-on for the shop. Runs only on our own GPUs (providers.ts); there is no outside AI service.
+// POST multipart {person: image file, garment_url, product_id, category}
+//   or JSON {person_url (a sample model on our site), garment_url, product_id, category}  -> {id}
+// GET ?id=<job id>  -> {status, result_url, error}     result_url is private and expires after 15 minutes
+// GET ?warm=1       -> wakes the GPU (at most once a minute and app_config warm_cap times a day)
+// GET ?purge=1      -> deletes results past their date (also runs by itself and every hour)
+// POST ?register=1 {key, modal_url} -> saves the L4 app's address (used by .github/workflows/deploy-ai.yml)
+//
+// Privacy: a shopper's photo is held in memory for the GPU call only and is never written to storage or the database.
+// Results of uploaded photos sit in a private bucket and are deleted after app_config keep_hours (24). Nothing is used for training.
+// app_config: providers, routes, per_hour (20), daily_cap (80), max_busy (3), warm_cap (40), auto_warm (on|off), keep_hours, gpu_workspace
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { Client } from "npm:@gradio/client@1.8.0";
+import { type Cfg, chosen, explain, isOwnGpu, makeLook } from "./providers.ts";
+import { pickRoute } from "./routing.ts";
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
-const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json" } });
-const SB_URL = Deno.env.get("SUPABASE_URL")!;
-const sb = createClient(SB_URL, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-const ALLOWED_HOSTS = ["images.unsplash.com", "plus.unsplash.com", "mugunth01.github.io", new URL(SB_URL).host];
-const MAX_BYTES = 8 * 1024 * 1024;
-const PER_HOUR = 20;
-const METHOD_SINCE = "2026-12-13T11:30:00Z";   // cached looks made before the current methods are not reused
-
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const SB_URL = Deno.env.get("SUPABASE_URL")!, SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const sb = createClient(SB_URL, SERVICE, { auth: { persistSession: false } });
+const BUCKET = "tryon-output";
+const GARMENT_HOSTS = ["images.unsplash.com", "plus.unsplash.com", "mugunth01.github.io", new URL(SB_URL).host];
+const SAMPLE_PEOPLE = /^https:\/\/mugunth01\.github\.io\/aarani-boutique\/assets\/gen\/model-[a-z0-9]+\.(webp|jpg)(\?.*)?$/;
+const MAX_BYTES = 8 * 1024 * 1024, LINK_SECONDS = 900;
+const BUDGET_MS = 128_000;                              // the function itself is stopped at 150 s on the free plan
+const METHOD_SINCE = "2026-12-22T20:00:00Z";            // sample looks made before the current methods are not reused
 const CATS = ["tops", "bottoms", "one-pieces"];
-let cfg: { at: number; v: Record<string, string> } = { at: 0, v: {} };
+
+let cfg: { at: number; v: Cfg } = { at: 0, v: {} };
 async function config() {
   if (Date.now() - cfg.at < 60000) return cfg.v;
   const { data } = await sb.from("app_config").select("key,value");
-  cfg = { at: Date.now(), v: Object.fromEntries((data || []).map((r: any) => [r.key, r.value])) };
+  cfg = { at: Date.now(), v: Object.fromEntries((data || []).map((r) => [r.key, r.value])) };
   return cfg.v;
 }
-function b64(bytes: Uint8Array) {
-  let s = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(s);
-}
+const num = (c: Cfg, k: string, d: number) => { const n = Number(c[k]); return c[k] !== undefined && c[k] !== "" && Number.isFinite(n) && n >= 0 ? n : d; };
+const save = (key: string, value: string) => sb.from("app_config").upsert({ key, value, updated_at: new Date().toISOString() });
+const ago = (ms: number) => new Date(Date.now() - ms).toISOString();
 
-async function viaModal(url: string, key: string, person: Blob, garmentUrl: string, category: string, steps: number, backdrop: string): Promise<{ bytes: Uint8Array; gpu: number }> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 140000);
-  try {
-    const r = await fetch(`${url.replace(/\/$/, "")}/tryon`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key, person_b64: b64(new Uint8Array(await person.arrayBuffer())), garment_url: garmentUrl, category, steps, backdrop }),
-      signal: ctl.signal,
-    });
-    if (!r.ok) throw new Error(`modal ${r.status}: ${(await r.text()).slice(0, 200)}`);
-    return { bytes: new Uint8Array(await r.arrayBuffer()), gpu: Number(r.headers.get("x-seconds")) || 0 };
-  } finally { clearTimeout(timer); }
-}
-
-// The H100 app (modal/fashn_lab.py). Method chosen from the side-by-side tests (bench/cases.json, rounds 1-4, December 2026):
-//   women's ethnic wear (w-*)  -> "extend_edit"  Qwen-Image-Edit-2511: keeps pallu motifs and dupattas, completes half-length
-//                                                 catalogue photos, puts back the shopper's own face and background
-//   menswear (m-*)             -> "extend_tryon" FASHN VTON v1.5: most faithful to the shopper's body; edit style invented stoles
-// "extend_*" first completes a half photo to full length (estimated body) and leaves a full-length photo as it is.
-// The "catalogue" method (shopper's face on the boutique photo) did not keep the shopper's identity well enough, so it is lab-only.
-// The older L4 app stays as the fallback.
-function pickMode(_style: string, productId: string) {
-  return /^w-/.test(productId) ? "extend_edit" : "extend_tryon";
-}
-// Aarani's own fine-tuned LoRA (modal/train_lora.py, pilot 1: 78 reverse pairs, 1,500 steps). Round 5 on held-out garments:
-// better blouses, dupattas and embroidery on full-length catalogue photos; worse on half-length ones, which stay on the base model.
-const OWN_LORA = "aarani_pilot1";
-async function pickLora(mode: string, productId: string) {
-  if (mode !== "extend_edit") return null;
-  const { data } = await sb.from("products").select("tryon").eq("id", productId).maybeSingle();
-  return data && data.tryon === false ? null : OWN_LORA;   // tryon=false marks the half-length catalogue photos
-}
-async function viaLab(url: string, key: string, person: Blob, garmentUrl: string, category: string, headwear: boolean, mode = "tryon", lora: string | null = null): Promise<{ bytes: Uint8Array; gpu: number }> {
-  const ctl = new AbortController();
-  const timer = setTimeout(() => ctl.abort(), 170000);
-  try {
-    const g = await fetch(garmentUrl, { signal: ctl.signal });
-    if (!g.ok) throw new Error(`garment ${g.status}`);
-    const r = await fetch(`${url.replace(/\/$/, "")}/run`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ key, person_b64: b64(new Uint8Array(await person.arrayBuffer())), garment_b64: b64(new Uint8Array(await g.arrayBuffer())),
-        category, garment_photo_type: "model", steps: 30, guidance: 1.5, skip_cfg: 3, samples: 1, seed: Math.floor(Math.random() * 1e6),
-        segmentation_free: true, accessory: headwear && mode.endsWith("tryon"), mode, lora }),
-      signal: ctl.signal,
-    });
-    if (!r.ok) throw new Error(`modal ${r.status}: ${(await r.text()).slice(0, 200)}`);
-    const j = await r.json();
-    const bin = atob(j.images[0]);
-    return { bytes: Uint8Array.from(bin, (ch) => ch.charCodeAt(0)), gpu: Number(j.seconds) || 0 };
-  } finally { clearTimeout(timer); }
-}
-
-async function sha(s: string) {
-  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s + "aarani"));
+async function visitor(req: Request) {                  // a keyed hash: the address cannot be worked back from the database
+  const ip = req.headers.get("cf-connecting-ip") || (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
+  const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(SERVICE), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const d = await crypto.subtle.sign("HMAC", k, new TextEncoder().encode("visitor:" + ip));
   return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
 }
-function allowedUrl(u: string) {
-  try { const x = new URL(u); return x.protocol === "https:" && ALLOWED_HOSTS.includes(x.host); } catch { return false; }
+function sameKey(a: string, b: string) {
+  if (!a || !b || a.length !== b.length) return false;
+  let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return d === 0;
 }
+function garmentOk(u: string) {
+  try { const x = new URL(u); return x.protocol === "https:" && !x.username && !x.port && GARMENT_HOSTS.includes(x.hostname); } catch { return false; }
+}
+function pictureType(b: Uint8Array) {                   // by content, not by the name or type the browser claims
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+  if (String.fromCharCode(...b.subarray(0, 4)) === "RIFF" && String.fromCharCode(...b.subarray(8, 12)) === "WEBP") return "image/webp";
+  return null;
+}
+const link = async (path: string) => (await sb.storage.from(BUCKET).createSignedUrl(path, LINK_SECONDS)).data?.signedUrl ?? null;
 
-async function viaFal(key: string, personUrl: string, garmentUrl: string): Promise<Uint8Array> {
-  const model = "fal-ai/kling/v1-5/kolors-virtual-try-on";
-  const h = { Authorization: `Key ${key}`, "Content-Type": "application/json" };
-  const q = await fetch(`https://queue.fal.run/${model}`, { method: "POST", headers: h, body: JSON.stringify({ human_image_url: personUrl, garment_image_url: garmentUrl }) });
-  if (!q.ok) throw new Error(`fal queue ${q.status}: ${(await q.text()).slice(0, 200)}`);
-  const { status_url, response_url } = await q.json();
-  const t0 = Date.now();
-  while (Date.now() - t0 < 130000) {
-    await new Promise((r) => setTimeout(r, 2500));
-    const s = await (await fetch(status_url, { headers: h })).json();
-    if (s.status === "COMPLETED") break;
-    if (s.status === "FAILED" || s.status === "ERROR") throw new Error("The AI service could not process these photos.");
+async function purge() {
+  const { data } = await sb.from("tryon_jobs").select("id,result_path").lt("expires_at", new Date().toISOString()).not("result_path", "is", null).limit(100);
+  let removed = 0;
+  if (data?.length) {
+    const { error } = await sb.storage.from(BUCKET).remove(data.map((r) => r.result_path));
+    if (!error) { await sb.from("tryon_jobs").update({ result_path: null, result_url: null }).in("id", data.map((r) => r.id)); removed = data.length; }
   }
-  const r = await (await fetch(response_url, { headers: h })).json();
-  const url = r?.image?.url || r?.images?.[0]?.url;
-  if (!url) throw new Error("The AI service returned no image.");
-  return new Uint8Array(await (await fetch(url)).arrayBuffer());
+  // a job whose function was stopped half-way
+  await sb.from("tryon_jobs").update({ status: "failed", error: explain(null) }).in("status", ["queued", "processing"]).lt("created_at", ago(240_000));
+  return removed;
 }
 
-async function viaHF(person: Blob, garmentUrl: string, desc: string): Promise<Uint8Array> {
-  const token = Deno.env.get("HF_TOKEN") || undefined;
-  const space = Deno.env.get("HF_SPACE") || "yisol/IDM-VTON";
-  const app = await Client.connect(space, token ? { hf_token: token as `hf_${string}` } : {});
-  const garment = await (await fetch(garmentUrl)).blob();
-  const res: any = await app.predict("/tryon", {
-    dict: { background: person, layers: [], composite: null },
-    garm_img: garment,
-    garment_des: desc || "outfit",
-    is_checked: true,
-    is_checked_crop: true,
-    denoise_steps: 30,
-    seed: 42,
-  });
-  const out = res?.data?.[0];
-  const url = typeof out === "string" ? out : out?.url;
-  if (!url) throw new Error("The AI model returned no image.");
-  const r = await fetch(url, token ? { headers: { Authorization: `Bearer ${token}` } } : {});
-  if (!r.ok) throw new Error(`Could not fetch the result (${r.status}).`);
-  return new Uint8Array(await r.arrayBuffer());
-}
-
-function friendly(e: unknown) {
-  const m = String((e as any)?.message || (e as any)?.title || JSON.stringify(e) || "");
-  if (/quota|exceeded|ZeroGPU|429/i.test(m)) return "The free AI model has used up its GPU time for now. Please try again later, or the boutique can switch on the paid AI service.";
-  if (/^modal|abort/i.test(m)) return "The fitting-room AI is starting up. Please try again in a minute.";
-  if (/queue|busy|timeout|timed out/i.test(m)) return "The AI model is busy. Please try again in a minute.";
-  return m.slice(0, 240) || "Try-on failed.";
-}
-
-async function run(id: string, person: Blob, inputPath: string, garmentUrl: string, desc: string, category: string, backdrop: string, headwear = false, mode = "tryon", productId = "") {
-  const started = Date.now();
-  let gpu: number | null = null;
-  const fal = Deno.env.get("FAL_KEY");
-  const c = await config();
-  const lab = c.lab_url && c.modal_key;
-  const modal = c.modal_url && c.modal_key;
-  let provider = lab ? "modal-h100" : modal ? "modal-fashn" : fal ? "fal-kolors" : "hf-idm-vton";
-  let mime = "image/png";
-  await sb.from("tryon_jobs").update({ status: "processing", provider }).eq("id", id);
+async function run(id: string, person: Uint8Array, sample: boolean, garmentUrl: string, productId: string, category: string) {
+  const started = Date.now(), c = await config();
   try {
-    let bytes: Uint8Array | null = null;
-    if (lab) {
-      try {
-        const m = await viaLab(c.lab_url, c.modal_key, person, garmentUrl, category, headwear, mode, await pickLora(mode, productId));
-        bytes = m.bytes; gpu = m.gpu; mime = "image/jpeg";
-      } catch (e) {
-        console.error("h100 failed", id, e);
-        provider = "modal-fashn";
-        await sb.from("tryon_jobs").update({ provider }).eq("id", id);
-      }
-    }
-    if (!bytes && modal) {
-      const t0 = Date.now();
-      try {
-        const m = await viaModal(c.modal_url, c.modal_key, person, garmentUrl, category, Number(c.steps) || 30, backdrop || c.backdrop || "studio");
-        bytes = m.bytes; gpu = m.gpu;
-      } catch (e) {
-        console.error("modal failed", id, e);
-        // fall back to the free model only if Modal failed fast (otherwise there is no time left)
-        if (Date.now() - t0 > 30000) throw e;
-        provider = "hf-idm-vton";
-        await sb.from("tryon_jobs").update({ provider }).eq("id", id);
-      }
-    }
-    if (bytes) { /* done by Modal */ }
-    else if (fal) {
-      const { data, error } = await sb.storage.from("tryon-input").createSignedUrl(inputPath, 600);
-      if (error) throw error;
-      bytes = await viaFal(fal, data.signedUrl, garmentUrl);
-    } else {
-      bytes = await viaHF(person, garmentUrl, desc);
-    }
-    const outPath = `${id}.${mime === "image/jpeg" ? "jpg" : "png"}`;
-    const up = await sb.storage.from("tryon-output").upload(outPath, bytes, { contentType: mime, upsert: true });
+    const { data: piece } = await sb.from("products").select("id,g,type,tryon").eq("id", productId).maybeSingle();
+    const route = pickRoute(piece || { id: productId }, c.routes);
+    const m = await makeLook({ person, garmentUrl, category, ...route, seed: Math.floor(Math.random() * 1e6) }, c, BUDGET_MS,
+      async (provider) => { await sb.from("tryon_jobs").update({ status: "processing", provider }).eq("id", id); });
+    const path = `${id}.${m.mime === "image/jpeg" ? "jpg" : "png"}`;
+    const up = await sb.storage.from(BUCKET).upload(path, m.bytes, { contentType: m.mime, upsert: true });
     if (up.error) throw up.error;
-    const { data } = sb.storage.from("tryon-output").getPublicUrl(outPath);
-    await sb.from("tryon_jobs").update({ status: "done", result_url: data.publicUrl, gpu_seconds: gpu, total_seconds: (Date.now() - started) / 1000 }).eq("id", id);
+    await sb.from("tryon_jobs").update({
+      status: "done", result_path: path, checks: { route, gpu: m.checks }, gpu_seconds: m.gpu, total_seconds: (Date.now() - started) / 1000,
+      expires_at: sample ? null : new Date(Date.now() + num(c, "keep_hours", 24) * 3600_000).toISOString(),
+    }).eq("id", id);
   } catch (e) {
-    console.error("tryon failed", id, e);
-    await sb.from("tryon_jobs").update({ status: "failed", error: friendly(e) }).eq("id", id);
-  } finally {
-    // the shopper's photo is deleted as soon as the try-on finishes
-    await sb.storage.from("tryon-input").remove([inputPath]);
-    await sb.from("tryon_jobs").update({ person_path: null }).eq("id", id);
+    console.error("tryon failed", id, (e as Error)?.message);
+    await sb.from("tryon_jobs").update({ status: "failed", error: explain(e) }).eq("id", id);
   }
+}
+
+async function get(url: URL) {
+  if (url.searchParams.get("purge")) return json({ ok: true, removed: await purge() });
+  if (url.searchParams.get("warm")) {
+    const c = await config(), first = chosen(c)[0], day = new Date().toISOString().slice(0, 10);
+    const [last, d, n] = (c.warm_log || "0|x|0").split("|"), count = d === day ? Number(n) || 0 : 0;
+    if (!first || c.auto_warm === "off" || Date.now() - Number(last) < 60_000 || count >= num(c, "warm_cap", 40)) return json({ ok: true, woke: false });
+    c.warm_log = `${Date.now()}|${day}|${count + 1}`;
+    await save("warm_log", c.warm_log);
+    EdgeRuntime.waitUntil(fetch(`${first.url}/warm?accessory=1`, { headers: { "X-Tryon-Key": c.modal_key } }).then((r) => r.text()).catch(() => {}));
+    return json({ ok: true, woke: true });
+  }
+  const id = url.searchParams.get("id") || "";
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Missing id" }, 400);
+  const { data } = await sb.from("tryon_jobs").select("id,status,error,provider,created_at,result_path").eq("id", id).maybeSingle();
+  if (!data) return json({ error: "Not found" }, 404);
+  const { result_path, created_at, ...job } = data;
+  if (["queued", "processing"].includes(job.status) && Date.now() - Date.parse(created_at) > 240_000) return json({ ...job, status: "failed", error: explain(null) });
+  if (job.status !== "done") return json(job);
+  const result_url = result_path ? await link(result_path) : null;
+  return result_url ? json({ ...job, result_url, expires_in: LINK_SECONDS }) : json({ ...job, status: "failed", error: "This look has been deleted. Please try it on again." });
+}
+
+async function register(req: Request) {
+  const b = await req.json().catch(() => ({}));
+  cfg.at = 0;
+  const c = await config(), u = String(b.modal_url || "");
+  if (!sameKey(String(b.key || ""), c.modal_key || "")) return json({ error: "bad key" }, 401);
+  if (!isOwnGpu(u, c)) return json({ error: "not one of our GPU addresses" }, 400);
+  await save("modal_url", u.replace(/\/$/, "")); cfg.at = 0;
+  return json({ ok: true });
+}
+
+async function post(req: Request) {
+  if (Number(req.headers.get("content-length") || 0) > MAX_BYTES + 200_000) return json({ error: "Photo is larger than 8 MB." }, 413);
+  const isJson = (req.headers.get("content-type") || "").includes("application/json");
+  const form = isJson ? null : await req.formData().catch(() => null);
+  const body = isJson ? await req.json().catch(() => null) : null;
+  if (!form && !body) return json({ error: "Please send a photo." }, 400);
+  const field = (k: string, n: number) => String((form ? form.get(k) : body[k]) ?? "").slice(0, n);
+  const garmentUrl = field("garment_url", 600), productId = field("product_id", 40), category = CATS.includes(field("category", 20)) ? field("category", 20) : "one-pieces";
+  if (!garmentOk(garmentUrl)) return json({ error: "Garment image host not allowed." }, 400);
+  const sample = form ? null : field("person_url", 300);
+  if (sample !== null && !SAMPLE_PEOPLE.test(sample)) return json({ error: "Person image not allowed." }, 400);
+  const file = form?.get("person");
+  if (form && !(file instanceof File)) return json({ error: "Please upload a JPG, PNG or WebP photo." }, 400);
+  if (file instanceof File && file.size > MAX_BYTES) return json({ error: "Photo is larger than 8 MB." }, 413);
+
+  if (sample) {                                         // the same sample model in the same outfit is not made twice
+    const { data: hit } = await sb.from("tryon_jobs").select("id,result_path").eq("person_ref", sample).eq("garment_url", garmentUrl).eq("status", "done")
+      .not("result_path", "is", null).gte("created_at", METHOD_SINCE).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    const u = hit && await link(hit.result_path);
+    if (u) return json({ id: hit.id, status: "done", result_url: u, cached: true });
+  }
+  const c = await config(), who = await visitor(req);
+  if (!chosen(c).length) return json({ error: explain(null) }, 503);
+  const jobs = () => sb.from("tryon_jobs").select("id", { count: "exact", head: true });
+  const [mine, today, busy] = await Promise.all([
+    jobs().eq("ip_hash", who).gte("created_at", ago(3600_000)), jobs().gte("created_at", ago(86400_000)),
+    jobs().in("status", ["queued", "processing"]).gte("created_at", ago(180_000))]);
+  if ((mine.count ?? 0) >= num(c, "per_hour", 20)) return json({ error: "You have reached the try-on limit for this hour. Please try again later." }, 429);
+  if ((today.count ?? 0) >= num(c, "daily_cap", 80)) return json({ error: "The fitting room is full for today. Please try again tomorrow or book a trial with us." }, 429);
+  if ((busy.count ?? 0) >= num(c, "max_busy", 3)) return json({ error: "The fitting room is busy. Please try again in a minute." }, 429);
+
+  let person: Uint8Array;
+  if (sample) {
+    const r = await fetch(sample);
+    if (!r.ok) return json({ error: "Could not load the sample model." }, 400);
+    person = new Uint8Array(await r.arrayBuffer());
+  } else person = new Uint8Array(await (file as File).arrayBuffer());
+  if (!pictureType(person)) return json({ error: "Please upload a JPG, PNG or WebP photo." }, 400);
+
+  const { data: job, error } = await sb.from("tryon_jobs").insert({ product_id: productId || "unknown", garment_url: garmentUrl, ip_hash: who, status: "queued", person_ref: sample }).select("id").single();
+  if (error) throw error;
+  EdgeRuntime.waitUntil(run(job.id, person, !!sample, garmentUrl, productId, category).then(purge));
+  return json({ id: job.id, status: "queued" }, 202);
 }
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   try {
-    if (req.method === "GET") {
-      const id = new URL(req.url).searchParams.get("id") || "";
-      if (new URL(req.url).searchParams.get("warm")) {
-        const c = await config();
-        const w = c.lab_url || c.modal_url;
-        if (w) EdgeRuntime.waitUntil(fetch(`${w.replace(/\/$/, "")}/warm${c.lab_url ? "?accessory=1" : ""}`).then((r) => r.text()).catch(() => {}));
-        return json({ ok: true, provider: c.lab_url ? "modal-h100" : c.modal_url ? "modal-fashn" : "free" });
-      }
-      if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "Missing id" }, 400);
-      const { data } = await sb.from("tryon_jobs").select("id,status,result_url,error,provider").eq("id", id).maybeSingle();
-      return data ? json(data) : json({ error: "Not found" }, 404);
-    }
+    const url = new URL(req.url);
+    if (req.method === "GET") return await get(url);
     if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
-
-    // called by the GitHub deploy workflow: saves the new Modal URL (authenticated with the shared TRYON_KEY)
-    if (new URL(req.url).searchParams.get("register")) {
-      const b = await req.json().catch(() => ({}));
-      cfg.at = 0;
-      const c = await config();
-      const u = String(b.modal_url || "");
-      if (!c.modal_key || b.key !== c.modal_key) return json({ error: "bad key" }, 401);
-      if (!/^https:\/\/[a-z0-9.-]+\.modal\.run\/?$/.test(u)) return json({ error: "bad url" }, 400);
-      await sb.from("app_config").upsert({ key: "modal_url", value: u.replace(/\/$/, ""), updated_at: new Date().toISOString() });
-      cfg.at = 0;
-      return json({ ok: true });
-    }
-
-    let person: Blob | null = null, garmentUrl = "", productId = "", desc = "", category = "", backdrop = "", style = "", personRef: string | null = null;
-    if ((req.headers.get("content-type") || "").includes("application/json")) {
-      const b = await req.json();
-      garmentUrl = String(b.garment_url || ""); productId = String(b.product_id || ""); desc = String(b.description || ""); category = String(b.category || ""); backdrop = String(b.backdrop || ""); style = String(b.style || "");
-      const pu = String(b.person_url || "");
-      if (!allowedUrl(pu)) return json({ error: "Person image host not allowed." }, 400);
-      personRef = pu;
-      if (personRef) {
-        const { data: hit } = await sb.from("tryon_jobs").select("id,result_url").eq("person_ref", personRef).eq("garment_url", garmentUrl).eq("status", "done").gte("created_at", METHOD_SINCE).order("created_at", { ascending: false }).limit(1).maybeSingle();
-        if (hit) return json({ id: hit.id, status: "done", result_url: hit.result_url, cached: true });
-      }
-      const r = await fetch(pu);
-      if (!r.ok) return json({ error: "Could not load the person photo." }, 400);
-      person = await r.blob();
-      if (!/^image\//.test(person.type)) person = new Blob([await person.arrayBuffer()], { type: "image/jpeg" });
-    } else {
-      const form = await req.formData();
-      const f = form.get("person");
-      garmentUrl = String(form.get("garment_url") || ""); productId = String(form.get("product_id") || ""); desc = String(form.get("description") || ""); category = String(form.get("category") || ""); backdrop = String(form.get("backdrop") || ""); style = String(form.get("style") || "");
-      if (!(f instanceof File) || !/^image\/(jpeg|png|webp)$/.test(f.type)) return json({ error: "Please upload a JPG, PNG or WebP photo." }, 400);
-      person = f;
-    }
-    productId = productId.slice(0, 40); desc = desc.slice(0, 120); if (!CATS.includes(category)) category = "one-pieces"; if (!["studio", "original"].includes(backdrop)) backdrop = "";
-    if (person.size > MAX_BYTES) return json({ error: "Photo is larger than 8 MB." }, 400);
-    if (!allowedUrl(garmentUrl)) return json({ error: "Garment image host not allowed." }, 400);
-
-    const ip = (req.headers.get("x-forwarded-for") || "").split(",")[0].trim() || "unknown";
-    const ipHash = await sha(ip);
-    const since = new Date(Date.now() - 3600_000).toISOString();
-    const { count } = await sb.from("tryon_jobs").select("id", { count: "exact", head: true }).eq("ip_hash", ipHash).gte("created_at", since);
-    if ((count ?? 0) >= PER_HOUR) return json({ error: "You have reached the try-on limit for this hour. Please try again later." }, 429);
-
-    const { data: job, error } = await sb.from("tryon_jobs").insert({ product_id: productId || "unknown", garment_url: garmentUrl, ip_hash: ipHash, status: "queued", person_ref: personRef }).select("id").single();
-    if (error) throw error;
-    const type = person.type || "image/jpeg";
-    const ext = type.includes("png") ? "png" : type.includes("webp") ? "webp" : "jpg";
-    const inputPath = `${job.id}.${ext}`;
-    const up = await sb.storage.from("tryon-input").upload(inputPath, person, { contentType: ext === "jpg" ? "image/jpeg" : type });
-    if (up.error) throw up.error;
-    await sb.from("tryon_jobs").update({ person_path: inputPath }).eq("id", job.id);
-    // sherwanis are photographed with a safa: add it in a second pass so the look is complete
-    EdgeRuntime.waitUntil(run(job.id, person, inputPath, garmentUrl, desc, category, backdrop, /^m-sherwani/.test(productId), pickMode(style, productId), productId));
-    return json({ id: job.id, status: "queued" }, 202);
+    return url.searchParams.get("register") ? await register(req) : await post(req);
   } catch (e) {
     console.error(e);
     return json({ error: "Something went wrong. Please try again." }, 500);

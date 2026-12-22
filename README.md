@@ -11,31 +11,32 @@ clips with **Wan 2.2 TI2V-5B** (Apache-2.0), both on a Modal GPU from GitHub Act
 Actions -> *Generate site imagery (Modal)* -> Run workflow (`gen_images.py` or `gen_videos.py`, optional names and seed).
 Prompts live in `modal/assets.json`; output lands in `assets/gen/`.
 
-## AI try-on
-`supabase/functions/tryon` -> FASHN VTON v1.5 on Modal (`modal/fashn_tryon.py`), with the free IDM-VTON Space as backup.
-The provider is chosen server-side, so the site never holds an API key.
+## AI try-on (self-hosted only)
 
-## Own AI GPU on Modal (FASHN VTON v1.5)
+`supabase/functions/tryon` sends a shopper's photo only to our own GPU apps on Modal, running weights we host ourselves. There is no
+outside AI service and no fallback: if our GPU is down, the shopper is told so.
 
-FASHN VTON v1.5 (Apache-2.0, commercial use allowed) runs on a Modal L4 GPU that switches off when idle.
-Modal's free Starter plan includes $30 of compute a month (roughly 3,000–6,000 try-ons).
+| File | What it does |
+|---|---|
+| `supabase/functions/tryon/providers.ts` | Which GPU apps may be used, in which order (`app_config.providers`), and what the shopper is told on failure |
+| `supabase/functions/tryon/routing.ts` | Which method each garment gets (`app_config.routes` overrides it without a deploy) |
+| `modal/fashn_lab.py` | H100 app: Qwen-Image-Edit-2511, our LoRA, FASHN VTON v1.5 |
+| `modal/fashn_tryon.py` | L4 app: FASHN VTON v1.5 only. Off unless `app_config.providers` is `modal-h100,modal-l4` |
+| `modal/tryon_quality.py` | Face and background repair, mirror check, training-pair filter, manifest rules (tests: `python bench/test_quality.py`) |
+| `modal/train_lora.py` | Training, gated by `bench/datasets/registry.json` |
+| `bench/metrics.py` | Measured quality on a CPU. Data and results: branch `bench-phase2`, `bench/phase2/` |
 
-Deploy from GitHub (no laptop needed):
+Privacy: the uploaded photo is held in memory for the GPU call and never stored. Results are in a private bucket behind 15-minute
+links and are deleted after 24 hours. Limits: `per_hour`, `daily_cap`, `max_busy`, `warm_cap`, `keep_hours` in `app_config`.
 
-1. Repo **Settings → Secrets and variables → Actions → New repository secret**, add
-   `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` (from modal.com → Settings → API Tokens) and `TRYON_KEY`
-   (the private key stored in Supabase `app_config.modal_key`).
-2. **Actions → Deploy AI try-on GPU (Modal) → Run workflow.**
+Before a paying launch: the human parser (`fashn-human-parser`) carries NVIDIA's SegFormer licence, research and evaluation only, and must be replaced.
 
-The first run builds the image and downloads about 2 GB of weights (10–20 minutes), then saves the
-Modal URL into Supabase automatically. Later edits under `modal/` redeploy on push.
-
-If Modal is unreachable the site falls back to the free IDM-VTON Space automatically.
-Set a spending limit in Modal's workspace settings so it can never bill past the free credit.
+Every workflow that uses the GPU (lab bench, shop check, training) is started by hand. Secrets needed in GitHub Actions:
+`MODAL_TOKEN_ID`, `MODAL_TOKEN_SECRET`, `TRYON_KEY`.
 
 ## Admin panel
 
-`admin.html` (linked as "Store admin" in the footer). Demo login: `admin@example.com` / `admin123`, so change it before a real handover.
+`admin.html` (linked as "Store admin" in the footer). Accounts are made in Supabase (Authentication), with `app_metadata.role = "admin"`.
 
 - **Dashboard:** revenue, orders, average bill, customers, pieces out, and the share returned or cancelled, each compared with the previous period. Charts show revenue over time, by category, by age group, by gender and by channel, plus best sellers and low stock. Filters: date range, category, gender, age group, channel and status.
 - **Orders & bills:** change an order's status inline, print the bill, delete an order, export CSV.

@@ -162,43 +162,10 @@ class Lab:
 
     @staticmethod
     def _align(moving, fixed):
-        """Registers the edited image onto the try-on image (similarity transform from ORB features, ECC refinement)."""
-        import cv2
+        """Registers the edited image onto the original one (tryon_quality.register)."""
         import numpy as np
         from PIL import Image
-        f = cv2.cvtColor(np.asarray(fixed), cv2.COLOR_RGB2GRAY)
-        m = cv2.cvtColor(np.asarray(moving), cv2.COLOR_RGB2GRAY)
-        h, w = f.shape
-        warp = None
-        try:
-            orb = cv2.ORB_create(4000)
-            k1, d1 = orb.detectAndCompute(m, None)
-            k2, d2 = orb.detectAndCompute(f, None)
-            if d1 is not None and d2 is not None:
-                matches = sorted(cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True).match(d1, d2), key=lambda x: x.distance)[:600]
-                if len(matches) >= 12:
-                    src = np.float32([k1[x.queryIdx].pt for x in matches]); dst = np.float32([k2[x.trainIdx].pt for x in matches])
-                    warp, _ = cv2.estimateAffinePartial2D(src, dst, method=cv2.RANSAC, ransacReprojThreshold=3.0)
-        except Exception as e:
-            print("feature alignment skipped:", e)
-        def sane(M):   # a real registration is a small shift / zoom; anything bigger is a mismatch, so leave the image alone
-            if M is None:
-                return False
-            sc = abs(np.linalg.det(M[:, :2])) ** 0.5
-            return 0.85 < sc < 1.18 and abs(M[0, 2]) < 0.12 * w and abs(M[1, 2]) < 0.12 * h
-        if not sane(warp):
-            warp = np.eye(2, 3, dtype=np.float32)
-        try:
-            init = cv2.invertAffineTransform(warp).astype(np.float32)   # ECC wants the map from fixed to moving coordinates
-            _, ecc = cv2.findTransformECC(f.astype(np.float32) / 255, m.astype(np.float32) / 255, init, cv2.MOTION_AFFINE,
-                                           (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 80, 1e-5), None, 5)
-            if not sane(cv2.invertAffineTransform(ecc)):
-                raise RuntimeError("ECC drifted")
-            out = cv2.warpAffine(np.asarray(moving), ecc, (w, h), flags=cv2.INTER_LINEAR + cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
-        except Exception as e:
-            print("ECC refinement skipped:", e)
-            out = cv2.warpAffine(np.asarray(moving), warp, (w, h), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-        return Image.fromarray(out)
+        return Image.fromarray(tq.register(np.asarray(moving), np.asarray(fixed)))
 
     def _head_only(self, orig, edited):
         """Keeps only the new headwear: the human parser marks face, hair, hat, head scarf and head jewellery in the edited
@@ -291,10 +258,11 @@ class Lab:
 
     def _keep_face(self, orig, edited):
         """After a full edit of the shopper's photo, puts back the shopper's own face (at the size of the redrawn head) and their
-        own background. The rules are in tryon_quality.restore_person. Returns (image, info)."""
+        own background. The rules are in tryon_quality.restore_person. Returns (image, info).
+        The edit is used as the model returned it: Qwen keeps the shopper in place to within a pixel or two, while laying the
+        picture back onto the original (register) let the new outfit pull heads and bodies out of shape (phase 2 benchmark)."""
         from PIL import Image
-        al = self._align(edited, orig)
-        out, info = tq.restore_person(orig, al, self._labels(orig), self._labels(al))
+        out, info = tq.restore_person(orig, edited, self._labels(orig), self._labels(edited), self._face_points(orig), self._face_points(edited))
         return Image.fromarray(out), info
 
     def _dress(self, person, garment, seed, lora, scale, t0):
@@ -313,7 +281,7 @@ class Lab:
             info.update(model=use or "base", attempt=attempt + 1)
             mirrored = info["mirror_margin"] is not None and info["mirror_margin"] < -0.05
             off = abs((info["face_scale"] or 1) - 1)
-            fault = 4 * mirrored + 2 * (not info["ok"]) + (off > 0.13)
+            fault = 4 * mirrored + 2 * (not info["ok"]) + (off > 0.13 or abs(info.get("face_tilt") or 0) > 6)
             if best is None or fault < best[0]:
                 best = (fault, im, info, raw)
             if fault == 0 or time.time() - t0 > 45:                   # the shop gives up after about two minutes
@@ -373,8 +341,8 @@ class Lab:
         return self._blend(res, garment, both, k)
 
     def _extend(self, person, seed):
-        """Half photo to full length. The face size sets how tall a standing body would be (about 8.6 face heights from the top
-        of the face), the canvas keeps the photo's own scale, the model fills the empty part, and the original pixels go back on
+        """Half photo to full length. The face size sets how tall a standing body would be (about 9.3 face heights from the top
+        of the face, floor included), the canvas keeps the photo's own scale, the model fills the empty part, and the original pixels go back on
         top only if the model kept them in place."""
         import cv2
         import numpy as np
@@ -390,7 +358,7 @@ class Lab:
             raise RuntimeError("no face found, so the photo could not be extended")
         w, h = person.size
         ft, fh = int(rows.min()), int(rows.max() - rows.min() + 1)
-        H = max(int(h * 1.08), int(ft + 8.6 * fh))
+        H = max(int(h * 1.08), int(ft + 9.3 * fh))
         cols = np.where((lab != 0).any(axis=0))[0]
         cx, pw = int(cols.min() + cols.max()) // 2, int(cols.max() - cols.min() + 1)
         W = max(int(H * 0.6), int(pw * 1.3))
@@ -478,6 +446,14 @@ class Lab:
                 cache.commit()
                 self.cached = True
         return results, secs, acc_secs, acc_error
+
+    def _face_points(self, im):
+        """68 face landmarks [x, y, seen] in pixels (DWPose), measured on a close-up so they are precise; None without a face."""
+        import numpy as np
+        box = self._box(im, [1], 1.0, 0.5, 0.5)
+        if not box:
+            return None
+        return tq.face_points(lambda a: self.pipe.pose_model(a[..., ::-1])["faces"], np.asarray(im), box)
 
     def _pose(self, im):
         """Body joints as [x, y, seen] in pixels (OpenPose order), from the DWPose model FASHN already ships with."""
