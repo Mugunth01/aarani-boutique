@@ -1,0 +1,50 @@
+{
+ "weights_sha256_before": "d6cd38286885bc29fa487ea9383f80ffeb95862e7747c630d42c5d3c05bdd35a",
+ "parameters_million": 971.8,
+ "objective": [
+  {
+   "t": 0.15,
+   "v_image_minus_noise": 0.0079,
+   "opposite_sign": 5.1483,
+   "predicts_noise": 4.2908,
+   "predicts_image": 1.0092,
+   "always_zero": 1.2948,
+   "seconds": 11.6
+  },
+  {
+   "t": 0.5,
+   "v_image_minus_noise": 0.0047,
+   "opposite_sign": 5.1651,
+   "predicts_noise": 4.2974,
+   "predicts_image": 1.0059,
+   "always_zero": 1.2948,
+   "seconds": 11.7
+  },
+  {
+   "t": 0.85,
+   "v_image_minus_noise": 0.0101,
+   "opposite_sign": 5.1507,
+   "predicts_noise": 4.2805,
+   "predicts_image": 0.9988,
+   "always_zero": 1.2948,
+   "seconds": 11.6
+  }
+ ],
+ "adapters": {
+  "layers": 72,
+  "rank": 16,
+  "trainable_million": 7.7,
+  "change_at_start": 0.0
+ },
+ "gradients_only_on_adapters": true,
+ "one_example_loss": [
+  0.00468,
+  0.00341,
+  0.00241,
+  0.00166,
+  0.00133,
+  0.00105
+ ],
+ "reload_difference": 0.0,
+ "weights_unchanged": true
+}
