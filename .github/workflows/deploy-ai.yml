@@ -28,7 +28,7 @@ jobs:
       - name: Store the shared key in Modal
         run: modal secret create aarani-tryon TRYON_KEY="$TRYON_KEY" --force
       - name: Deploy FASHN VTON v1.5 to Modal
-        run: modal deploy modal/fashn_tryon.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
+        run: COLUMNS=220 modal deploy modal/fashn_tryon.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
       - name: Connect the GPU to the website (Supabase)
         run: |
           URL=$(grep -oE 'https://[a-z0-9.-]+\.modal\.run' deploy.log | head -1)

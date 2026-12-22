@@ -22,7 +22,7 @@ jobs:
       - run: pip install modal numpy opencv-python-headless && python bench/test_quality.py
       # deploying only uploads the app; no GPU runs (and nothing is billed) until a test is sent
       - name: Deploy FASHN VTON v1.5 lab to Modal (H100, off when idle)
-        run: modal deploy modal/fashn_lab.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
+        run: COLUMNS=220 modal deploy modal/fashn_lab.py 2>&1 | tee deploy.log; exit ${PIPESTATUS[0]}
       # one-time download of the accessories model into the shared volume, on a CPU machine (no GPU billed)
       - name: Cache the accessories model (Qwen-Image-Edit)
         run: modal run modal/fashn_lab.py::prefetch
