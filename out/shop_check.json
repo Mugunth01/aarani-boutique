@@ -1,37 +1,50 @@
-[
- {
-  "case": "Saree on a sample model",
-  "status": "done",
-  "provider": "modal-h100",
-  "seconds": 74.8,
-  "error": null
- },
- {
-  "case": "Lehenga on a sample model",
-  "status": "done",
-  "provider": "modal-h100",
-  "seconds": 19.0,
-  "error": null
- },
- {
-  "case": "Sherwani on a sample model",
-  "status": "done",
-  "provider": "modal-h100",
-  "seconds": 15.7,
-  "error": null
- },
- {
-  "case": "Saree from an uploaded half photo",
-  "status": "done",
-  "provider": "modal-h100",
-  "seconds": 21.4,
-  "error": null
- },
- {
-  "case": "Half-length catalogue saree",
-  "status": "done",
-  "provider": "modal-h100",
-  "seconds": 17.9,
-  "error": null
+{
+ "cases": [
+  {
+   "case": "Saree on a sample model",
+   "status": "done",
+   "provider": "modal-h100",
+   "seconds": 83.4,
+   "error": null
+  },
+  {
+   "case": "Lehenga on a sample model",
+   "status": "done",
+   "provider": "modal-h100",
+   "seconds": 23.2,
+   "error": null
+  },
+  {
+   "case": "Sherwani on a sample model",
+   "status": "done",
+   "provider": "modal-h100",
+   "seconds": 19.0,
+   "error": null
+  },
+  {
+   "case": "Saree from an uploaded half photo",
+   "status": "done",
+   "provider": "modal-h100",
+   "seconds": 18.4,
+   "error": null
+  },
+  {
+   "case": "Half-length catalogue saree",
+   "status": "done",
+   "provider": "modal-h100",
+   "seconds": 20.2,
+   "error": null
+  }
+ ],
+ "guard": {
+  "private link works": true,
+  "without its signature it does not": true,
+  "public address does not work": true,
+  "unknown garment host refused": true,
+  "unknown person address refused": true,
+  "a file that is not a photo refused": true,
+  "GPU address cannot be changed by a stranger": true,
+  "aarani-lab-web refuses strangers": true,
+  "aarani-tryon-web refuses strangers": true
  }
-]
+}
