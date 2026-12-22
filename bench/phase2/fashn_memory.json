@@ -1,0 +1,30 @@
+[
+ {
+  "model": "A2_fashn",
+  "person": "w1",
+  "garment": "temple",
+  "file": "0_w1_temple_tryon.jpg",
+  "seconds": 6.7,
+  "mode": "tryon",
+  "lora": null,
+  "vram_gb": 3.2,
+  "gpu_used_gb": 7.3,
+  "editor_loaded": false,
+  "checks": [],
+  "note": null
+ },
+ {
+  "model": "A2_fashn",
+  "person": "w2",
+  "garment": "temple",
+  "file": "0_w2_temple_tryon.jpg",
+  "seconds": 3.0,
+  "mode": "tryon",
+  "lora": null,
+  "vram_gb": 3.2,
+  "gpu_used_gb": 7.3,
+  "editor_loaded": false,
+  "checks": [],
+  "note": null
+ }
+]

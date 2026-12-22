@@ -24,6 +24,8 @@ import io, json, os, sys, urllib.request
 import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "modal"))
+import tryon_quality as tq          # only to check the live mirror rule against the DINOv2 one
 
 D = sys.argv[1] if len(sys.argv) > 1 else "bench/phase2"
 OUT = os.path.join(D, "results"); os.makedirs(OUT, exist_ok=True)
@@ -59,7 +61,7 @@ POSE = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(
 DET = cv2.FaceDetectorYN.create(model("yunet.onnx"), "", (320, 320), 0.6)
 REC = cv2.FaceRecognizerSF.create(model("sface.onnx"), "")
 import torch
-from transformers import AutoImageProcessor, AutoModel
+from transformers import AutoModel
 torch.set_num_threads(os.cpu_count() or 2)
 DINO = AutoModel.from_pretrained("facebook/dinov2-base").eval()
 MEAN, STD = np.array([0.485, 0.456, 0.406]), np.array([0.229, 0.224, 0.225])
@@ -167,12 +169,14 @@ def person_scores(p, r):
     o = {}
     if p["face"] and r["face"]:
         o["face_identity"] = float(p["face"][0] @ r["face"][0]); o["face_shape_change"] = abs(r["face"][1] / p["face"][1] - 1)
-    if p["pose"] is not None and r["pose"] is not None:
+    pw, rw = p["im"].width, r["im"].width
+    same_frame = abs(pw - rw) <= 12          # a completed half photo has another frame: only the face can be compared
+    if same_frame and p["pose"] is not None and r["pose"] is not None:
         a, b = p["pose"], r["pose"]; j = [i for i in (0, 11, 12, 13, 14, 15, 16) if a[i, 2] > .5 and b[i, 2] > .5]
         sw = np.linalg.norm(a[11, :2] - a[12, :2])
         o["body_error"] = float(np.linalg.norm(a[j, :2] - b[j, :2], axis=1).mean() / sw); o["shoulder_ratio"] = float(np.linalg.norm(b[11, :2] - b[12, :2]) / sw)
     pa, ra = np.asarray(p["im"]), np.asarray(r["im"])
-    if abs(pa.shape[1] - ra.shape[1]) <= 12:
+    if same_frame:
         w = min(pa.shape[1], ra.shape[1]); pa, ra, pl, rl = pa[:, :w], ra[:, :w], p["lab"][:, :w], r["lab"][:, :w]
         k = np.ones((9, 9), np.uint8); fg = (pl != 0).astype(np.uint8)
         band = (cv2.dilate(fg, k) - cv2.erode(fg, k)).astype(bool)
@@ -200,6 +204,13 @@ F = {}
 for r in runs:
     f = feats(load(f"{D}/images/{r['file']}")); F[r["file"]] = f
     s = {**garment_scores(G[r["garment"]], f), **person_scores(P[r["person"]], f)}
+    rule = tq.mirror_margin(np.asarray(G[r["garment"]]["im"]), G[r["garment"]]["lab"] == 4, np.asarray(f["im"]), f["lab"] == 4)
+    fi, fl_ = np.asarray(f["im"])[:, ::-1], (f["lab"] == 4)[:, ::-1]
+    rule_f = tq.mirror_margin(np.asarray(G[r["garment"]]["im"]), G[r["garment"]]["lab"] == 4, fi, fl_)
+    s["live_rule"] = rule
+    ctl["live_rule_total"] = ctl.get("live_rule_total", 0) + 1
+    ctl["live_rule_caught_flipped"] = ctl.get("live_rule_caught_flipped", 0) + bool(rule_f is not None and rule_f < -0.05)
+    ctl["live_rule_false_alarms"] = ctl.get("live_rule_false_alarms", 0) + bool(rule is not None and rule < -0.05)
     rows.append({**r, **{k: (round(v, 4) if isinstance(v, float) else v) for k, v in s.items()}})
     fl = garment_scores(G[r["garment"]], f, True).get("mirror_margin")
     if fl is not None:
@@ -221,7 +232,9 @@ extra = {}
 for n in sorted(os.listdir(I)):
     if n.startswith("live_"):      # live_<case>_<garment>.jpg: a result seen in the shop, garment test only
         g = n[:-4].split("_")[-1]
-        extra[n] = {k: round(v, 4) for k, v in garment_scores(G[g], feats(load(f"{I}/{n}"))).items() if v is not None}
+        lf = feats(load(f"{I}/{n}"))
+        extra[n] = {k: round(v, 4) for k, v in garment_scores(G[g], lf).items() if v is not None}
+        extra[n]["live_rule"] = round(tq.mirror_margin(np.asarray(G[g]["im"]), G[g]["lab"] == 4, np.asarray(lf["im"]), lf["lab"] == 4), 4)
 
 KEYS = {"face_identity": 1, "face_shape_change": -1, "garment_sim": 1, "pattern_retention": 1, "mirror_margin": 1, "colour_error": -1, "body_error": -1, "shoulder_ratio": 0,
         "outline_residue": -1, "background_drift": -1, "seconds": -1}
@@ -232,6 +245,7 @@ for m in models:
     for k in KEYS:
         v = [r[k] for r in rows if r["model"] == m and r.get(k) is not None and not (k == "seconds" and r[k] > 25)]
         if v:
+            summary[m].setdefault("vram_gb", max([r["vram_gb"] for r in rows if r["model"] == m and r.get("vram_gb")] or [0]) or None)
             summary[m][k] = {"mean": round(float(np.mean(v)), 4), "worst": round(float(min(v) if KEYS[k] > 0 else max(v)), 4), "n": len(v)}
 
 
