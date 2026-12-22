@@ -1,4 +1,5 @@
-"""Live check of the shop's AI Try-On endpoint, called exactly like the shop page does (run by .github/workflows/shop-check.yml)."""
+"""Live check of the shop's AI Try-On endpoint, called exactly like the shop page does (run by .github/workflows/shop-check.yml).
+Also checks that results are private, that strangers cannot start the GPU, and that bad requests are refused."""
 import io, json, time, requests
 from PIL import Image, ImageDraw
 FN = "https://dyebqusoqifnfdsbhrci.supabase.co/functions/v1/tryon"
@@ -12,7 +13,7 @@ CASES = [  # (label, person, crop, product id, garment image, category)
 ]
 url = lambda s: s if s.startswith("http") else SITE + s + ".webp"
 requests.get(FN + "?warm=1", timeout=30)
-rows, report = [], []
+rows, report, first = [], [], None
 for label, person, crop, pid, garment, cat in CASES:
     t0 = time.time()
     base = {"garment_url": url(garment), "product_id": pid, "description": label, "category": cat}
@@ -31,6 +32,7 @@ for label, person, crop, pid, garment, cat in CASES:
         if s.get("status") in ("done", "failed"): j = {**j, **s}; break
     secs = round(time.time() - t0, 1)
     if j.get("result_url"):
+        first = first or (j["id"], j["result_url"])
         res = Image.open(io.BytesIO(requests.get(j["result_url"], timeout=60).content)).convert("RGB")
     report.append({"case": label, "status": j.get("status"), "provider": j.get("provider"), "seconds": secs, "error": j.get("error")})
     print(report[-1])
@@ -45,3 +47,20 @@ for lab, ims in rows:
     y += TH + 22
 import os; os.makedirs("bench/out", exist_ok=True)
 S.save("bench/out/shop_check.png"); json.dump(report, open("bench/out/shop_check.json", "w"), indent=1)
+
+# ---------- privacy and abuse ----------
+guard = {}
+if first:
+    jid, link = first
+    name = link.split("?")[0].rsplit("/", 1)[1]; base = FN.split("/functions/")[0] + "/storage/v1/object"
+    guard["private link works"] = requests.get(link, timeout=30).status_code == 200
+    guard["without its signature it does not"] = requests.get(link.split("?")[0], timeout=30).status_code >= 400
+    guard["public address does not work"] = requests.get(f"{base}/public/tryon-output/{name}", timeout=30).status_code >= 400
+bad = {"garment_url": "https://evil.example/x.jpg", "product_id": "w-saree-temple", "person_url": url("model-w1")}
+guard["unknown garment host refused"] = requests.post(FN, json=bad, timeout=30).status_code == 400
+guard["unknown person address refused"] = requests.post(FN, json={**bad, "garment_url": url("w-saree-temple"), "person_url": "https://evil.example/p.jpg"}, timeout=30).status_code == 400
+guard["a file that is not a photo refused"] = requests.post(FN, data={"garment_url": url("w-saree-temple"), "product_id": "x"}, files={"person": ("p.jpg", b"not a photo at all", "image/jpeg")}, timeout=30).status_code == 400
+guard["GPU address cannot be changed by a stranger"] = requests.post(FN + "?register=1", json={"key": "guess", "modal_url": "https://evil.modal.run"}, timeout=30).status_code == 401
+for n in ("aarani-lab-web", "aarani-tryon-web"):
+    guard[f"{n} refuses strangers"] = requests.get(f"https://mugunth2102--{n}.us-east.modal.run/warm", timeout=60).status_code == 401
+print(json.dumps(guard, indent=1)); json.dump({"cases": report, "guard": guard}, open("bench/out/shop_check.json", "w"), indent=1)
