@@ -1,0 +1,880 @@
+[
+ {
+  "model": "A2_fashn",
+  "person": "w1",
+  "garment": "temple",
+  "file": "0_w1_temple_tryon.jpg",
+  "seconds": 6.7,
+  "mode": "tryon",
+  "lora": null,
+  "vram_gb": 3.2,
+  "gpu_used_gb": 7.3,
+  "editor_loaded": false,
+  "checks": [],
+  "note": null
+ },
+ {
+  "model": "A2_fashn",
+  "person": "w2",
+  "garment": "temple",
+  "file": "0_w2_temple_tryon.jpg",
+  "seconds": 3.0,
+  "mode": "tryon",
+  "lora": null,
+  "vram_gb": 3.2,
+  "gpu_used_gb": 7.3,
+  "editor_loaded": false,
+  "checks": [],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w1",
+  "garment": "temple",
+  "file": "1_w1_temple_edit.jpg",
+  "seconds": 48.4,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.3,
+  "gpu_used_gb": 68.2,
+  "editor_loaded": false,
+  "checks": [
+   {
+    "face_scale": 0.979,
+    "face_overlap": 0.97,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.32868841290473944,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w1",
+  "garment": "temple",
+  "file": "1_w1_temple_edit_aarani_pilot1.jpg",
+  "seconds": 11.6,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.983,
+    "face_overlap": 0.983,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.481321182847023,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w1",
+  "garment": "patola",
+  "file": "1_w1_patola_edit.jpg",
+  "seconds": 8.2,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.965,
+    "face_overlap": 0.95,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.39568217247724535,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w1",
+  "garment": "patola",
+  "file": "1_w1_patola_edit_aarani_pilot1.jpg",
+  "seconds": 7.7,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.948,
+    "face_overlap": 0.961,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.5805088207125664,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w1",
+  "garment": "kasavu",
+  "file": "1_w1_kasavu_edit.jpg",
+  "seconds": 8.1,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.981,
+    "face_overlap": 0.943,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.06356926858425138,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w1",
+  "garment": "kasavu",
+  "file": "1_w1_kasavu_edit_aarani_pilot1.jpg",
+  "seconds": 7.7,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.988,
+    "face_overlap": 0.973,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.139048781991005,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w1",
+  "garment": "organza",
+  "file": "1_w1_organza_edit.jpg",
+  "seconds": 6.7,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.998,
+    "face_overlap": 0.972,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.36230320632457735,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w1",
+  "garment": "organza",
+  "file": "1_w1_organza_edit_aarani_pilot1.jpg",
+  "seconds": 7.5,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.993,
+    "face_overlap": 0.968,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.4543941557407379,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w1",
+  "garment": "lehenga",
+  "file": "1_w1_lehenga_edit.jpg",
+  "seconds": 6.8,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.973,
+    "face_overlap": 0.97,
+    "ok": true,
+    "why": null,
+    "mirror_margin": -0.008565241098403842,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w1",
+  "garment": "lehenga",
+  "file": "1_w1_lehenga_edit_aarani_pilot1.jpg",
+  "seconds": 9.0,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.883,
+    "face_overlap": 0.886,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.28906816244125366,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w1",
+  "garment": "kurti",
+  "file": "1_w1_kurti_edit.jpg",
+  "seconds": 7.8,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.99,
+    "face_overlap": 0.955,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.2331659734249114,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w1",
+  "garment": "kurti",
+  "file": "1_w1_kurti_edit_aarani_pilot1.jpg",
+  "seconds": 8.8,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.997,
+    "face_overlap": 0.957,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.36512268483638766,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w1",
+  "garment": "coral_half",
+  "file": "1_w1_coral_half_edit.jpg",
+  "seconds": 7.9,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.98,
+    "face_overlap": 0.968,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.01717713475227356,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w1",
+  "garment": "coral_half",
+  "file": "1_w1_coral_half_edit_aarani_pilot1.jpg",
+  "seconds": 7.5,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.992,
+    "face_overlap": 0.985,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.03698478043079373,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w2",
+  "garment": "temple",
+  "file": "1_w2_temple_edit.jpg",
+  "seconds": 7.4,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.937,
+    "face_overlap": 0.947,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.29366054236888883,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w2",
+  "garment": "temple",
+  "file": "1_w2_temple_edit_aarani_pilot1.jpg",
+  "seconds": 9.0,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.945,
+    "face_overlap": 0.936,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.4412200003862381,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w2",
+  "garment": "patola",
+  "file": "1_w2_patola_edit.jpg",
+  "seconds": 8.1,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.9,
+    "face_overlap": 0.897,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.2630744621157647,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w2",
+  "garment": "patola",
+  "file": "1_w2_patola_edit_aarani_pilot1.jpg",
+  "seconds": 8.2,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.915,
+    "face_overlap": 0.913,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.20025854408740995,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w2",
+  "garment": "kasavu",
+  "file": "1_w2_kasavu_edit.jpg",
+  "seconds": 7.9,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.996,
+    "face_overlap": 0.985,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.09231510460376735,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w2",
+  "garment": "kasavu",
+  "file": "1_w2_kasavu_edit_aarani_pilot1.jpg",
+  "seconds": 15.6,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 1.015,
+    "face_overlap": 0.863,
+    "ok": true,
+    "why": null,
+    "mirror_margin": -0.022478944063186623,
+    "model": "base",
+    "attempt": 2,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w2",
+  "garment": "organza",
+  "file": "1_w2_organza_edit.jpg",
+  "seconds": 6.9,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.963,
+    "face_overlap": 0.969,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.3056802064180373,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w2",
+  "garment": "organza",
+  "file": "1_w2_organza_edit_aarani_pilot1.jpg",
+  "seconds": 8.9,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 1.026,
+    "face_overlap": 0.927,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.41907537579536425,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w2",
+  "garment": "lehenga",
+  "file": "1_w2_lehenga_edit.jpg",
+  "seconds": 7.5,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 1.005,
+    "face_overlap": 0.976,
+    "ok": true,
+    "why": null,
+    "mirror_margin": -0.022977215051651068,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w2",
+  "garment": "lehenga",
+  "file": "1_w2_lehenga_edit_aarani_pilot1.jpg",
+  "seconds": 9.0,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 1.008,
+    "face_overlap": 0.975,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.341943621635437,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w2",
+  "garment": "kurti",
+  "file": "1_w2_kurti_edit.jpg",
+  "seconds": 6.9,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 1.021,
+    "face_overlap": 0.927,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.2613612174987793,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w2",
+  "garment": "kurti",
+  "file": "1_w2_kurti_edit_aarani_pilot1.jpg",
+  "seconds": 8.6,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 1.025,
+    "face_overlap": 0.922,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.3258955597877502,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "B2_qwen_base",
+  "person": "w2",
+  "garment": "coral_half",
+  "file": "1_w2_coral_half_edit.jpg",
+  "seconds": 7.4,
+  "mode": "edit",
+  "lora": null,
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.897,
+    "face_overlap": 0.876,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.029717195034027033,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_qwen_aarani",
+  "person": "w2",
+  "garment": "coral_half",
+  "file": "1_w2_coral_half_edit_aarani_pilot1.jpg",
+  "seconds": 7.5,
+  "mode": "edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.9,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 1.004,
+    "face_overlap": 0.978,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.026013934612274248,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": null
+ },
+ {
+  "model": "C2_half",
+  "person": "w1half",
+  "garment": "patola",
+  "file": "2_w1half_patola_extend_edit_aarani_pilot1.jpg",
+  "seconds": 12.1,
+  "mode": "extend_edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.8,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.965,
+    "face_overlap": 0.948,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.3212783545255662,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": "extended from 56% of the body"
+ },
+ {
+  "model": "C2_half",
+  "person": "w1half",
+  "garment": "temple",
+  "file": "2_w1half_temple_extend_edit_aarani_pilot1.jpg",
+  "seconds": 11.5,
+  "mode": "extend_edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.8,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.985,
+    "face_overlap": 0.961,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.3736623644828796,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": "extended from 56% of the body"
+ },
+ {
+  "model": "C2_half",
+  "person": "w2half",
+  "garment": "patola",
+  "file": "2_w2half_patola_extend_edit_aarani_pilot1.jpg",
+  "seconds": 12.7,
+  "mode": "extend_edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.8,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.931,
+    "face_overlap": 0.868,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.17021762579679495,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": "extended from 54% of the body"
+ },
+ {
+  "model": "C2_half",
+  "person": "w2half",
+  "garment": "temple",
+  "file": "2_w2half_temple_extend_edit_aarani_pilot1.jpg",
+  "seconds": 11.6,
+  "mode": "extend_edit",
+  "lora": "aarani_pilot1",
+  "vram_gb": 65.8,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.981,
+    "face_overlap": 0.974,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.3494803965091705,
+    "model": "aarani_pilot1",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": "extended from 54% of the body"
+ },
+ {
+  "model": "B2_half",
+  "person": "w1half",
+  "garment": "patola",
+  "file": "3_w1half_patola_extend_edit.jpg",
+  "seconds": 11.0,
+  "mode": "extend_edit",
+  "lora": null,
+  "vram_gb": 65.8,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.969,
+    "face_overlap": 0.954,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.2853022098541259,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": "extended from 56% of the body"
+ },
+ {
+  "model": "B2_half",
+  "person": "w2half",
+  "garment": "patola",
+  "file": "3_w2half_patola_extend_edit.jpg",
+  "seconds": 11.9,
+  "mode": "extend_edit",
+  "lora": null,
+  "vram_gb": 65.8,
+  "gpu_used_gb": 68.7,
+  "editor_loaded": true,
+  "checks": [
+   {
+    "face_scale": 0.997,
+    "face_overlap": 0.975,
+    "ok": true,
+    "why": null,
+    "mirror_margin": 0.22800542116165168,
+    "model": "base",
+    "attempt": 1,
+    "mirrored": false
+   }
+  ],
+  "note": "extended from 54% of the body"
+ }
+]

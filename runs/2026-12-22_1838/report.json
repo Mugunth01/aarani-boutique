@@ -1,0 +1,330 @@
+{
+ "wall_seconds": 379.0,
+ "est_cost_usd": 0.452,
+ "cases": [
+  {
+   "group": "FASHN VTON 1.5 (memory and time)",
+   "person": "w1",
+   "garment": "temple",
+   "mode": "tryon",
+   "seconds": 6.7,
+   "note": null,
+   "file": "0_w1_temple_tryon.jpg"
+  },
+  {
+   "group": "FASHN VTON 1.5 (memory and time)",
+   "person": "w2",
+   "garment": "temple",
+   "mode": "tryon",
+   "seconds": 3.0,
+   "note": null,
+   "file": "0_w2_temple_tryon.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "temple",
+   "mode": "edit",
+   "seconds": 48.4,
+   "note": null,
+   "file": "1_w1_temple_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "temple",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 11.6,
+   "note": null,
+   "file": "1_w1_temple_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "patola",
+   "mode": "edit",
+   "seconds": 8.2,
+   "note": null,
+   "file": "1_w1_patola_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "patola",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.7,
+   "note": null,
+   "file": "1_w1_patola_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "kasavu",
+   "mode": "edit",
+   "seconds": 8.1,
+   "note": null,
+   "file": "1_w1_kasavu_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "kasavu",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.7,
+   "note": null,
+   "file": "1_w1_kasavu_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "organza",
+   "mode": "edit",
+   "seconds": 6.7,
+   "note": null,
+   "file": "1_w1_organza_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "organza",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.5,
+   "note": null,
+   "file": "1_w1_organza_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "lehenga",
+   "mode": "edit",
+   "seconds": 6.8,
+   "note": null,
+   "file": "1_w1_lehenga_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "lehenga",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 9.0,
+   "note": null,
+   "file": "1_w1_lehenga_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "kurti",
+   "mode": "edit",
+   "seconds": 7.8,
+   "note": null,
+   "file": "1_w1_kurti_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "kurti",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.8,
+   "note": null,
+   "file": "1_w1_kurti_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "coral_half",
+   "mode": "edit",
+   "seconds": 7.9,
+   "note": null,
+   "file": "1_w1_coral_half_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w1",
+   "garment": "coral_half",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.5,
+   "note": null,
+   "file": "1_w1_coral_half_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "temple",
+   "mode": "edit",
+   "seconds": 7.4,
+   "note": null,
+   "file": "1_w2_temple_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "temple",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 9.0,
+   "note": null,
+   "file": "1_w2_temple_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "patola",
+   "mode": "edit",
+   "seconds": 8.1,
+   "note": null,
+   "file": "1_w2_patola_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "patola",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.2,
+   "note": null,
+   "file": "1_w2_patola_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "kasavu",
+   "mode": "edit",
+   "seconds": 7.9,
+   "note": null,
+   "file": "1_w2_kasavu_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "kasavu",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 15.6,
+   "note": null,
+   "file": "1_w2_kasavu_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "organza",
+   "mode": "edit",
+   "seconds": 6.9,
+   "note": null,
+   "file": "1_w2_organza_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "organza",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.9,
+   "note": null,
+   "file": "1_w2_organza_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "lehenga",
+   "mode": "edit",
+   "seconds": 7.5,
+   "note": null,
+   "file": "1_w2_lehenga_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "lehenga",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 9.0,
+   "note": null,
+   "file": "1_w2_lehenga_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "kurti",
+   "mode": "edit",
+   "seconds": 6.9,
+   "note": null,
+   "file": "1_w2_kurti_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "kurti",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 8.6,
+   "note": null,
+   "file": "1_w2_kurti_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "coral_half",
+   "mode": "edit",
+   "seconds": 7.4,
+   "note": null,
+   "file": "1_w2_coral_half_edit.jpg"
+  },
+  {
+   "group": "Full-length photos",
+   "person": "w2",
+   "garment": "coral_half",
+   "mode": "edit_aarani_pilot1",
+   "seconds": 7.5,
+   "note": null,
+   "file": "1_w2_coral_half_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Half photos, own LoRA",
+   "person": "w1half",
+   "garment": "patola",
+   "mode": "extend_edit_aarani_pilot1",
+   "seconds": 12.1,
+   "note": "extended from 56% of the body",
+   "file": "2_w1half_patola_extend_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Half photos, own LoRA",
+   "person": "w1half",
+   "garment": "temple",
+   "mode": "extend_edit_aarani_pilot1",
+   "seconds": 11.5,
+   "note": "extended from 56% of the body",
+   "file": "2_w1half_temple_extend_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Half photos, own LoRA",
+   "person": "w2half",
+   "garment": "patola",
+   "mode": "extend_edit_aarani_pilot1",
+   "seconds": 12.7,
+   "note": "extended from 54% of the body",
+   "file": "2_w2half_patola_extend_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Half photos, own LoRA",
+   "person": "w2half",
+   "garment": "temple",
+   "mode": "extend_edit_aarani_pilot1",
+   "seconds": 11.6,
+   "note": "extended from 54% of the body",
+   "file": "2_w2half_temple_extend_edit_aarani_pilot1.jpg"
+  },
+  {
+   "group": "Half photos, base",
+   "person": "w1half",
+   "garment": "patola",
+   "mode": "extend_edit",
+   "seconds": 11.0,
+   "note": "extended from 56% of the body",
+   "file": "3_w1half_patola_extend_edit.jpg"
+  },
+  {
+   "group": "Half photos, base",
+   "person": "w2half",
+   "garment": "patola",
+   "mode": "extend_edit",
+   "seconds": 11.9,
+   "note": "extended from 54% of the body",
+   "file": "3_w2half_patola_extend_edit.jpg"
+  }
+ ]
+}
